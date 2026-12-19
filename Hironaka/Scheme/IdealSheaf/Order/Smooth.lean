@@ -11,7 +11,7 @@ public import Hironaka.Scheme.IdealSheaf.Defs
 import Hironaka.Algebra.Local.OrderSmooth
 import Hironaka.Scheme.IdealSheaf.Order.Basic
 import Hironaka.Scheme.IdealSheaf.StalkIdeal
-import Mathlib.Data.NNReal.Defs
+import Mathlib.Basic.NNReal.Defs
 import Mathlib.Data.Nat.Choose.Multinomial
 
 /-!

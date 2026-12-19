@@ -98,11 +98,11 @@ theorem exists_isOpen_graphOn_closure_disjoint [TopologicalSpace.MetrizableSpace
   let _ : MetricSpace (Y × Y') := TopologicalSpace.metrizableSpaceMetric (Y × Y')
   -- the continuous map `y ↦ (y, φ y)` on `Ω`
   let Φ : Ω → Y × Y' := fun y => ((y : Y), φ y)
-  have hΦ : Continuous Φ := continuous_subtype_val.prodMk hφ
+  have hΦ : Continuous Φ := continuous_subtypeVal.prodMk hφ
   let T : Set (Y × Y') := {p | Metric.infDist p G < Metric.infDist p E}
   have hT : IsOpen T := isOpen_lt (Metric.continuous_infDist_pt G) (Metric.continuous_infDist_pt E)
   refine ⟨Subtype.val '' (Φ ⁻¹' T), ?_, ?_, ?_, ?_⟩
-  · exact hΩ.isOpenMap_subtype_val _ (hT.preimage hΦ)
+  · exact hΩ.isOpenMap_subtypeVal _ (hT.preimage hΦ)
   · rintro _ ⟨y, -, rfl⟩
     exact y.2
   · rintro _ ⟨p, hp, rfl⟩
@@ -136,7 +136,7 @@ theorem closure_graphOn_inter_subset [T2Space Y'] {Ω : Set Y} {φ : Ω → Y'} 
     closure (graphOn φ S) ∩ S ×ˢ (univ : Set Y') ⊆ graphOn φ S := by
   -- the graph is the image of a closed set under the open embedding `S × Y' → Y × Y'`
   let ψ : S → Y' := fun y => φ ⟨y.1, hSΩ y.2⟩
-  have hψ : Continuous ψ := hφ.comp (Continuous.subtype_mk continuous_subtype_val _)
+  have hψ : Continuous ψ := hφ.comp (Continuous.subtype_mk continuous_subtypeVal _)
   let e : S × Y' → Y × Y' := Prod.map Subtype.val id
   have he : IsOpenEmbedding e := hS.isOpenEmbedding_subtypeVal.prodMap IsOpenEmbedding.id
   have hgraph : IsClosed {q : S × Y' | ψ q.1 = q.2} :=

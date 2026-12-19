@@ -11,6 +11,7 @@ import Hironaka.Scheme.BlowUp.Composite.Bound
 import Hironaka.Scheme.BlowUp.Glue.GlobalCharts
 import Hironaka.Scheme.BlowUp.InvertibleSheaf
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Hironaka's `J(m)`: `K_m.comap b = J' · E^m` for `m` large

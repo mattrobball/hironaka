@@ -9,6 +9,7 @@ public import Hironaka.Scheme.BlowUp.AffineBlowUp.Universal.Admissible
 public import Hironaka.Scheme.IdealSheaf.Defs
 import Hironaka.Scheme.BlowUp.InvertibleSheaf
 import Hironaka.Scheme.BlowUp.Transform
+import TauCeti.RingTheory.Ideal.Colon
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Hironaka.Scheme.Smooth.BlowUpSmoothChart  -- shake: keep (used only by `example`s)
 import Hironaka.Scheme.BlowUp.Transform.TransformIso  -- shake: keep (used only by `example`s)
@@ -23,8 +24,8 @@ import Hironaka.Scheme.BlowUp.BlowUpMap  -- shake: keep (used only by `example`s
 Helpers for colon ideals and ideal sheaves, written for the computation of [Kol07, Remark 33] on
 the affine model (`HironakaExamples/Sequence/Remark33Iso.lean`):
 
-* `Ideal.comap_colon_of_surjective`, `Ideal.map_colon_of_bijective`: the colon commutes with the
-  comap along a surjective ring map and with the map along a bijective one;
+* `Ideal.map_colon_of_bijective`: the colon commutes with the map along a bijective ring map
+  (the comap version is TauCeti's `Ideal.comap_colon_of_surjective`);
 * `le_of_comap_le_of_iSup_eq_top`: an inequality of ideal sheaves holds if it holds after `comap`
   along a cover by open immersions from affine schemes;
 * `comap_colon_of_isOpenImmersion`: inverse image along an open immersion from an affine scheme
@@ -44,20 +45,6 @@ open CategoryTheory AlgebraicGeometry Scheme.IdealSheafData CoordinateSubspace M
 namespace Ideal
 
 variable {R S : Type*} [CommRing R] [CommRing S]
-
-/-- The comap along a surjective ring map commutes with the colon. -/
-theorem comap_colon_of_surjective (f : R →+* S) (hf : Function.Surjective f) (I J : Ideal S) :
-    (I.colon (J : Set S)).comap f = (I.comap f).colon ((J.comap f : Ideal R) : Set R) := by
-  ext x
-  simp only [Ideal.mem_comap, Submodule.mem_colon, smul_eq_mul]
-  constructor
-  · intro h p hp
-    rw [map_mul]
-    exact h (f p) (Ideal.mem_comap.mp hp)
-  · intro h q hq
-    obtain ⟨p, rfl⟩ := hf q
-    have := h p (Ideal.mem_comap.mpr hq)
-    rwa [map_mul] at this
 
 /-- The map along a bijective ring map commutes with the colon. -/
 theorem map_colon_of_bijective (f : R →+* S) (hf : Function.Bijective f) (I J : Ideal R) :
@@ -114,7 +101,7 @@ theorem comap_colon_of_isOpenImmersion {Y : Scheme.{u}} [IsAffine Y] (c : Y ⟶ 
   have h2 := Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I c ⟨⊤, isAffineOpen_top Y⟩
   have h3 := Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion K c ⟨⊤, isAffineOpen_top Y⟩
   rw [h1, Scheme.IdealSheafData.ideal_colon_of_isInvertible I K hK,
-      Ideal.comap_colon_of_surjective _ hθ, ← h2, ← h3,
+      Ideal.comap_colon_of_surjective hθ, ← h2, ← h3,
     Scheme.IdealSheafData.ideal_colon_of_isInvertible _ _ (hK.comap_of_isOpenImmersion c)]
 
 end Cover

@@ -76,8 +76,8 @@ theorem logDerivative_span_eq_of_span {ι : Type*} (der : ι → Derivation k A 
         obtain ⟨i, rfl⟩ := hδ'
         exact Ideal.subset_span (Or.inr (Set.mem_iUnion.mpr ⟨i, ⟨s, hs, rfl⟩⟩))
       | zero => simp
-      | add δ₁ δ₂ _ _ h1 h2 => rw [Derivation.add_apply]; exact Ideal.add_mem _ h1 h2
-      | smul a δ' _ h' => rw [Derivation.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h'
+      | add δ₁ δ₂ _ _ h1 h2 => rw [_root_.add_apply]; exact Ideal.add_mem _ h1 h2
+      | smul a δ' _ h' => rw [_root_.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h'
     induction hf using Submodule.span_induction with
     | mem s hs => exact hδS s hs
     | zero => simp
@@ -124,9 +124,9 @@ theorem logCoordDerivStalk_preservesIdeal (h i : Fin n) :
   rw [Derivation.preservesIdeal_span_singleton_iff]
   by_cases hi : i = h
   · subst hi
-    rw [logCoordDerivStalk_self, Derivation.smul_apply, smul_eq_mul]
+    rw [logCoordDerivStalk_self, _root_.smul_apply, smul_eq_mul]
     exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
-  · rw [logCoordDerivStalk_of_ne E ψ φ hφ ha hi, coordDerivStalk_coord, if_neg hi, map_zero]
+  · rw [logCoordDerivStalk_of_ne E ψ φ hφ ha hi, coordDerivStalk_coord, ite_eq_right hi, map_zero]
     exact Ideal.zero_mem _
 
 /-- A derivation preserving `(x_h)` is an `𝒪_{M,a}`-combination of `x_h ∂_h` and the `∂_j`,
@@ -140,7 +140,7 @@ theorem mem_span_logCoordDerivStalk_of_preservesIdeal (h : Fin n)
   have hδ' : δ = ∑ i, δ (centredCoord E ψ φ hφ ha i) • coordDerivStalk E ψ φ hφ ha i := by
     ext s
     rw [derivation_eq_sum_coordDerivStalk E ψ φ hφ ha δ s, IsLocalRing.derivation_sum_apply]
-    simp only [Derivation.smul_apply, smul_eq_mul]
+    simp only [_root_.smul_apply, smul_eq_mul]
   rw [hδ']
   refine Submodule.sum_mem _ fun i _ => ?_
   by_cases hi : i = h
@@ -181,7 +181,7 @@ theorem derivative_span_eq_span_logCoordDerivStalk (h : Fin n)
         have : coordDerivStalk E ψ φ hφ ha i t =
             (↑v⁻¹ : (structureSheaf 𝕜 E M).presheaf.stalk a) *
               (logCoordDerivStalk E ψ φ hφ ha i i t) := by
-          rw [logCoordDerivStalk_self, Derivation.smul_apply, smul_eq_mul, ← mul_assoc, ← hv,
+          rw [logCoordDerivStalk_self, _root_.smul_apply, smul_eq_mul, ← mul_assoc, ← hv,
             Units.inv_mul, one_mul]
         rw [this]
         exact Ideal.mul_mem_left _ _
@@ -193,7 +193,7 @@ theorem derivative_span_eq_span_logCoordDerivStalk (h : Fin n)
     · obtain ⟨i, t, ht, rfl⟩ := Set.mem_iUnion.mp hx
       by_cases hi : i = h
       · subst hi
-        rw [logCoordDerivStalk_self, Derivation.smul_apply, smul_eq_mul]
+        rw [logCoordDerivStalk_self, _root_.smul_apply, smul_eq_mul]
         exact Ideal.mul_mem_left _ _
           (Ideal.subset_span (Or.inr (Set.mem_iUnion.mpr ⟨i, ⟨t, ht, rfl⟩⟩)))
       · rw [logCoordDerivStalk_of_ne E ψ φ hφ ha hi]
@@ -217,7 +217,7 @@ theorem germ_logCoordDerivSection {b : M} (hb : b ∈ V) (h i : Fin n)
       logCoordDerivStalk E ψ φ hφ (hV hb) h i ((structureSheaf 𝕜 E M).presheaf.germ V b hb f) := by
   unfold logCoordDerivSection logCoordDerivStalk
   split_ifs with hi
-  · rw [map_mul, germ_coordSection, ← coordDerivStalk_germ, Derivation.smul_apply, smul_eq_mul]
+  · rw [map_mul, germ_coordSection, ← coordDerivStalk_germ, _root_.smul_apply, smul_eq_mul]
   · rw [← coordDerivStalk_germ]
 
 variable {S : Set M}

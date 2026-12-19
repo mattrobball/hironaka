@@ -77,42 +77,39 @@ open _root_.Manifold
 variable {𝕜 : Type} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] {n : ℕ} (ψ : E ≃L[𝕜] (Fin n → 𝕜)) {M : AnalyticManifold.{u} 𝕜 E}
 
-/-- The propagation step of [Kol07, 95] ("(91.1′–4′) also hold in an open neighbourhood `U(p)`
-by (55)"; [Wlo09, Lemma 5.5.3, proof, (1)]): at every point `p` of `cosupp(I, m)` there are an
-open neighbourhood `U(p)` of `p` and a local analytic isomorphism `Φ : U(p) → M` fixing `p`, an
-open embedding (onto Kollár's `V(p)`), such that for the pair `ψ :=` the inclusion `U(p) → M`,
-`ψ' := Φ`: (1′) `ψ⁻¹(H) = ψ'⁻¹(H')`, (2′) `ψ^*I = ψ'^*I`, (3′) `ψ⁻¹(E^i) = ψ'⁻¹(E^i)` for every
-component, and (4′) `ψ`, `ψ'` agree on `V(MC(ψ^*I))`. The map is the coordinate swap `e'⁻¹ ∘ e` of
-`exists_realizing_swap` restricted to `U(p)`; the four identities spread from the stalk at `p` to
-a neighbourhood as explained in the module docstring. -/
-theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ} (hm : 1 ≤ m)
-    (hI : I.iteratedDeriv (m - 1) * I.deriv ≤ I) (F : HypersurfaceFamily M) (hF : F.IsSnc ψ)
-    {H H' : Set M} (hH : IsClosedSubmanifold ψ H 1)
-    (hH' : IsClosedSubmanifold ψ H' 1) (hHmc : hH.idealSheaf ≤ I.iteratedDeriv (m - 1))
-    (hH'mc : hH'.idealSheaf ≤ I.iteratedDeriv (m - 1)) (hHF : (F.append H).IsSnc ψ)
-    (hH'F : (F.append H').IsSnc ψ) (p : M) (hp : I.ord p = (m : ℕ∞)) :
-    ∃ (U : Opens M) (hpU : p ∈ U) (Φ : AnalyticMap (M.restrict U) M),
-      IsLocalDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) ω Φ ∧ Topology.IsOpenEmbedding ⇑Φ ∧ Φ ⟨p, hpU⟩ = p ∧
-        ⇑(M.inclusion U) ⁻¹' H = ⇑Φ ⁻¹' H' ∧
-        I.pullback _ (M.inclusion U).contMDiff =
-            I.pullback Φ Φ.contMDiff ∧
-        (∀ j, ⇑(M.inclusion U) ⁻¹' F.hyp j = ⇑Φ ⁻¹' F.hyp j) ∧
-        AgreeOnSubspace (M.inclusion U) Φ
-          ((I.pullback _ (M.inclusion U).contMDiff).iteratedDeriv (m - 1)) := by
-  classical
-  have hpH : p ∈ H := mem_of_idealSheaf_le_iteratedDeriv ψ I hm hH hHmc hp
-  have hpH' : p ∈ H' := mem_of_idealSheaf_le_iteratedDeriv ψ I hm hH' hH'mc hp
-  obtain ⟨e, e', he, he', hpe, hpe', Φ, r, he0, he'0, hΦ, hr, -, hrH, hrI, hrE, hrMC, -⟩ :=
-    exists_realizing_swap ψ I hm hI hF hH hH' hHmc hH'mc hHF hH'F p hp
+omit [FiniteDimensional 𝕜 E] in
+/-- The stalk part of the propagation step: for a partial analytic isomorphism `Φ` fixing `p`,
+whose pull-back `r` of germs at `p` carries the stalks at `p` of `I`, `I_{H'}` and the `I_{E^j}`
+to those of `I`, `I_H` and the `I_{E^j}`, the pull-backs along `Φ₀ := Φ|_{Φ.source}` and along
+the inclusion `ι₀` of `Φ.source` have the same stalks on an open neighbourhood of `p`, for the
+finitely many components `E^j` meeting a neighbourhood `t` of `p`, which `ι₀` and `Φ₀` map into. -/
+private theorem exists_isOpen_stalkIdeal_pullback_eq (I : AnalyticManifold.IdealSheaf M)
+    {F : HypersurfaceFamily M} (hF : F.IsSnc ψ) {H H' : Set M} (hH : IsClosedSubmanifold ψ H 1)
+    (hH' : IsClosedSubmanifold ψ H' 1) {p : M} (hpH : p ∈ H) (hpH' : p ∈ H')
+    (Φ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) M M ω)
+    (r : AnalyticManifold.IdealSheaf.stalkRing M p →+* AnalyticManifold.IdealSheaf.stalkRing M p)
+    (hr : IsPullbackStalk E M (⇑Φ) r)
+    (hpΦ : p ∈ Φ.source) (hΦp : Φ p = p)
+    (hrH : Ideal.map r (vanishingStalk (E := E) H' p) = vanishingStalk (E := E) H p)
+    (hrI : Ideal.map r (I.stalkIdeal p) = I.stalkIdeal p)
+    (hrE : ∀ j, Ideal.map r (vanishingStalk (E := E) (F.hyp j) p) =
+      vanishingStalk (E := E) (F.hyp j) p) :
+    let U₀ : Opens M := ⟨Φ.source, Φ.open_source⟩
+    let ι₀ : AnalyticMap (M.restrict U₀) M := M.inclusion U₀
+    let Φ₀ : AnalyticMap (M.restrict U₀) M :=
+      ⟨fun x => Φ x.1,
+        Φ.contMDiffOn_toFun.comp_contMDiff (contMDiff_subtypeVal (U := U₀)) fun x => x.2⟩
+    ∃ t : Set M, {j | (F.hyp j ∩ t).Nonempty}.Finite ∧ ∃ Vall : Set (M.restrict U₀),
+      Vall ⊆ {x | (I.pullback ι₀ ι₀.contMDiff).stalkIdeal x =
+          (I.pullback Φ₀ Φ₀.contMDiff).stalkIdeal x ∧
+        (hH.idealSheaf.pullback ι₀ ι₀.contMDiff).stalkIdeal x =
+          (hH'.idealSheaf.pullback Φ₀ Φ₀.contMDiff).stalkIdeal x ∧
+        (∀ j ∈ {j | (F.hyp j ∩ t).Nonempty},
+          ((hF.isClosedSubmanifold j).idealSheaf.pullback ι₀ ι₀.contMDiff).stalkIdeal x =
+            ((hF.isClosedSubmanifold j).idealSheaf.pullback Φ₀ Φ₀.contMDiff).stalkIdeal x) ∧
+        ι₀ x ∈ t ∧ Φ₀ x ∈ t} ∧ IsOpen Vall ∧ (⟨p, hpΦ⟩ : M.restrict U₀) ∈ Vall := by
+  intro U₀ ι₀ Φ₀
   obtain ⟨hΦt, hrs⟩ := hr
-  have hpΦ : p ∈ Φ.source := hΦ.1
-  have hΦp : Φ p = p := hΦ.apply_self' hpe' he0 he'0
-  -- the open submanifold `N := Φ.source`, its inclusion `ι₀` and `Φ₀ := Φ ∘ ι₀`
-  let U₀ : Opens M := ⟨Φ.source, Φ.open_source⟩
-  let ι₀ : AnalyticMap (M.restrict U₀) M := M.inclusion U₀
-  let Φ₀ : AnalyticMap (M.restrict U₀) M :=
-    ⟨fun x => Φ x.1,
-      Φ.contMDiffOn_toFun.comp_contMDiff (contMDiff_subtype_val (U := U₀)) fun x => x.2⟩
   let q₀ : M.restrict U₀ := ⟨p, hpΦ⟩
   -- `r` is the stalk map of `Φ` at `p`: through `ι₀`, `Φ₀^* = ι₀^* ∘ r` on the stalk at `p`
   have hcomp : (germMap (⇑Φ₀) Φ₀.contMDiff q₀).comp (stalkCast hΦp.symm) =
@@ -136,10 +133,10 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
     rw [hrg, stalkCast_germ hΦp.symm hpV hΦpV]
     refine germMap_germ_eq_germMap_germ_of_eventuallyEq (W₁ := V) (W₂ := W) Φ₀ ι₀ q₀ hΦpV hpW g
       _ ?_
-    filter_upwards [(continuous_subtype_val.tendsto q₀).eventually (W.2.eventually_mem hpW)]
+    filter_upwards [(continuous_subtypeVal.tendsto q₀).eventually (W.2.eventually_mem hpW)]
       with x hx
     change extendSection 𝕜 E g (Φ x.1) = extendSection 𝕜 E (sectionOfContMDiffOn _ W hW) x.1
-    rw [extendSection_of_mem 𝕜 E _ hx, sectionOfContMDiffOn_apply]
+    rw [extendSection_of_mem 𝕜 E _ (show x.1 ∈ W from hx), sectionOfContMDiffOn_apply]
     rfl
   -- the stalks at `p` of `Φ₀^*J` and `ι₀^*J`
   have hkey : ∀ J : AnalyticManifold.IdealSheaf M,
@@ -204,7 +201,47 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
       (Filter.eventually_all_finite htfin).mpr fun j _ =>
         IdealSheaf.eventuallyEq_stalkIdeal_of_eq (hC j), hι₀t, hΦ₀t] with x h1 h2 h3 h4 h5
     exact ⟨h1, h2, h3, h4, h5⟩
-  obtain ⟨Vall, hVsub, hVopen, hqV⟩ := mem_nhds_iff.mp hNev
+  exact ⟨t, htfin, mem_nhds_iff.mp hNev⟩
+
+/-- The propagation step of [Kol07, 95] ("(91.1′–4′) also hold in an open neighbourhood `U(p)`
+by (55)"; [Wlo09, Lemma 5.5.3, proof, (1)]): at every point `p` of `cosupp(I, m)` there are an
+open neighbourhood `U(p)` of `p` and a local analytic isomorphism `Φ : U(p) → M` fixing `p`, an
+open embedding (onto Kollár's `V(p)`), such that for the pair `ψ :=` the inclusion `U(p) → M`,
+`ψ' := Φ`: (1′) `ψ⁻¹(H) = ψ'⁻¹(H')`, (2′) `ψ^*I = ψ'^*I`, (3′) `ψ⁻¹(E^i) = ψ'⁻¹(E^i)` for every
+component, and (4′) `ψ`, `ψ'` agree on `V(MC(ψ^*I))`. The map is the coordinate swap `e'⁻¹ ∘ e` of
+`exists_realizing_swap` restricted to `U(p)`; the four identities spread from the stalk at `p` to
+a neighbourhood as explained in the module docstring. -/
+theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ} (hm : 1 ≤ m)
+    (hI : I.iteratedDeriv (m - 1) * I.deriv ≤ I) (F : HypersurfaceFamily M) (hF : F.IsSnc ψ)
+    {H H' : Set M} (hH : IsClosedSubmanifold ψ H 1)
+    (hH' : IsClosedSubmanifold ψ H' 1) (hHmc : hH.idealSheaf ≤ I.iteratedDeriv (m - 1))
+    (hH'mc : hH'.idealSheaf ≤ I.iteratedDeriv (m - 1)) (hHF : (F.append H).IsSnc ψ)
+    (hH'F : (F.append H').IsSnc ψ) (p : M) (hp : I.ord p = (m : ℕ∞)) :
+    ∃ (U : Opens M) (hpU : p ∈ U) (Φ : AnalyticMap (M.restrict U) M),
+      IsLocalDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) ω Φ ∧ Topology.IsOpenEmbedding ⇑Φ ∧ Φ ⟨p, hpU⟩ = p ∧
+        ⇑(M.inclusion U) ⁻¹' H = ⇑Φ ⁻¹' H' ∧
+        I.pullback _ (M.inclusion U).contMDiff =
+            I.pullback Φ Φ.contMDiff ∧
+        (∀ j, ⇑(M.inclusion U) ⁻¹' F.hyp j = ⇑Φ ⁻¹' F.hyp j) ∧
+        AgreeOnSubspace (M.inclusion U) Φ
+          ((I.pullback _ (M.inclusion U).contMDiff).iteratedDeriv (m - 1)) := by
+  classical
+  have hpH : p ∈ H := mem_of_idealSheaf_le_iteratedDeriv ψ I hm hH hHmc hp
+  have hpH' : p ∈ H' := mem_of_idealSheaf_le_iteratedDeriv ψ I hm hH' hH'mc hp
+  obtain ⟨e, e', he, he', hpe, hpe', Φ, r, he0, he'0, hΦ, hr, -, hrH, hrI, hrE, hrMC, -⟩ :=
+    exists_realizing_swap ψ I hm hI hF hH hH' hHmc hH'mc hHF hH'F p hp
+  obtain ⟨hΦt, hrs⟩ := hr
+  have hpΦ : p ∈ Φ.source := hΦ.1
+  have hΦp : Φ p = p := hΦ.apply_self' hpe' he0 he'0
+  -- the open submanifold `N := Φ.source`, its inclusion `ι₀` and `Φ₀ := Φ ∘ ι₀`
+  let U₀ : Opens M := ⟨Φ.source, Φ.open_source⟩
+  let ι₀ : AnalyticMap (M.restrict U₀) M := M.inclusion U₀
+  let Φ₀ : AnalyticMap (M.restrict U₀) M :=
+    ⟨fun x => Φ x.1,
+      Φ.contMDiffOn_toFun.comp_contMDiff (contMDiff_subtypeVal (U := U₀)) fun x => x.2⟩
+  let q₀ : M.restrict U₀ := ⟨p, hpΦ⟩
+  obtain ⟨t, htfin, Vall, hVsub, hVopen, hqV⟩ := exists_isOpen_stalkIdeal_pullback_eq ψ I hF hH hH'
+    hpH hpH' Φ r ⟨hΦt, hrs⟩ hpΦ hΦp hrH hrI hrE
   -- (4′): the coordinate defects `e'ᵢ − e'ᵢ ∘ Φ` on `W := Φ.source ∩ e'.source` lie in `MC(I)`
   let Ve' : Opens M := ⟨e'.source, e'.open_source⟩
   let W : Opens M := ⟨Φ.source ∩ e'.source, Φ.open_source.inter e'.open_source⟩
@@ -253,14 +290,14 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
   obtain ⟨Wd, hWdsub, hWdopen, hpWd⟩ := mem_nhds_iff.mp hMev
   -- the neighbourhood `U(p)` and the maps `Φ' := Φ|_{U(p)}`, `j : U(p) → N`
   let U : Opens M :=
-    ⟨Subtype.val '' Vall ∩ Wd, (U₀.2.isOpenMap_subtype_val Vall hVopen).inter hWdopen⟩
+    ⟨Subtype.val '' Vall ∩ Wd, (U₀.2.isOpenMap_subtypeVal Vall hVopen).inter hWdopen⟩
   have hpU : p ∈ U := ⟨⟨q₀, hqV, rfl⟩, hpWd⟩
   have hUU₀ : U ≤ U₀ := by
     rintro x ⟨⟨y, -, rfl⟩, -⟩
     exact y.2
   let Φ' : AnalyticMap (M.restrict U) M :=
     ⟨fun x => Φ x.1,
-      Φ.contMDiffOn_toFun.comp_contMDiff (contMDiff_subtype_val (U := U)) fun x => hUU₀ x.2⟩
+      Φ.contMDiffOn_toFun.comp_contMDiff (contMDiff_subtypeVal (U := U)) fun x => hUU₀ x.2⟩
   let j : AnalyticMap (M.restrict U) (M.restrict U₀) :=
     ⟨Opens.inclusion hUU₀, contMDiff_inclusion hUU₀⟩
   have hjV : ∀ x : M.restrict U, j x ∈ Vall := by
@@ -361,11 +398,11 @@ theorem locallyIsoEquivalent_on_nhd (I : AnalyticManifold.IdealSheaf M) {m : ℕ
               (sectionOfContMDiffOn _ W (hWi i))) := by
         refine germMap_germ_eq_germMap_germ_of_eventuallyEq (W₁ := Ve') (W₂ := W) Φ'
           (M.inclusion U) q hΦqe' hqW (chartSection E ψ e' he' i) _ ?_
-        filter_upwards [(continuous_subtype_val.tendsto q).eventually (W.2.eventually_mem hqW)]
+        filter_upwards [(continuous_subtypeVal.tendsto q).eventually (W.2.eventually_mem hqW)]
           with x hx
         change extendSection 𝕜 E (chartSection E ψ e' he' i) (Φ x.1) =
           extendSection 𝕜 E (sectionOfContMDiffOn _ W (hWi i)) x.1
-        rw [extendSection_of_mem 𝕜 E _ hx, sectionOfContMDiffOn_apply,
+        rw [extendSection_of_mem 𝕜 E _ (show x.1 ∈ W from hx), sectionOfContMDiffOn_apply,
           extendSection_of_mem 𝕜 E _ (hΦ.apply_mem_source hx.1)]
         rfl
       rw [hgerm, ← map_sub]

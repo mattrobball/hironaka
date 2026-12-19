@@ -76,10 +76,10 @@ section InvertibleComap
 
 variable {X Y : Scheme.{u}}
 
-/-- The inverse image of an invertible ideal sheaf along a flat morphism is invertible (flatness
-of `g` makes `g^*𝓘ⁿ → 𝒪` injective [Sta, Tag 0805], here for `n = 1`).  On an affine open
-`V ⊆ f⁻¹(U)` with `J(U) = (a)`, `(J.comap f)(V) = (f♯a)` (`ideal_comap_of_le`) and `f♯a` is a
-nonzerodivisor because `f♯ : Γ(U) → Γ(V)` is flat and multiplication by `a` is injective. -/
+/-- The inverse image of an invertible ideal sheaf along a flat morphism is invertible (flatness of
+  `g` makes `g^*𝓘ⁿ → 𝒪` injective [Sta, Tag 0805], here for `n = 1`). On an affine open `V ⊆ f⁻¹(U)`
+  with `J(U) = (a)`, `(J.comap f)(V) = (f♯a)` (`hironaka_ideal_comap_of_le`) and `f♯a` is a
+  nonzerodivisor because `f♯ : Γ(U) → Γ(V)` is flat and multiplication by `a` is injective. -/
 theorem Scheme.IdealSheafData.IsInvertible.comap_of_flat (f : Y ⟶ X)
     [Flat f] {J : X.IdealSheafData} (hJ : J.IsInvertible) : (J.comap f).IsInvertible := fun y => by
   obtain ⟨U, hxU, a, ha, hJU⟩ := hJ (f y)
@@ -103,7 +103,8 @@ theorem Scheme.IdealSheafData.IsInvertible.comap_of_flat (f : Y ⟶ X)
     · change φ a • x = φ a • 0
       rw [smul_eq_mul, smul_zero, mul_comm]; exact hx
   refine ⟨Y.affineBasicOpen s, hys, φ a, hnzd, ?_⟩
-  rw [Scheme.IdealSheafData.ideal_comap_of_le J f U (Y.affineBasicOpen s) e, hJU, Ideal.map_span,
+  rw [Scheme.IdealSheafData.hironaka_ideal_comap_of_le J f U (Y.affineBasicOpen s) e, hJU,
+    Ideal.map_span,
     Set.image_singleton]
 
 end InvertibleComap

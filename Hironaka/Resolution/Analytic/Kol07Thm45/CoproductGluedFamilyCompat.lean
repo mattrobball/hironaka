@@ -65,6 +65,115 @@ namespace Hironaka.Manifold.LocalEmbeddingData
 
 variable {𝕜 : Type} [RCLike 𝕜] {X : AnalyticSpace.{u} 𝕜}
 
+private lemma mem_comap_of_comp_eq {A B Y : KLocallyRingedSpace.{u} 𝕜}
+    {f : A ⟶ B} {pA : A ⟶ Y} {pB : B ⟶ Y} (hf : f ≫ pB = pA) (P : Opens Y) :
+    ∀ a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun pA, Hom.continuous_toFun _⟩ P,
+      KLocallyRingedSpace.Hom.toFun f a ∈
+        Opens.comap ⟨KLocallyRingedSpace.Hom.toFun pB, Hom.continuous_toFun _⟩ P :=
+  fun a ha =>
+    (congrArg (fun z => z ∈ (P : Set Y))
+      (congrFun (congrArg KLocallyRingedSpace.Hom.toFun hf) a)).mpr ha
+
+private lemma restrictTo_comp_restrictTo_eq_id {A B : KLocallyRingedSpace.{u} 𝕜}
+    (f : A ⟶ B) (g : B ⟶ A) (hfg : f ≫ g = 𝟙 A)
+    (U : Opens A) (U' : Opens B)
+    (h : ∀ a ∈ U, KLocallyRingedSpace.Hom.toFun f a ∈ U')
+    (h' : ∀ b ∈ U', KLocallyRingedSpace.Hom.toFun g b ∈ U) :
+    Hom.restrictTo f U U' h ≫ Hom.restrictTo g U' U h' = 𝟙 _ := by
+  have hK : (Hom.restrictTo f U U' h ≫ Hom.restrictTo g U' U h') ≫ ofRestrict A U =
+      𝟙 _ ≫ ofRestrict A U := by
+    rw [Category.assoc, Hom.restrictTo_comp_ofRestrict, ← Category.assoc,
+      Hom.restrictTo_comp_ofRestrict, Category.assoc, hfg, Category.comp_id, Category.id_comp]
+  have hmono : Mono (ofRestrict A U).1 :=
+    AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion.mono _
+  exact KLocallyRingedSpace.Hom.ext ((@cancel_mono _ _ _ _ _ (ofRestrict A U).1 hmono _ _).mp
+    (congrArg (·.1) hK))
+
+private lemma comap_sumLabelTrace_eq {U : Set X} (D : LocalEmbeddingData 𝕜 X U)
+    (bed : BEDanFamStar.{u} 𝕜) (hbed : bed.IsEmbeddedDesing)
+    (V : ∀ i : D.ι, Opens (pieceAmbient.{u} 𝕜 (D.embedding i).G))
+    (hV : ∀ i, IsCompact (closure (V i : Set (pieceAmbient.{u} 𝕜 (D.embedding i).G))))
+    {ι' Λ : Type u} [LinearOrder ι'] [LinearOrder Λ]
+    {Zp Zs Zpᵢ : AnalyticSpace.{u} 𝕜}
+    (o : ι' ≃o D.sigmaIndex bed V hV) (lab : ι' ↪o Λ)
+    (ψ : Zp ⟶ bed.localResolutionOn D.sigmaTriple D.domBEDan_sigmaTriple (D.ambImage V)
+      (D.isCompact_closure_ambImage V hV))
+    (memP : ι' → ClosedSubspace Zp)
+    (hmem : ∀ k, QuotientSpace.comap ψ.1 (D.sigmaMembers bed V hV hbed (o k)) = memP k)
+    (inS : Zp ⟶ Zs) (memS : Λ → ClosedSubspace Zs)
+    (hlab : ∀ k, QuotientSpace.comap inS.1 (memS (lab k)) = memP k)
+    (hlab' : ∀ σ, σ ∉ Set.range lab → QuotientSpace.comap inS.1 (memS σ) = ⊤)
+    (i : D.ι) (ψᵢ : Zpᵢ ⟶ (D.embedding i).localResolution bed (V i) (hV i))
+    (resPᵢ : Zpᵢ ⟶ Zp) (resSᵢ : Zpᵢ ⟶ Zs)
+    (hsq : resPᵢ ≫ ψ = ψᵢ ≫ D.resIn bed V hV hbed i)
+    (hR : ∀ C : ClosedSubspace Zs,
+      QuotientSpace.comap resSᵢ.1 C = QuotientSpace.comap resPᵢ.1 (QuotientSpace.comap inS.1 C))
+    (σ : Λ) :
+    QuotientSpace.comap ψᵢ.1 (D.sumLabelTrace bed V hV hbed o lab i σ) =
+      QuotientSpace.comap resSᵢ.1 (memS σ) := by
+  by_cases h : σ ∈ Set.range lab
+  · obtain ⟨k, rfl⟩ := h
+    have s1 := D.sumLabelTrace_lab bed V hV hbed o lab i k
+    have s2 := (QuotientSpace.comap_comp (D.resIn bed V hV hbed i).1
+      (D.sigmaMembers bed V hV hbed (o k)) ψᵢ.1).symm
+    have s3 : ψᵢ.1 ≫ (D.resIn bed V hV hbed i).1 = resPᵢ.1 ≫ ψ.1 :=
+      (congrArg (·.1) hsq).symm
+    have s4 := QuotientSpace.comap_comp ψ.1 (D.sigmaMembers bed V hV hbed (o k)) resPᵢ.1
+    exact (congrArg (QuotientSpace.comap ψᵢ.1) s1).trans (s2.trans
+      ((congrArg (fun φ => QuotientSpace.comap φ (D.sigmaMembers bed V hV hbed (o k))) s3).trans
+      (s4.trans ((congrArg (QuotientSpace.comap resPᵢ.1)
+        ((hmem k).trans (hlab k).symm)).trans (hR (memS (lab k))).symm))))
+  · have hT := D.sumLabelTrace_of_not_mem_range bed V hV hbed o lab i h
+    have hR2 := (congrArg (QuotientSpace.comap resPᵢ.1) (hlab' σ h)).trans
+      (QuotientSpace.comap_top_idealSheaf _)
+    exact ((congrArg (QuotientSpace.comap ψᵢ.1) hT).trans
+      (QuotientSpace.comap_top_idealSheaf _)).trans ((hR (memS σ)).trans hR2).symm
+
+private lemma comap_conjugate_restrictTo
+    {A₁ B₁ B₂ A₂ : KLocallyRingedSpace.{u} 𝕜}
+    {U₁ : Opens A₁} {V₁ : Opens B₁} {V₂ : Opens B₂} {U₂ : Opens A₂}
+    {ψᵢ' : A₁ ⟶ B₁} {ψᵢK : B₁ ⟶ A₁} (hψᵢ₂ : ψᵢ' ≫ ψᵢK = 𝟙 A₁)
+    {ψⱼK : B₂ ⟶ A₂}
+    (hmᵢ : ∀ a ∈ U₁, KLocallyRingedSpace.Hom.toFun ψᵢ' a ∈ V₁)
+    (hmⱼ : ∀ b ∈ V₂, KLocallyRingedSpace.Hom.toFun ψⱼK b ∈ U₂)
+    (θ : B₁.restrictOpen V₁ ⟶ B₂.restrictOpen V₂)
+    {C₁ : Manifold.IdealSheaf A₁.1.𝒪} {C₂ : Manifold.IdealSheaf A₂.1.𝒪}
+    {M₁ : Manifold.IdealSheaf B₁.1.𝒪} {M₂ : Manifold.IdealSheaf B₂.1.𝒪}
+    (hT₁ : QuotientSpace.comap ψᵢK.1 C₁ = M₁)
+    (hT₂ : QuotientSpace.comap ψⱼK.1 C₂ = M₂)
+    (hcl : QuotientSpace.comap θ.1 (QuotientSpace.comap (ofRestrict B₂ V₂).1 M₂) =
+      QuotientSpace.comap (ofRestrict B₁ V₁).1 M₁) :
+    QuotientSpace.comap
+        ((Hom.restrictTo ψᵢ' U₁ V₁ hmᵢ ≫ θ ≫ Hom.restrictTo ψⱼK V₂ U₂ hmⱼ) ≫
+          ofRestrict A₂ U₂).1 C₂ =
+      QuotientSpace.comap (ofRestrict A₁ U₁).1 C₁ := by
+  let rᵢ := Hom.restrictTo ψᵢ' U₁ V₁ hmᵢ
+  let rⱼ := Hom.restrictTo ψⱼK V₂ U₂ hmⱼ
+  have e1 : ((rᵢ ≫ θ ≫ rⱼ) ≫ ofRestrict _ _).1 =
+      rᵢ.1 ≫ θ.1 ≫ (ofRestrict _ _).1 ≫ ψⱼK.1 := by
+    have : (rᵢ ≫ θ ≫ rⱼ) ≫ ofRestrict _ _ = rᵢ ≫ θ ≫ (ofRestrict _ _ ≫ ψⱼK) := by
+      rw [Category.assoc, Category.assoc, Hom.restrictTo_comp_ofRestrict]
+    exact congrArg (·.1) this
+  have e2 : (rᵢ ≫ ofRestrict _ _).1 ≫ ψᵢK.1 = (ofRestrict _ _).1 := by
+    have : rᵢ ≫ ofRestrict _ _ ≫ ψᵢK = ofRestrict _ _ := by
+      rw [← Category.assoc, Hom.restrictTo_comp_ofRestrict, Category.assoc, hψᵢ₂,
+        Category.comp_id]
+    exact congrArg (·.1) this
+  have s1 := congrArg (fun φ => QuotientSpace.comap φ C₂) e1
+  have s2 := (QuotientSpace.comap_comp (θ.1 ≫ (ofRestrict _ _).1 ≫ ψⱼK.1) C₂ rᵢ.1).trans
+    (congrArg (QuotientSpace.comap rᵢ.1) ((QuotientSpace.comap_comp ((ofRestrict _ _).1 ≫ ψⱼK.1)
+      C₂ θ.1).trans
+      (congrArg (QuotientSpace.comap θ.1) (QuotientSpace.comap_comp ψⱼK.1 C₂ (ofRestrict _ _).1))))
+  have s3 := congrArg (QuotientSpace.comap rᵢ.1)
+    ((congrArg (fun C => QuotientSpace.comap θ.1 (QuotientSpace.comap (ofRestrict _ _).1 C))
+        hT₂).trans
+      (hcl.trans (congrArg (QuotientSpace.comap (ofRestrict _ _).1) hT₁.symm)))
+  have s4 := (QuotientSpace.comap_comp (ofRestrict _ _).1
+    (QuotientSpace.comap ψᵢK.1 C₁) rᵢ.1).symm.trans
+    (QuotientSpace.comap_comp ψᵢK.1 C₁ (rᵢ.1 ≫ (ofRestrict _ _).1)).symm
+  have s5 := congrArg (fun φ => QuotientSpace.comap φ C₁) e2
+  exact s1.trans (s2.trans (s3.trans (s4.trans s5)))
+
 section Conjugation
 
 variable {U₁ U₂ : Set X} (D₁ : LocalEmbeddingData 𝕜 X U₁) (D₂ : LocalEmbeddingData 𝕜 X U₂)
@@ -186,90 +295,44 @@ theorem exists_isoOver_pieces_of_sum
       ((D₂.embedding j).localResolution bed (V₂ j) (hV₂ j)).toKLocallyRingedSpace := ψⱼ
   let ψᵢ' : ((D₁.embedding i).localResolution bed (V₁ i) (hV₁ i)).toKLocallyRingedSpace ⟶
       (((sumPadData D₁ D₂).embedding (Sum.inl i)).localResolution bed (W₁ i)
-        (hW₁ i)).toKLocallyRingedSpace :=
-    @inv (AnalyticSpace.{u} 𝕜) _ _ _ ψᵢ hψᵢ
+        (hW₁ i)).toKLocallyRingedSpace := @inv (AnalyticSpace.{u} 𝕜) _ _ _ ψᵢ hψᵢ
   let ψⱼ' : ((D₂.embedding j).localResolution bed (V₂ j) (hV₂ j)).toKLocallyRingedSpace ⟶
       (((sumPadData D₁ D₂).embedding (Sum.inr j)).localResolution bed (W₂ j)
-        (hW₂ j)).toKLocallyRingedSpace :=
-    @inv (AnalyticSpace.{u} 𝕜) _ _ _ ψⱼ hψⱼ
-  have hψᵢ₁ : ψᵢK ≫ ψᵢ' = 𝟙 _ := @IsIso.hom_inv_id (AnalyticSpace.{u} 𝕜) _ _
-      _ ψᵢ hψᵢ
-  have hψᵢ₂ : ψᵢ' ≫ ψᵢK = 𝟙 _ := @IsIso.inv_hom_id (AnalyticSpace.{u} 𝕜) _ _
-      _ ψᵢ hψᵢ
-  have hψⱼ₁ : ψⱼK ≫ ψⱼ' = 𝟙 _ := @IsIso.hom_inv_id (AnalyticSpace.{u} 𝕜) _ _
-      _ ψⱼ hψⱼ
-  have hψⱼ₂ : ψⱼ' ≫ ψⱼK = 𝟙 _ := @IsIso.inv_hom_id (AnalyticSpace.{u} 𝕜) _ _
-      _ ψⱼ hψⱼ
+        (hW₂ j)).toKLocallyRingedSpace := @inv (AnalyticSpace.{u} 𝕜) _ _ _ ψⱼ hψⱼ
+  have hψᵢ₁ : ψᵢK ≫ ψᵢ' = 𝟙 _ := @IsIso.hom_inv_id (AnalyticSpace.{u} 𝕜) _ _ _ ψᵢ hψᵢ
+  have hψᵢ₂ : ψᵢ' ≫ ψᵢK = 𝟙 _ := @IsIso.inv_hom_id (AnalyticSpace.{u} 𝕜) _ _ _ ψᵢ hψᵢ
+  have hψⱼ₁ : ψⱼK ≫ ψⱼ' = 𝟙 _ := @IsIso.hom_inv_id (AnalyticSpace.{u} 𝕜) _ _ _ ψⱼ hψⱼ
+  have hψⱼ₂ : ψⱼ' ≫ ψⱼK = 𝟙 _ := @IsIso.inv_hom_id (AnalyticSpace.{u} 𝕜) _ _ _ ψⱼ hψⱼ
   -- the piece isomorphisms lie over `X`
   have hoverᵢ : ψᵢK ≫ D₁.pieceToSpace bed i (V₁ i) (hV₁ i) =
-      (sumPadData D₁ D₂).pieceToSpace bed (Sum.inl i) (W₁ i) (hW₁ i) := by
-    change ψᵢK ≫ ((D₁.embedding i).localResolutionToPiece bed (V₁ i) (hV₁ i) ≫ ofRestrict _ _) =
-      ((D₁.padLeftData D₂.n).embedding i).localResolutionToPiece bed (W₁ i) (hW₁ i) ≫
-        ofRestrict _ _
-    exact (Category.assoc _ _ _).symm.trans (congrArg (fun f => CategoryStruct.comp f
-        (ofRestrict _ _)) hpᵢ)
+      (sumPadData D₁ D₂).pieceToSpace bed (Sum.inl i) (W₁ i) (hW₁ i) :=
+    (Category.assoc _ _ _).symm.trans (congrArg (fun f => CategoryStruct.comp f (ofRestrict _ _))
+      hpᵢ)
   have hoverⱼ : ψⱼK ≫ D₂.pieceToSpace bed j (V₂ j) (hV₂ j) =
-      (sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j) := by
-    change ψⱼK ≫ ((D₂.embedding j).localResolutionToPiece bed (V₂ j) (hV₂ j) ≫ ofRestrict _ _) =
-      ((D₂.padRightData D₁.n).embedding j).localResolutionToPiece bed (W₂ j) (hW₂ j) ≫
-        ofRestrict _ _
-    exact (Category.assoc _ _ _).symm.trans (congrArg (fun f => CategoryStruct.comp f
-        (ofRestrict _ _)) hpⱼ)
+      (sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j) :=
+    (Category.assoc _ _ _).symm.trans (congrArg (fun f => CategoryStruct.comp f (ofRestrict _ _))
+      hpⱼ)
   have hoverᵢ' : ψᵢ' ≫ (sumPadData D₁ D₂).pieceToSpace bed (Sum.inl i) (W₁ i) (hW₁ i) =
       D₁.pieceToSpace bed i (V₁ i) (hV₁ i) := by
     rw [← hoverᵢ, ← Category.assoc, hψᵢ₂, Category.id_comp]
+  have hoverⱼ' : ψⱼ' ≫ (sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j) =
+      D₂.pieceToSpace bed j (V₂ j) (hV₂ j) := by
+    rw [← hoverⱼ, ← Category.assoc, hψⱼ₂, Category.id_comp]
   -- the parts over `P` and the restricted isomorphisms
-  have hmᵢ : ∀ a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        (D₁.pieceToSpace bed i (V₁ i) (hV₁ i)), Hom.continuous_toFun _⟩ P,
-      KLocallyRingedSpace.Hom.toFun ψᵢ' a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        ((sumPadData D₁ D₂).pieceToSpace bed (Sum.inl i) (W₁ i) (hW₁ i)),
-        Hom.continuous_toFun _⟩ P := fun a ha =>
-    (congrArg (fun z => z ∈ (P : Set X))
-      (congrFun (congrArg KLocallyRingedSpace.Hom.toFun hoverᵢ') a)).mpr ha
-  have hmᵢp : ∀ a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        ((sumPadData D₁ D₂).pieceToSpace bed (Sum.inl i) (W₁ i) (hW₁ i)),
-        Hom.continuous_toFun _⟩ P,
-      KLocallyRingedSpace.Hom.toFun ψᵢK a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        (D₁.pieceToSpace bed i (V₁ i) (hV₁ i)), Hom.continuous_toFun _⟩ P := fun a ha =>
-    (congrArg (fun z => z ∈ (P : Set X))
-      (congrFun (congrArg KLocallyRingedSpace.Hom.toFun hoverᵢ) a)).mpr ha
-  have hmⱼ : ∀ a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        ((sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j)),
-        Hom.continuous_toFun _⟩ P,
-      KLocallyRingedSpace.Hom.toFun ψⱼK a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        (D₂.pieceToSpace bed j (V₂ j) (hV₂ j)), Hom.continuous_toFun _⟩ P := fun a ha =>
-    (congrArg (fun z => z ∈ (P : Set X))
-      (congrFun (congrArg KLocallyRingedSpace.Hom.toFun hoverⱼ) a)).mpr ha
-  have hmⱼ' : ∀ a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        (D₂.pieceToSpace bed j (V₂ j) (hV₂ j)), Hom.continuous_toFun _⟩ P,
-      KLocallyRingedSpace.Hom.toFun ψⱼ' a ∈ Opens.comap ⟨KLocallyRingedSpace.Hom.toFun
-        ((sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j)),
-        Hom.continuous_toFun _⟩ P := fun a ha => by
-    have hoverⱼ' : ψⱼ' ≫ (sumPadData D₁ D₂).pieceToSpace bed (Sum.inr j) (W₂ j) (hW₂ j) =
-        D₂.pieceToSpace bed j (V₂ j) (hV₂ j) := by
-      rw [← hoverⱼ, ← Category.assoc, hψⱼ₂, Category.id_comp]
-    exact (congrArg (fun z => z ∈ (P : Set X))
-      (congrFun (congrArg KLocallyRingedSpace.Hom.toFun hoverⱼ') a)).mpr ha
-  -- a restriction of a pair of mutually inverse morphisms is a pair of mutually inverse morphisms
-  have hinv : ∀ {A B : KLocallyRingedSpace.{u} 𝕜} (f : A ⟶ B) (g : B ⟶ A) (hfg : f ≫ g = 𝟙 A)
-      (U : Opens A) (U' : Opens B) (h : ∀ a ∈ U, KLocallyRingedSpace.Hom.toFun f a ∈ U')
-      (h' : ∀ b ∈ U', KLocallyRingedSpace.Hom.toFun g b ∈ U),
-      Hom.restrictTo f U U' h ≫ Hom.restrictTo g U' U h' = 𝟙 _ := by
-    intro A B f g hfg U U' h h'
-    have hK : (Hom.restrictTo f U U' h ≫ Hom.restrictTo g U' U h') ≫ ofRestrict A U =
-        𝟙 _ ≫ ofRestrict A U := by
-      rw [Category.assoc, Hom.restrictTo_comp_ofRestrict, ← Category.assoc,
-        Hom.restrictTo_comp_ofRestrict, Category.assoc, hfg, Category.comp_id, Category.id_comp]
-    have hmono : Mono (ofRestrict A U).1 :=
-        AlgebraicGeometry.LocallyRingedSpace.IsOpenImmersion.mono _
-    exact KLocallyRingedSpace.Hom.ext ((@cancel_mono _ _ _ _ _ (ofRestrict A U).1 hmono _ _).mp
-      (congrArg (·.1) hK))
+  have hmᵢ := mem_comap_of_comp_eq hoverᵢ' P
+  have hmᵢp := mem_comap_of_comp_eq hoverᵢ P
+  have hmⱼ := mem_comap_of_comp_eq hoverⱼ P
+  have hmⱼ' := mem_comap_of_comp_eq hoverⱼ' P
   let rᵢ := Hom.restrictTo ψᵢ' _ _ hmᵢ
   let rᵢp := Hom.restrictTo ψᵢK _ _ hmᵢp
   let rⱼ := Hom.restrictTo ψⱼK _ _ hmⱼ
   let rⱼ' := Hom.restrictTo ψⱼ' _ _ hmⱼ'
-  have hrᵢ : IsIso rᵢ := ⟨⟨rᵢp, hinv ψᵢ' ψᵢK hψᵢ₂ _ _ hmᵢ hmᵢp, hinv ψᵢK ψᵢ' hψᵢ₁ _ _ hmᵢp hmᵢ⟩⟩
-  have hrⱼ : IsIso rⱼ := ⟨⟨rⱼ', hinv ψⱼK ψⱼ' hψⱼ₁ _ _ hmⱼ hmⱼ', hinv ψⱼ' ψⱼK hψⱼ₂ _ _ hmⱼ' hmⱼ⟩⟩
+  have hrᵢ : IsIso rᵢ := ⟨⟨rᵢp,
+    restrictTo_comp_restrictTo_eq_id ψᵢ' ψᵢK hψᵢ₂ _ _ hmᵢ hmᵢp,
+    restrictTo_comp_restrictTo_eq_id ψᵢK ψᵢ' hψᵢ₁ _ _ hmᵢp hmᵢ⟩⟩
+  have hrⱼ : IsIso rⱼ := ⟨⟨rⱼ',
+    restrictTo_comp_restrictTo_eq_id ψⱼK ψⱼ' hψⱼ₁ _ _ hmⱼ hmⱼ',
+    restrictTo_comp_restrictTo_eq_id ψⱼ' ψⱼK hψⱼ₂ _ _ hmⱼ' hmⱼ⟩⟩
   have := hθ
   refine ⟨P, hxP, le_inf (hPl.trans_eq hdomi) (hPr.trans_eq hdomj), rᵢ ≫ θ ≫ rⱼ, inferInstance,
     ?_, ?_⟩
@@ -282,99 +345,25 @@ theorem exists_isoOver_pieces_of_sum
       Category.assoc, hoverᵢ']
   · -- the members of every sum label
     intro σ
-    -- the member chase on each side
-    have hT₁ : QuotientSpace.comap ψᵢK.1 (D₁.sumLabelTrace bed V₁ hV₁ hbed o₁ lab₁ i σ) =
-        QuotientSpace.comap ((sumPadData D₁ D₂).resIn bed (sumPadOpens D₁ D₂ W₁ W₂)
-          (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed (Sum.inl i)).1
-          ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
-            (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed σ) := by
-      have hR := comap_resIn_sumPadData_inl D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed i
-        ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
-          (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed σ)
-      by_cases h : σ ∈ Set.range lab₁
-      · obtain ⟨k, rfl⟩ := h
-        have s1 := D₁.sumLabelTrace_lab bed V₁ hV₁ hbed o₁ lab₁ i k
-        have s2 := (QuotientSpace.comap_comp ((D₁.resIn bed V₁ hV₁ hbed i).1)
-          (D₁.sigmaMembers bed V₁ hV₁ hbed (o₁ k)) ψᵢK.1).symm
-        have s3 : ψᵢK.1 ≫ (D₁.resIn bed V₁ hV₁ hbed i).1 =
-            ((D₁.padLeftData D₂.n).resIn bed W₁ hW₁ hbed i).1 ≫ ψ₁.1 :=
-          (congrArg (·.1) hsqᵢ).symm
-        have s4 := QuotientSpace.comap_comp ψ₁.1 (D₁.sigmaMembers bed V₁ hV₁ hbed (o₁ k))
-          ((D₁.padLeftData D₂.n).resIn bed W₁ hW₁ hbed i).1
-        exact (congrArg (QuotientSpace.comap ψᵢK.1) s1).trans (s2.trans
-          ((congrArg (fun φ => QuotientSpace.comap φ (D₁.sigmaMembers bed V₁ hV₁ hbed (o₁ k)))
-              s3).trans
-          (s4.trans ((congrArg (QuotientSpace.comap ((D₁.padLeftData D₂.n).resIn bed W₁ hW₁
-              hbed i).1)
-            ((hmem₁ k).trans (hlab₁ k).symm)).trans hR.symm))))
-      · have hT := D₁.sumLabelTrace_of_not_mem_range bed V₁ hV₁ hbed o₁ lab₁ i h
-        have hR2 := (congrArg (QuotientSpace.comap ((D₁.padLeftData D₂.n).resIn bed W₁ hW₁ hbed
-            i).1)
-          (hlab₁' σ h)).trans (QuotientSpace.comap_top_idealSheaf _)
-        exact ((congrArg (QuotientSpace.comap ψᵢK.1) hT).trans
-            (QuotientSpace.comap_top_idealSheaf _)).trans
-          (hR.trans hR2).symm
-    have hT₂ : QuotientSpace.comap ψⱼK.1 (D₂.sumLabelTrace bed V₂ hV₂ hbed o₂ lab₂ j σ) =
-        QuotientSpace.comap ((sumPadData D₁ D₂).resIn bed (sumPadOpens D₁ D₂ W₁ W₂)
-          (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed (Sum.inr j)).1
-          ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
-            (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed σ) := by
-      have hR := comap_resIn_sumPadData_inr D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed j
-        ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
-          (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed σ)
-      by_cases h : σ ∈ Set.range lab₂
-      · obtain ⟨k, rfl⟩ := h
-        have s1 := D₂.sumLabelTrace_lab bed V₂ hV₂ hbed o₂ lab₂ j k
-        have s2 := (QuotientSpace.comap_comp ((D₂.resIn bed V₂ hV₂ hbed j).1)
-          (D₂.sigmaMembers bed V₂ hV₂ hbed (o₂ k)) ψⱼK.1).symm
-        have s3 : ψⱼK.1 ≫ (D₂.resIn bed V₂ hV₂ hbed j).1 =
-            ((D₂.padRightData D₁.n).resIn bed W₂ hW₂ hbed j).1 ≫ ψ₂.1 :=
-          (congrArg (·.1) hsqⱼ).symm
-        have s4 := QuotientSpace.comap_comp ψ₂.1 (D₂.sigmaMembers bed V₂ hV₂ hbed (o₂ k))
-          ((D₂.padRightData D₁.n).resIn bed W₂ hW₂ hbed j).1
-        exact (congrArg (QuotientSpace.comap ψⱼK.1) s1).trans (s2.trans
-          ((congrArg (fun φ => QuotientSpace.comap φ (D₂.sigmaMembers bed V₂ hV₂ hbed (o₂ k)))
-              s3).trans
-          (s4.trans ((congrArg (QuotientSpace.comap ((D₂.padRightData D₁.n).resIn bed W₂ hW₂
-              hbed j).1)
-            ((hmem₂ k).trans (hlab₂ k).symm)).trans hR.symm))))
-      · have hT := D₂.sumLabelTrace_of_not_mem_range bed V₂ hV₂ hbed o₂ lab₂ j h
-        have hR2 := (congrArg (QuotientSpace.comap ((D₂.padRightData D₁.n).resIn bed W₂ hW₂
-            hbed j).1)
-          (hlab₂' σ h)).trans (QuotientSpace.comap_top_idealSheaf _)
-        exact ((congrArg (QuotientSpace.comap ψⱼK.1) hT).trans
-            (QuotientSpace.comap_top_idealSheaf _)).trans
-          (hR.trans hR2).symm
-    -- the chain
-    have e1 : ((rᵢ ≫ θ ≫ rⱼ) ≫ ofRestrict _ _).1 =
-        rᵢ.1 ≫ θ.1 ≫ (ofRestrict _ _).1 ≫ ψⱼK.1 := by
-      have : (rᵢ ≫ θ ≫ rⱼ) ≫ ofRestrict _ _ = rᵢ ≫ θ ≫ (ofRestrict _ _ ≫ ψⱼK) := by
-        rw [Category.assoc, Category.assoc, Hom.restrictTo_comp_ofRestrict]
-      exact congrArg (·.1) this
-    have e2 : (rᵢ ≫ ofRestrict _ _).1 ≫ ψᵢK.1 = (ofRestrict _ _).1 := by
-      have : rᵢ ≫ ofRestrict _ _ ≫ ψᵢK = ofRestrict _ _ := by
-        rw [← Category.assoc, Hom.restrictTo_comp_ofRestrict, Category.assoc, hψᵢ₂,
-          Category.comp_id]
-      exact congrArg (·.1) this
-    have s1 := congrArg (fun φ => QuotientSpace.comap φ (D₂.sumLabelTrace bed V₂ hV₂ hbed o₂
-        lab₂ j σ)) e1
-    have s2 := (QuotientSpace.comap_comp (θ.1 ≫ (ofRestrict _ _).1 ≫ ψⱼK.1)
-      (D₂.sumLabelTrace bed V₂ hV₂ hbed o₂ lab₂ j σ) rᵢ.1).trans
-      (congrArg (QuotientSpace.comap rᵢ.1) ((QuotientSpace.comap_comp ((ofRestrict _ _).1 ≫ ψⱼK.1)
-        (D₂.sumLabelTrace bed V₂ hV₂ hbed o₂ lab₂ j σ) θ.1).trans
-        (congrArg (QuotientSpace.comap θ.1) (QuotientSpace.comap_comp ψⱼK.1
-          (D₂.sumLabelTrace bed V₂ hV₂ hbed o₂ lab₂ j σ) (ofRestrict _ _).1))))
-    have s3 := congrArg (QuotientSpace.comap rᵢ.1)
-      ((congrArg (fun C => QuotientSpace.comap θ.1 (QuotientSpace.comap (ofRestrict _ _).1 C))
-          hT₂).trans
-        ((hcl σ).trans (congrArg (QuotientSpace.comap (ofRestrict _ _).1) hT₁.symm)))
-    have s4 := (QuotientSpace.comap_comp (ofRestrict _ _).1
-      (QuotientSpace.comap ψᵢK.1 (D₁.sumLabelTrace bed V₁ hV₁ hbed o₁ lab₁ i σ)) rᵢ.1).symm.trans
-      (QuotientSpace.comap_comp ψᵢK.1 (D₁.sumLabelTrace bed V₁ hV₁ hbed o₁ lab₁ i σ)
-        (rᵢ.1 ≫ (ofRestrict _ _).1)).symm
-    have s5 := congrArg (fun φ => QuotientSpace.comap φ (D₁.sumLabelTrace bed V₁ hV₁ hbed o₁
-        lab₁ i σ)) e2
-    exact s1.trans (s2.trans (s3.trans (s4.trans s5)))
+    have hT₁ := comap_sumLabelTrace_eq D₁ bed hbed V₁ hV₁ o₁ lab₁ ψ₁
+      ((D₁.padLeftData D₂.n).sigmaMembers bed W₁ hW₁ hbed) hmem₁
+      (sumInlResIn D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed)
+      ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
+        (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed)
+      hlab₁ hlab₁' i ψᵢ ((D₁.padLeftData D₂.n).resIn bed W₁ hW₁ hbed i)
+      ((sumPadData D₁ D₂).resIn bed (sumPadOpens D₁ D₂ W₁ W₂)
+        (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed (Sum.inl i))
+      hsqᵢ (comap_resIn_sumPadData_inl D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed i) σ
+    have hT₂ := comap_sumLabelTrace_eq D₂ bed hbed V₂ hV₂ o₂ lab₂ ψ₂
+      ((D₂.padRightData D₁.n).sigmaMembers bed W₂ hW₂ hbed) hmem₂
+      (sumInrResIn D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed)
+      ((sumPadData D₁ D₂).sigmaMembers bed (sumPadOpens D₁ D₂ W₁ W₂)
+        (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed)
+      hlab₂ hlab₂' j ψⱼ ((D₂.padRightData D₁.n).resIn bed W₂ hW₂ hbed j)
+      ((sumPadData D₁ D₂).resIn bed (sumPadOpens D₁ D₂ W₁ W₂)
+        (isCompact_closure_sumPadOpens D₁ D₂ W₁ W₂ hW₁ hW₂) hbed (Sum.inr j))
+      hsqⱼ (comap_resIn_sumPadData_inr D₁ D₂ W₁ W₂ bed hW₁ hW₂ hbed j) σ
+    exact comap_conjugate_restrictTo hψᵢ₂ hmᵢ hmⱼ θ hT₁ hT₂ (hcl σ)
 
 end Conjugation
 

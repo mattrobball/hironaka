@@ -407,7 +407,7 @@ theorem isPreconnected_componentSet (i : ComponentIndex F) : IsPreconnected (com
     conv_lhs => rw [← Quotient.out_eq' i.2]
     exact connectedComponents_preimage_singleton
   rw [componentSet, hset]
-  exact isPreconnected_connectedComponent.image _ continuous_subtype_val.continuousOn
+  exact isPreconnected_connectedComponent.image _ continuous_subtypeVal.continuousOn
 
 omit [IsManifold 𝓘(𝕜, E) ω M] in
 /-- The exponent `ord_D 𝓘` of the monomial part at a component `D` can be read at any point `x` of

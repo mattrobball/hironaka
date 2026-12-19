@@ -243,8 +243,8 @@ theorem sepTriple_isPullbackOf (T T' : MarkedTriple k) (h : T'.X.left ⟶ T.X.le
   refine ⟨hover, ?_, hE⟩
   change sepIdeal T' = (sepIdeal T).comap h
   unfold sepIdeal
-  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.comap_pow,
-      IdealSheafData.comap_pow]
+  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.hironaka_comap_pow,
+      IdealSheafData.hironaka_comap_pow]
 
 /-- A round of Step 2 commutes with a smooth surjection (clause (2) of [Kol07, Theorem 103] with
 the first clause of [Kol07, 34.1], per round): the separation order is preserved and `BO_{n,ms}`

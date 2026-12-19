@@ -76,6 +76,50 @@ section Raw
 
 variable {k : Type u} [Field k] [CharZero k] {N : ℕ}
 
+/-- CP3 at a point of the first centre `Z₋₁` of the raw output of Lemma 102 over a member `Eʲ`:
+the stratum of level `0` given by the coordinate of `Eʲ`. -/
+private theorem centerClassifiedAt_Zminus1_of_maxOrd_eq_one (T : Triple k) (j : T.E.ι)
+    (hmax : T.I.maxOrd = 1) (q : T.X.left) (hq : q ∈ (Zminus1 T.I 1 (T.E.component j)).support) :
+    CenterClassifiedAt T.E T.I (Zminus1 T.I 1 (T.E.component j)) q := by
+  classical
+  obtain ⟨n₀, hn₀⟩ := T.smoothOfRelativeDimension
+  have hsm₀ : SmoothOfRelativeDimension n₀ (T.X.left ↘ Spec (CommRingCat.of k)) := hn₀
+  have hsmf : Smooth (T.X.left ↘ Spec (CommRingCat.of k)) := SmoothOfRelativeDimension.smooth n₀ _
+  have hLN : IsLocallyNoetherian T.X.left :=
+    (T.X.left ↘ Spec (CommRingCat.of k)).isLocallyNoetherian_of_field
+  have hN : IsNoetherian T.X.left := (T.X.left ↘ Spec (CommRingCat.of k)).isNoetherian_of_field
+  have hqj : q ∈ (T.E.component j).support := support_Zminus1_le T 1 j hq
+  obtain ⟨η, hη, hord, hηq⟩ := (mem_support_Zminus1_iff_ord_eq T 1 j hmax q).mp hq
+  have hZq : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q = (T.E.component j).stalkIdeal q :=
+    stalkIdeal_Zminus1_eq T 1 j hq
+  have hreg := isRegularLocalRing_stalk (T.X.left ↘ Spec (CommRingCat.of k)) q
+  intro n z c r σ a b hfree hb
+  obtain ⟨hz, hcinj, hcmem, -, -, -⟩ := id hfree
+  have hZs : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q =
+      Ideal.span ((z ∘ σ) '' {i : Fin (r + 1) | i.val < 0}) ⊔
+        Ideal.span (z '' ↑({c ⟨j, hqj⟩} : Finset (Fin n))) := by
+    rw [hZq, hcmem ⟨j, hqj⟩]
+    have hempty : ((z ∘ σ) '' {i : Fin (r + 1) | i.val < 0}) = ∅ :=
+      Set.image_eq_empty.mpr (Set.eq_empty_iff_forall_notMem.mpr fun i hi => Nat.not_lt_zero _ hi)
+    rw [hempty, Ideal.span_empty, bot_sup_eq, Finset.coe_singleton, Set.image_singleton]
+  have hstrat : ∀ C : Ideal (T.X.left.presheaf.stalk q),
+      (nonmonomialPart T.I T.E).stalkIdeal q = C →
+      T.I.stalkIdeal q = Ideal.span {monomialOf z b} * C →
+      StratumIn z (Set.range c) σ a b ((Zminus1 T.I 1 (T.E.component j)).stalkIdeal q) := by
+    intro C hNC hK
+    refine ⟨0, Nat.zero_le _, {c ⟨j, hqj⟩}, ?_, hZs,
+      fun _ => ⟨c ⟨j, hqj⟩, Finset.mem_singleton_self _, ?_⟩, fun h => absurd h (lt_irrefl 0)⟩
+    · rw [Finset.coe_singleton]
+      exact Set.singleton_subset_iff.mpr ⟨_, rfl⟩
+    · have hexp := toNat_ord_eq_of_stalkIdeal_eq_span_mul (T.X.left ↘ Spec (CommRingCat.of k)) n₀
+        T.isSnc T.isNonzeroEverywhere hz hcinj hcmem hb hNC hK ⟨j, hqj⟩ hη hηq
+      rw [← hexp, hord, ENat.toNat_natCast]
+      exact one_ne_zero
+  exact ⟨fun hK => hstrat _ (stalkIdeal_nonmonomialPart_of_kShape
+      (T.X.left ↘ Spec (CommRingCat.of k)) n₀ T.isSnc T.isNonzeroEverywhere hfree hb hK) hK,
+    fun hI' => Or.inl (hstrat _ (stalkIdeal_nonmonomialPart_of_iShape
+      (T.X.left ↘ Spec (CommRingCat.of k)) n₀ T.isSnc T.isNonzeroEverywhere hfree hb hI') hI')⟩
+
 /-- **CP3 along the raw output of Lemma 102 over a member `Eʲ`** for the outer data `(I, E)`, from
 CP3 for the values of the inductive functor `B'` at the mark `1` ([Kol07, Lemma 102] and
 [Kol07, Lemma 62]): at a point of `Z₋₁` the stratum of level `0` given by the coordinate of `Eʲ`;
@@ -147,37 +191,7 @@ theorem cp3For_rawSeq_member {Dom' : MarkedTriple k → Prop} (B' : OrderGeSeqAs
       exact map_centerS T 1 j
     rw [hc0] at hq ⊢
     change CenterClassifiedAt T.E T.I (Zminus1 T.I 1 (T.E.component j)) q
-    have hqj : q ∈ (T.E.component j).support := support_Zminus1_le T 1 j hq
-    obtain ⟨η, hη, hord, hηq⟩ := (mem_support_Zminus1_iff_ord_eq T 1 j hmax q).mp hq
-    have hZq : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q = (T.E.component j).stalkIdeal q :=
-      stalkIdeal_Zminus1_eq T 1 j hq
-    have hreg := isRegularLocalRing_stalk (T.X.left ↘ Spec (CommRingCat.of k)) q
-    intro n z c r σ a b hfree hb
-    obtain ⟨hz, hcinj, hcmem, -, -, -⟩ := id hfree
-    have hZs : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q =
-        Ideal.span ((z ∘ σ) '' {i : Fin (r + 1) | i.val < 0}) ⊔
-          Ideal.span (z '' ↑({c ⟨j, hqj⟩} : Finset (Fin n))) := by
-      rw [hZq, hcmem ⟨j, hqj⟩]
-      have hempty : ((z ∘ σ) '' {i : Fin (r + 1) | i.val < 0}) = ∅ :=
-        Set.image_eq_empty.mpr (Set.eq_empty_iff_forall_notMem.mpr fun i hi => Nat.not_lt_zero _ hi)
-      rw [hempty, Ideal.span_empty, bot_sup_eq, Finset.coe_singleton, Set.image_singleton]
-    have hstrat : ∀ C : Ideal (T.X.left.presheaf.stalk q),
-        (nonmonomialPart T.I T.E).stalkIdeal q = C →
-        T.I.stalkIdeal q = Ideal.span {monomialOf z b} * C →
-        StratumIn z (Set.range c) σ a b ((Zminus1 T.I 1 (T.E.component j)).stalkIdeal q) := by
-      intro C hNC hK
-      refine ⟨0, Nat.zero_le _, {c ⟨j, hqj⟩}, ?_, hZs,
-        fun _ => ⟨c ⟨j, hqj⟩, Finset.mem_singleton_self _, ?_⟩, fun h => absurd h (lt_irrefl 0)⟩
-      · rw [Finset.coe_singleton]
-        exact Set.singleton_subset_iff.mpr ⟨_, rfl⟩
-      · have hexp := toNat_ord_eq_of_stalkIdeal_eq_span_mul (T.X.left ↘ Spec (CommRingCat.of k)) n₀
-          T.isSnc T.isNonzeroEverywhere hz hcinj hcmem hb hNC hK ⟨j, hqj⟩ hη hηq
-        rw [← hexp, hord, ENat.toNat_natCast]
-        exact one_ne_zero
-    exact ⟨fun hK => hstrat _ (stalkIdeal_nonmonomialPart_of_kShape
-        (T.X.left ↘ Spec (CommRingCat.of k)) n₀ T.isSnc T.isNonzeroEverywhere hfree hb hK) hK,
-      fun hI' => Or.inl (hstrat _ (stalkIdeal_nonmonomialPart_of_iShape
-        (T.X.left ↘ Spec (CommRingCat.of k)) n₀ T.isSnc T.isNonzeroEverywhere hfree hb hI') hI')⟩
+    exact centerClassifiedAt_Zminus1_of_maxOrd_eq_one T j hmax q hq
   | succ i =>
     -- a later centre: the push-forward of an inner centre along the stage inclusion
     have hiS : i + 1 < (L.pushforward (T.E.component j).subschemeι).length + 1 :=

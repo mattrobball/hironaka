@@ -186,7 +186,7 @@ theorem conditions_formalAutomorphism_symm (I : X.IdealSheafData) {m : ℕ} (hm 
     rw [hΦ', cohenAlgEquivOver_C]
   -- `φ` as a `k`-algebra automorphism, fixing the coefficient field `σ`
   let φₐ : Ô(X.presheaf.stalk p) ≃ₐ[k] Ô(X.presheaf.stalk p) :=
-    AlgEquiv.ofRingEquiv (f := (Q.formalAutomorphism ha ha').symm)
+    AlgEquiv.ofCommutes (e := (Q.formalAutomorphism ha ha').symm)
       (Q.formalAutomorphism_symm_algebraMap f hf ha ha')
   have hφₐ : ∀ x, φₐ x = (Q.formalAutomorphism ha ha').symm x := fun _ => rfl
   have hσφ : (φₐ : Ô(X.presheaf.stalk p) →ₐ[k] Ô(X.presheaf.stalk p)).comp σ = σ := by
@@ -204,7 +204,7 @@ theorem conditions_formalAutomorphism_symm (I : X.IdealSheafData) {m : ℕ} (hm 
   let g : MvPowerSeries (Fin (d + 1)) (ResidueField (X.presheaf.stalk p))
       ≃ₐ[ResidueField (X.presheaf.stalk p)]
         MvPowerSeries (Fin (d + 1)) (ResidueField (X.presheaf.stalk p)) :=
-    AlgEquiv.ofRingEquiv (f := g₀.toRingEquiv) fun a => by
+    AlgEquiv.ofCommutes (e := g₀.toRingEquiv) fun a => by
       change g₀ (algebraMap _ _ a) = algebraMap _ _ a
       rw [MvPowerSeries.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
       exact hg₀C a

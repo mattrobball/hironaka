@@ -68,7 +68,7 @@ theorem mem_positiveLocus_iff_one_le_ordAlong {j : T.F.ι} {x : M} :
   · rintro ⟨hxY, hsub⟩
     refine ⟨hxY, (IdealSheaf.le_ordAlongIdeal_iff _ T.I x 1).mpr ?_⟩
     refine stalkIdeal_le_pow_of_eventually_le_ord hY T.I hxY ?_
-    have h1 := (continuous_subtype_val.tendsto (⟨x, hxY⟩ : T.F.hyp j)).eventually
+    have h1 := (continuous_subtypeVal.tendsto (⟨x, hxY⟩ : T.F.hyp j)).eventually
       (hY.eventually_connectedComponentIn_eq hxY)
     filter_upwards [h1] with y hy
     refine hsub ?_

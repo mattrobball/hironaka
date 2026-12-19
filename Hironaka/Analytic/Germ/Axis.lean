@@ -132,7 +132,7 @@ theorem exists_eval_homogeneousPoly_ne_zero {f : MvPowerSeries (Fin n) K} (hf : 
   have hdeg' : d.degree = f.order.toNat := by
     exact_mod_cast hdeg.trans hfin.symm
   have h2 := coeff_homogeneousPoly f hdeg'
-  rw [hP, MvPolynomial.coeff_zero] at h2
+  rw [hP, AddMonoidAlgebra.coeff_zero] at h2
   exact hd h2.symm
 
 /-- Evaluating a monomial on a multiple of `v`: `(t v)^ν = t^{|ν|} v^ν`. -/
@@ -186,11 +186,11 @@ theorem evalSeries_dirSeries {ρ : Radius n} {f : MvPowerSeries (Fin n) K}
 theorem nnnorm_monomialEval_mul_pow_le {ρ : Fin n → ℝ≥0} {r : ℝ≥0} {v : Fin n → K}
     (hrv : ∀ k, r * ‖v k‖₊ ≤ ρ k) {d : ℕ} {ν : Fin n →₀ ℕ} (hν : ν.degree = d) :
     ‖monomialEval v ν‖₊ * r ^ d ≤ monomialEval ρ ν := by
-  rw [← hν, Finsupp.degree_eq_sum, monomialEval, Finsupp.prod_pow, nnnorm_prod, monomialEval,
+  rw [← hν, Finsupp.degree_eq_sum, monomialEval, Finsupp.prod_pow, nnNorm_prod, monomialEval,
     Finsupp.prod_fintype _ _ (fun k => pow_zero _), ← Finset.prod_pow_eq_pow_sum,
     ← Finset.prod_mul_distrib]
-  refine Finset.prod_le_prod' fun k _ => ?_
-  rw [nnnorm_pow, ← mul_pow, mul_comm]
+  refine Finset.prod_le_prod fun k _ => ?_
+  rw [nnNorm_pow, ← mul_pow, mul_comm]
   exact pow_le_pow_left' (hrv k) _
 
 /-- The restriction to a line converges on the radius `r` when `r |v_k| ≤ ρ_k`:
@@ -201,17 +201,17 @@ theorem convNorm_dirSeries_le {ρ : Fin n → ℝ≥0} {r : ℝ≥0} {v : Fin n 
   unfold ConvNorm
   rw [ennreal_tsum_eq_tsum_sum_degreeSet (fun ν => ‖coeff ν f‖ₑ * (monomialEval ρ ν : ℝ≥0∞)),
     ← natEquivFin1.tsum_eq]
-  refine ENNReal.tsum_le_tsum fun d => ?_
+  refine tsum_le_tsum fun d => ?_
   rw [natEquivFin1_apply, coeff_single_dirSeries, monomialEval_single_pow, eval_homogeneousPoly]
   calc ‖∑ ν ∈ degreeSet n d, coeff ν f * monomialEval v ν‖ₑ * ((r ^ d : ℝ≥0) : ℝ≥0∞)
       ≤ (∑ ν ∈ degreeSet n d, ‖coeff ν f‖ₑ * ‖monomialEval v ν‖ₑ) * ((r ^ d : ℝ≥0) : ℝ≥0∞) := by
         gcongr
-        refine (enorm_sum_le _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
-        rw [enorm_mul]
+        refine (eNorm_sum_le _ _).trans (Finset.sum_le_sum fun ν _ => ?_)
+        rw [eNorm_mul]
     _ = ∑ ν ∈ degreeSet n d, ‖coeff ν f‖ₑ * ((‖monomialEval v ν‖₊ * r ^ d : ℝ≥0) : ℝ≥0∞) := by
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun ν _ => ?_
-        rw [ENNReal.coe_mul, mul_assoc, enorm_eq_nnnorm (monomialEval v ν)]
+        rw [ENNReal.coe_mul, mul_assoc, eNorm_eq_nnNorm (monomialEval v ν)]
     _ ≤ ∑ ν ∈ degreeSet n d, ‖coeff ν f‖ₑ * (monomialEval ρ ν : ℝ≥0∞) := by
         refine Finset.sum_le_sum fun ν hν => ?_
         gcongr
@@ -336,7 +336,7 @@ theorem exists_linearChange_axis_regular {m : ℕ} {f : MvPowerSeries (Fin (m + 
               mul_le_mul_of_nonneg_right ht.le (norm_nonneg _)
           _ ≤ ρ k := by
               have := hrv k
-              rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnnorm] at this
+              rw [← NNReal.coe_le_coe, NNReal.coe_mul, coe_nnNorm] at this
               exact this
       have hLt : L (Pi.single 0 t) = t • v := by
         rw [← hL, ← map_smul, ← Pi.single_smul', smul_eq_mul, mul_one]
@@ -359,7 +359,7 @@ theorem eval_single_homogeneousPoly {m : ℕ} (f : MvPowerSeries (Fin (m + 1)) K
   rw [eval_homogeneousPoly, Finset.sum_eq_single (Finsupp.single 0 e)]
   · rw [monomialEval_single_pow, Pi.single_eq_same, one_pow, mul_one]
   · intro ν hν hne
-    rw [monomialEval_pi_single, if_neg, mul_zero]
+    rw [monomialEval_pi_single, ite_eq_right, mul_zero]
     intro h
     apply hne
     have h1 := mem_degreeSet.mp hν

@@ -190,8 +190,8 @@ theorem sepTriple_isBaseChangeOf (T : MarkedTriple k) (T' : MarkedTriple L) (σ 
   refine ⟨hsq, ?_, hE⟩
   change sepIdeal T' = (sepIdeal T).comap p
   unfold sepIdeal
-  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.comap_pow,
-      IdealSheafData.comap_pow]
+  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.hironaka_comap_pow,
+      IdealSheafData.hironaka_comap_pow]
 
 /-- A round of Step 2 commutes with a change of fields (clause (2) of [Kol07, Theorem 103] with
 [Kol07, 34.2], per round): the separation order is preserved and `BO_{n,ms}` commutes on the

@@ -92,7 +92,7 @@ theorem IsRegular.of_isOpenImmersion (u : Y ⟶ X) [IsOpenImmersion u] [IsRegula
 /-- The inverse image of the kernel of `f` along `f` is zero: `f` factors through its
 scheme-theoretic image `V(ker f)` (`Hom.toImage_imageι`), on which `ker f` restricts to zero
 (`comap_subschemeι_eq_bot`). -/
-theorem Scheme.Hom.comap_ker_self (f : Y ⟶ X) : f.ker.comap f = ⊥ := by
+theorem Scheme.Hom.hironaka_comap_ker_self (f : Y ⟶ X) : f.ker.comap f = ⊥ := by
   calc f.ker.comap f = f.ker.comap (f.toImage ≫ f.imageι) := by rw [Scheme.Hom.toImage_imageι]
     _ = (f.ker.comap f.imageι).comap f.toImage := comap_comp _ _ _
     _ = ⊥ := by
@@ -320,7 +320,7 @@ theorem exists_blowUpSequence_isEmpty_last_aux (E₀ : X.IdealSheafData) [IsRedu
     set DX : X.IdealSheafData := X.irreducibleComponentIdeal C hC with hDXdef
     have hDXU : DX.comap U₀.ι = ⊥ := by
       rw [hDXdef, Scheme.irreducibleComponentIdeal_def]
-      exact Scheme.Hom.comap_ker_self U₀.ι
+      exact Scheme.Hom.hironaka_comap_ker_self U₀.ι
     set D : Y.IdealSheafData := DX.comap u with hDdef
     have hDsupp : ∀ y' : Y, y' ∈ D.support ↔ u y' ∈ C := fun y' =>
       mem_support_comap_iff_apply DX u y'

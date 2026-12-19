@@ -21,10 +21,12 @@ import Hironaka.Scheme.Smooth.AdaptedCoordinates
 import Hironaka.Scheme.Smooth.ChartRing
 import Hironaka.Scheme.Smooth.LocalBlowUp
 import Hironaka.Scheme.Smooth.SubschemeStalk
+import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
+import Mathlib.RingTheory.KrullDimension.Field
 
 /-!
 # The exceptional order of the total transform is `ord_Z I`
@@ -130,7 +132,7 @@ theorem ringKrullDim_stalk_ne_zero : ringKrullDim (X.presheaf.stalk η) ≠ 0 :=
   -- the residue fields are isomorphic `k`-algebras
   let e : ResidueField (X.presheaf.stalk (Z.subschemeι p)) ≃ₐ[k]
       ResidueField (Z.subscheme.presheaf.stalk p) :=
-    AlgEquiv.ofRingEquiv (f := residueFieldStalkEquiv Z p) fun c => by
+    AlgEquiv.ofCommutes (e := residueFieldStalkEquiv Z p) fun c => by
       change ResidueField.map (Z.subschemeι.stalkMap p).hom
         (residue _ (algebraMap k (X.presheaf.stalk (Z.subschemeι p)) c)) =
         residue _ (algebraMap k (Z.subscheme.presheaf.stalk p) c)
@@ -159,7 +161,7 @@ theorem not_pow_succ_dvd_comap (m : ℕ) (hm : I.ord η = m) :
       ((specIdealSheaf (Z.stalkIdeal η)).comap (affineBlowUp.π (Z.stalkIdeal η))) ^ (m + 1) := by
     have h : (I.comap (blowUpπ Z)).comap φ ≤ ((Z.comap (blowUpπ Z)) ^ (m + 1)).comap φ :=
       comap_mono φ hle
-    rwa [comap_pow, ← comap_comp, ← comap_comp, H.w, comap_comp, comap_comp,
+    rwa [hironaka_comap_pow, ← comap_comp, ← comap_comp, H.w, comap_comp, comap_comp,
       comap_fromSpecStalk_eq_specIdealSheaf,
       comap_fromSpecStalk_eq_specIdealSheaf] at h
   -- adapted parameters at `η`; the center is `𝔪_η`
@@ -197,7 +199,8 @@ theorem not_pow_succ_dvd_comap (m : ℕ) (hm : I.ord η = m) :
       (((specIdealSheaf (Z.stalkIdeal η)).comap (affineBlowUp.π (Z.stalkIdeal η))) ^ (m + 1)).comap
         (affineBlowUp.chart (Z.stalkIdeal η) ⟨y ρ, hmem⟩) :=
     comap_mono (affineBlowUp.chart (Z.stalkIdeal η) ⟨y ρ, hmem⟩) h1
-  rw [comap_pow, ← comap_comp, ← comap_comp, affineBlowUp.chart_π, comap_specIdealSheaf_Spec_map,
+  rw [hironaka_comap_pow, ← comap_comp, ← comap_comp, affineBlowUp.chart_π,
+    comap_specIdealSheaf_Spec_map,
     comap_specIdealSheaf_Spec_map, ← specIdealSheaf_pow, specIdealSheaf_le_iff] at h2
   -- an element of `I_η` of order `m`
   have hreg := isRegularLocalRing_stalk f η

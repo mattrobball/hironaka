@@ -318,7 +318,7 @@ theorem step2bPhase_pullback_eraseEmpty :
         have htop := topMember_pullback_eq T g hg hfin hne hfin' hne' hmem
         have e := step2bCenter_pullback T g hg hfin hne hfin' hne' htop
         rw [AnalyticManifold.BlowUpSequence.eraseEmpty_cons_of_ne_empty _ _
-            (Set.nonempty_iff_ne_empty.mp ⟨y, hy⟩)]
+            (Set.ne_empty_iff_nonempty.mpr ⟨y, hy⟩)]
         obtain ⟨k'', rfl⟩ : ∃ k'', k' = k'' + 1 := by
           refine Nat.exists_eq_succ_of_ne_zero fun h0 => ?_
           have := (one_le_step2bMeasure_of_nonempty _ hT' hne').trans hk'

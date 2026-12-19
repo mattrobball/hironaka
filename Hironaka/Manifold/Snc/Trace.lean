@@ -114,12 +114,12 @@ theorem IsClosedSubmanifold.isSnc_traceFamily (hS : IsClosedSubmanifold ψ S s) 
     (hFS : F.HasSncWithProper ψ S s) :
     (hS.traceFamily F).IsSnc (ContinuousLinearEquiv.refl 𝕜 (Fin (n - s) → 𝕜)) := by
   refine ⟨fun j => ⟨?_, fun b hb => ?_⟩, ?_, fun b => ?_⟩
-  · exact (hF.1 j).isClosed.preimage continuous_subtype_val
+  · exact (hF.1 j).isClosed.preimage continuous_subtypeVal
   · obtain ⟨φ, σ', cidx, hφS, hc, hproper⟩ := hFS (b : S).1 (b : S).2
     have hct := hS.isSncChartAt_inducedChart hφS hc hproper
     exact ⟨hS.inducedChart hφS (b : S).2, singleEmb (complEquiv σ' ⟨cidx ⟨j, hb⟩, hproper _⟩),
       hct.2.1, isAdaptedChart_singleIdx hct.1 fun x hx => hct.mem_iff ⟨j, hb⟩ hx⟩
-  · exact hF.2.1.preimage_continuous continuous_subtype_val
+  · exact hF.2.1.preimage_continuous continuous_subtypeVal
   · obtain ⟨φ, σ', cidx, hφS, hc, hproper⟩ := hFS (b : S).1 (b : S).2
     exact ⟨_, _, hS.isSncChartAt_inducedChart hφS hc hproper⟩
 

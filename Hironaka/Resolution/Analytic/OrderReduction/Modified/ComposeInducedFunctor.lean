@@ -136,7 +136,10 @@ theorem composeAlong_rel (W V : Opens M) (hW : IsCompact (closure (W : Set M)))
   have hV₀ : IsCompact (closure ((V ⊓ V' : Opens M) : Set M)) :=
     hV.of_isClosed_subset isClosed_closure (closure_mono fun _ hx => hx.1)
   have hV₀W₀ : closure ((V ⊓ V' : Opens M) : Set M) ⊆ (W ⊓ W' : Opens M) := fun _ hx =>
-    ⟨hVW (closure_mono (fun _ h => h.1) hx), hV'W' (closure_mono (fun _ h => h.2) hx)⟩
+    ⟨hVW (closure_mono (s := ((V ⊓ V' : Opens M) : Set M)) (t := (V : Set M))
+        (fun _ h => h.1) hx),
+      hV'W' (closure_mono (s := ((V ⊓ V' : Opens M) : Set M)) (t := (V' : Set M))
+        (fun _ h => h.2) hx)⟩
   exact (composeAlong_eq_join F G s hF hFG hFc hG hG' hDom hDomE hDom₁ T hT W V hW hV hVW
       (W ⊓ W') (V ⊓ V') hW₀ hV₀ inf_le_left inf_le_left hV₀W₀ U (le_inf hUV hUV')).trans
     (composeAlong_eq_join F G s hF hFG hFc hG hG' hDom hDomE hDom₁ T hT W' V' hW' hV' hV'W'

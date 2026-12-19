@@ -52,7 +52,7 @@ theorem algebraMap_mem_grading_zero (r : R) :
   exact Submodule.algebraMap_mem r
 
 /-- Two ring maps out of `Sym_R M` that agree on the constants and on `ι(M)` are equal. -/
-theorem ringHom_ext {T : Type*} [Semiring T] {F G : SymmetricAlgebra R M →+* T}
+theorem ringHom_ext_of_algebraMap {T : Type*} [Semiring T] {F G : SymmetricAlgebra R M →+* T}
     (h₁ : ∀ r, F (algebraMap R _ r) = G (algebraMap R _ r)) (h₂ : ∀ x, F (ι R M x) = G (ι R M x)) :
     F = G := by
   refine RingHom.ext fun a =>
@@ -83,12 +83,12 @@ theorem liftₛₗ_algebraMap {T : Type*} [CommRing T] (ψ : R →+* T) (g : M �
 variable {S : Type u} {N : Type u} [CommRing S] [AddCommGroup N] [Module S N]
 
 theorem gradedMap_ι (φ : R →+* S) (f : M →ₛₗ[φ] N) (x : M) :
-    gradedMap φ f (ι R M x) = ι S N (f x) := by
+    hironakaGradedMap φ f (ι R M x) = ι S N (f x) := by
   let := algebraOfRingHom (N := N) φ
   exact lift_ι_apply (ιₛₗ φ f) x
 
 theorem gradedMap_algebraMap (φ : R →+* S) (f : M →ₛₗ[φ] N) (r : R) :
-    gradedMap φ f (algebraMap R _ r) = algebraMap S _ (φ r) := by
+    hironakaGradedMap φ f (algebraMap R _ r) = algebraMap S _ (φ r) := by
   let := algebraOfRingHom (N := N) φ
   exact AlgHom.commutes (lift (ιₛₗ φ f)) r
 
@@ -176,7 +176,7 @@ theorem away_ringHom_ext {T : Type*} [Semiring T] {F G : Away (grading R M) e �
     (h₁ : ∀ r, F (toAway e r) = G (toAway e r))
     (h₂ : ∀ x, F (dehom e x₀ he (ι R M x)) = G (dehom e x₀ he (ι R M x))) : F = G := by
   have : F.comp (dehom e x₀ he) = G.comp (dehom e x₀ he) :=
-    ringHom_ext (fun r => by simpa [dehom_algebraMap] using h₁ r) h₂
+    ringHom_ext_of_algebraMap (fun r => by simpa [dehom_algebraMap] using h₁ r) h₂
   ext z
   obtain ⟨a, rfl⟩ := dehom_surjective e x₀ he z
   exact RingHom.congr_fun this a
@@ -204,7 +204,8 @@ theorem awayLift_dehom {T : Type*} [CommRing T] (ψ : R →+* T) (g : M →+ T)
     (hg : ∀ (r : R) (x : M), g (r • x) = ψ r * g x) (h₀ : g x₀ = 1) (a : SymmetricAlgebra R M) :
     awayLift e x₀ he ψ g hg h₀ (dehom e x₀ he a) = liftₛₗ ψ g hg a := by
   have hu : liftₛₗ ψ g hg e = 1 := by rw [← he, liftₛₗ_ι, h₀]
-  refine RingHom.congr_fun (ringHom_ext (F := (awayLift e x₀ he ψ g hg h₀).comp (dehom e x₀ he))
+  refine RingHom.congr_fun (ringHom_ext_of_algebraMap
+    (F := (awayLift e x₀ he ψ g hg h₀).comp (dehom e x₀ he))
     (G := liftₛₗ ψ g hg) (fun r => ?_) (fun x => ?_)) a
   · simp only [RingHom.comp_apply, awayLift, dehom_algebraMap, algebraMap_apply, val_toAway]
     exact awayLift_mk_of_eq_one e _ hu _ _ _
@@ -230,9 +231,9 @@ variable {S : Type u} {N : Type u} [CommRing S] [AddCommGroup N] [Module S N]
 variable (φ : R →+* S) (f : M →ₛₗ[φ] N) (x₀ : M)
 
 theorem awayMap_toAway (r : R) :
-    Away.map (gradedMap φ f) (ι R M x₀) (toAway (ι R M x₀) r) =
-      toAway (gradedMap φ f (ι R M x₀)) (φ r) := by
-  change HomogeneousLocalization.map (gradedMap φ f) _
+    Away.map (hironakaGradedMap φ f) (ι R M x₀) (toAway (ι R M x₀) r) =
+      toAway (hironakaGradedMap φ f (ι R M x₀)) (φ r) := by
+  change HomogeneousLocalization.map (hironakaGradedMap φ f) _
       (HomogeneousLocalization.mk ⟨0, algebraMap R (grading R M 0) r, 1, one_mem _⟩) =
     HomogeneousLocalization.mk ⟨0, algebraMap S (grading S N 0) (φ r), 1, one_mem _⟩
   rw [HomogeneousLocalization.map_mk, HomogeneousLocalization.ext_iff_val, val_mk, val_mk]
@@ -241,8 +242,8 @@ theorem awayMap_toAway (r : R) :
   · exact Subtype.ext (map_one _)
 
 theorem awayMap_frac (x : M) :
-    Away.map (gradedMap φ f) (ι R M x₀) (frac (ι R M x₀) x₀ rfl x) =
-      frac (gradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm (f x) := by
+    Away.map (hironakaGradedMap φ f) (ι R M x₀) (frac (ι R M x₀) x₀ rfl x) =
+      frac (hironakaGradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm (f x) := by
   refine val_injective _ ?_
   rw [val_frac, frac, Away.map_mk, Away.val_mk]
   congr 1
@@ -251,12 +252,13 @@ theorem awayMap_frac (x : M) :
 
 /-- The dehomogenizations commute with the graded map of symmetric algebras. -/
 theorem awayMap_dehom (a : SymmetricAlgebra R M) :
-    Away.map (gradedMap φ f) (ι R M x₀) (dehom (ι R M x₀) x₀ rfl a) =
-      dehom (gradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm (gradedMap φ f a) := by
-  refine RingHom.congr_fun (ringHom_ext
-    (F := (Away.map (gradedMap φ f) (ι R M x₀)).comp (dehom (ι R M x₀) x₀ rfl))
-    (G := (dehom (gradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm).comp
-      (gradedMap φ f).toRingHom) (fun r => ?_) (fun x => ?_)) a
+    Away.map (hironakaGradedMap φ f) (ι R M x₀) (dehom (ι R M x₀) x₀ rfl a) =
+      dehom (hironakaGradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm
+        (hironakaGradedMap φ f a) := by
+  refine RingHom.congr_fun (ringHom_ext_of_algebraMap
+    (F := (Away.map (hironakaGradedMap φ f) (ι R M x₀)).comp (dehom (ι R M x₀) x₀ rfl))
+    (G := (dehom (hironakaGradedMap φ f (ι R M x₀)) (f x₀) (gradedMap_ι φ f x₀).symm).comp
+      (hironakaGradedMap φ f).toRingHom) (fun r => ?_) (fun x => ?_)) a
   · simp only [RingHom.comp_apply, dehom_algebraMap, awayMap_toAway]
     rw [GradedRingHom.coe_toRingHom, gradedMap_algebraMap, dehom_algebraMap]
   · simp only [RingHom.comp_apply, dehom_ι, awayMap_frac]
@@ -274,13 +276,13 @@ theorem isPushout_away (hspan : Submodule.span S (Set.range f) = ⊤)
     (hext : ∀ (T : Type u) [AddCommGroup T] [Module S T] (g : M →ₛₗ[φ] T),
       ∃ g' : N →ₗ[S] T, ∀ x, g' (f x) = g x) :
     IsPushout (CommRingCat.ofHom φ) (CommRingCat.ofHom (toAway (ι R M x₀)))
-      (CommRingCat.ofHom (toAway (gradedMap φ f (ι R M x₀))))
-      (CommRingCat.ofHom (Away.map (gradedMap φ f) (ι R M x₀))) := by
-  set e' := gradedMap φ f (ι R M x₀)
+      (CommRingCat.ofHom (toAway (hironakaGradedMap φ f (ι R M x₀))))
+      (CommRingCat.ofHom (Away.map (hironakaGradedMap φ f) (ι R M x₀))) := by
+  set e' := hironakaGradedMap φ f (ι R M x₀)
   have he' : ι S N (f x₀) = e' := (gradedMap_ι φ f x₀).symm
   have hsq : CommRingCat.ofHom φ ≫ CommRingCat.ofHom (toAway e') =
       CommRingCat.ofHom (toAway (ι R M x₀)) ≫
-        CommRingCat.ofHom (Away.map (gradedMap φ f) (ι R M x₀)) := by
+        CommRingCat.ofHom (Away.map (hironakaGradedMap φ f) (ι R M x₀)) := by
     refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
     exact (awayMap_toAway φ f x₀ r).symm
   -- For a cocone `(b, a)`, the semilinear map `x ↦ a (x / x₀)` and its extension along `f`.
@@ -326,13 +328,14 @@ theorem isPushout_away (hspan : Submodule.span S (Set.range f) = ⊤)
   · ext c
     exact awayLift_toAway e' (f x₀) he' _ _ (hsmul s) (h₀ s) c
   · refine CommRingCat.hom_ext (away_ringHom_ext (ι R M x₀) x₀ rfl (fun r => ?_) (fun x => ?_))
-    · change desc s (Away.map (gradedMap φ f) (ι R M x₀) (toAway (ι R M x₀) r)) =
+    · change desc s (Away.map (hironakaGradedMap φ f) (ι R M x₀) (toAway (ι R M x₀) r)) =
         s.inr.hom (toAway (ι R M x₀) r)
       rw [awayMap_toAway]
       change awayLift e' (f x₀) he' _ _ (hsmul s) (h₀ s) (toAway e' (φ r)) = _
       rw [awayLift_toAway]
       exact congrArg (fun h => h.hom r) s.condition
-    · change desc s (Away.map (gradedMap φ f) (ι R M x₀) (dehom (ι R M x₀) x₀ rfl (ι R M x))) =
+    · change desc s
+        (Away.map (hironakaGradedMap φ f) (ι R M x₀) (dehom (ι R M x₀) x₀ rfl (ι R M x))) =
         s.inr.hom (dehom (ι R M x₀) x₀ rfl (ι R M x))
       rw [awayMap_dehom, gradedMap_ι φ f x]
       change awayLift e' (f x₀) he' _ _ (hsmul s) (h₀ s)

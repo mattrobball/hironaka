@@ -85,7 +85,7 @@ theorem star_toState_of_maxOrd_lt [CharZero k] [QuasiCompact f]
   rw [MonomialState.mem_faces] at hT
   obtain ⟨hsub, -, hne⟩ := (mem_nerve (Φ := Φ)).1 hT.1
   obtain ⟨x, hx⟩ : ((Φ.faceSet T : Set X)).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h0 =>
+    Set.ne_empty_iff_nonempty.mp fun h0 =>
       hne (SetLike.coe_injective (h0.trans (Closeds.coe_bot (α := X)).symm))
   have hTsub : T ⊆ Φ.faceAt x := fun c hc =>
     (mem_faceAt (Φ := Φ)).2 ⟨Finset.mem_range.1 (hsub hc), (mem_faceSet (Φ := Φ)).1 hx c hc⟩

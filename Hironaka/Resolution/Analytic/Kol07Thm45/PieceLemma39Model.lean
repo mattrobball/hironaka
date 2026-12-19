@@ -87,13 +87,13 @@ theorem pieceCoord_injective : Function.Injective (pieceCoord.{u} G) := by
 theorem contMDiff_pieceCoord :
     ContMDiff 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω (pieceCoord.{u} G) :=
   ContMDiff.sigmaDesc (M := fun _ : PUnit.{u + 1} => (G : Type)) (P := Fin n → 𝕜)
-    (f := fun _ => Subtype.val) fun _ => contMDiff_subtype_val
+    (f := fun _ => Subtype.val) fun _ => contMDiff_subtypeVal
 
 /-- The chart of the one-piece ambient at any point is the coordinate map (the lifted chart of the
 open `G ⊆ 𝕜ⁿ`; `PadIdeal.lean`'s `chartAt_pieceAmbient_apply` for an arbitrary open). -/
 theorem chartAt_pieceAmbient_apply_eq_pieceCoord (x y : pieceAmbient.{u} 𝕜 G) :
     chartAt (Fin n → 𝕜) x y = pieceCoord G y := by
-  have e := ChartedSpace.sigma_chartAt (H := Fin n → 𝕜)
+  have e := ChartedSpace.hironaka_sigma_chartAt (H := Fin n → 𝕜)
     (M := fun _ : PUnit.{u + 1} => (G : Type)) (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type))
   change chartAt (Fin n → 𝕜) (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type))
     (⟨x.1, y.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type)) = (y.2 : Fin n → 𝕜)
@@ -103,7 +103,7 @@ theorem chartAt_pieceAmbient_apply_eq_pieceCoord (x y : pieceAmbient.{u} 𝕜 G)
 /-- The source of the chart of the one-piece ambient at any point is the whole ambient. -/
 theorem mem_chart_source_pieceAmbient (x y : pieceAmbient.{u} 𝕜 G) :
     y ∈ (chartAt (Fin n → 𝕜) x).source := by
-  have e := ChartedSpace.sigma_chartAt (H := Fin n → 𝕜)
+  have e := ChartedSpace.hironaka_sigma_chartAt (H := Fin n → 𝕜)
     (M := fun _ : PUnit.{u + 1} => (G : Type)) (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type))
   change (⟨x.1, y.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type)) ∈
     (chartAt (Fin n → 𝕜) (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (G : Type))).source
@@ -278,7 +278,8 @@ theorem coord_pieceAmbient_eq {G : Opens (Fin n → 𝕜)} (q : pieceAmbient.{u}
 def pieceCoordSection (G : Opens (Fin n → 𝕜)) (k : Fin n) :
     (structureSheaf 𝕜 (Fin n → 𝕜) (pieceAmbient.{u} 𝕜 G)).presheaf.obj (op ⊤) :=
   sectionOfContMDiffOn (fun w => pieceCoord G w k) ⊤
-    ((contMDiff_iff_contDiff.mpr (contDiff_apply 𝕜 𝕜 k)).comp (contMDiff_pieceCoord G)).contMDiffOn
+    ((contMDiff_iff_contDiff.mpr (contDiff_apply 𝕜 (fun _ => 𝕜) k)).comp (contMDiff_pieceCoord
+      G)).contMDiffOn
 
 theorem germ_pieceCoordSection {G : Opens (Fin n → 𝕜)} (q : pieceAmbient.{u} 𝕜 G) (k : Fin n) :
     (structureSheaf 𝕜 (Fin n → 𝕜) (pieceAmbient.{u} 𝕜 G)).presheaf.germ ⊤ q (Opens.mem_top q)

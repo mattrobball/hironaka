@@ -541,6 +541,81 @@ local macro "𝐘ₑ" : term =>
   `(FiniteSuccession.strictTransformSubspaceSeq (BlowUpSequence.toSuccession 𝐋ₑ)
   (PieceEmbedding.restrictedIdeal E 𝐔₀) (Fin.last _))
 
+/-- The diagram chase behind `localResolutionToPiece_comp_homOfPullbackEq_padAlong`, for abstract
+morphisms of analytic spaces: from the layer identities `e1`–`e9` and the square of the ambient
+maps `e10'`, the two composites into `Sp(G)/𝓘` agree after `ιE`. -/
+private theorem comp_quotientι_padAlong_chase
+    {oSG oAE oX oQP oSP oQU oSU oLP oMP oPB oSS oLE oME oRE oS0 : AnalyticSpace.{u} 𝕜}
+    {ιE : oAE ⟶ oSG} {emb : oX ⟶ oAE} {embInvP : oQP ⟶ oX} {embInv : oAE ⟶ oX}
+    {ps : oQP ⟶ oAE} {qP : oQP ⟶ oSP} {SpP : oSP ⟶ oSG} {ρP : oQU ⟶ oQP} {qU : oQU ⟶ oSU}
+    {SpU : oSU ⟶ oSP} {lP : oLP ⟶ oQU} {ιYp : oLP ⟶ oMP} {SpC : oMP ⟶ oSU} {mI : oPB ⟶ oLP}
+    {ιpb : oPB ⟶ oSS} {SpI : oSS ⟶ oMP} {mG : oLE ⟶ oPB} {ιYe : oLE ⟶ oME} {SpG : oME ⟶ oSS}
+    {ρE : oRE ⟶ oAE} {qE : oRE ⟶ oS0} {Sp0 : oS0 ⟶ oSG} {lE : oLE ⟶ oRE} {SpCE : oME ⟶ oS0}
+    (e1 : emb ⊚ embInvP = ps) (e2' : ιE ⊚ ps = SpP ⊚ qP) (e3' : qP ⊚ ρP = SpU ⊚ qU)
+    (e4' : qU ⊚ lP = SpC ⊚ ιYp) (e5' : ιYp ⊚ mI = SpI ⊚ ιpb) (e6' : ιpb ⊚ mG = SpG ⊚ ιYe)
+    (e7' : ιE ⊚ ρE = Sp0 ⊚ qE) (e8' : qE ⊚ lE = SpCE ⊚ ιYe) (e9 : emb ⊚ embInv = 𝟙 _)
+    (e10' : SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ SpG))) = Sp0 ⊚ SpCE) :
+    ιE ⊚ (emb ⊚ ((embInvP ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG))) = ιE ⊚ (emb ⊚ (embInv ⊚ (ρE ⊚ lE))) := by
+  have assoc' : ∀ {A B C D : AnalyticSpace.{u} 𝕜} (a : C ⟶ D) (b : B ⟶ C) (c : A ⟶ B),
+      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c := fun _ _ _ => Category.assoc _ _ _
+  have comp_id' : ∀ {A B : AnalyticSpace.{u} 𝕜} (f : A ⟶ B), 𝟙 B ⊚ f = f :=
+    fun _ => Category.comp_id _
+  exact
+    calc ιE ⊚ (emb ⊚ ((embInvP ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)))
+        = ιE ⊚ ((emb ⊚ (embInvP ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG)) :=
+          congrArg (fun k => ιE ⊚ k) (assoc' _ _ _)
+      _ = ιE ⊚ (((emb ⊚ embInvP) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) :=
+          congrArg (fun k => ιE ⊚ (k ⊚ (mI ⊚ mG))) (assoc' _ _ _)
+      _ = ιE ⊚ ((ps ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) :=
+          congrArg (fun k => ιE ⊚ ((k ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG))) e1
+      _ = (ιE ⊚ (ps ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG) := assoc' _ _ _
+      _ = ((ιE ⊚ ps) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => k ⊚ (mI ⊚ mG)) (assoc' _ _ _)
+      _ = ((SpP ⊚ qP) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => (k ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) e2'
+      _ = (SpP ⊚ (qP ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => k ⊚ (mI ⊚ mG)) (assoc' _ _ _).symm
+      _ = (SpP ⊚ ((qP ⊚ ρP) ⊚ lP)) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => (SpP ⊚ k) ⊚ (mI ⊚ mG)) (assoc' _ _ _)
+      _ = (SpP ⊚ ((SpU ⊚ qU) ⊚ lP)) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => (SpP ⊚ (k ⊚ lP)) ⊚ (mI ⊚ mG)) e3'
+      _ = (SpP ⊚ (SpU ⊚ (qU ⊚ lP))) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => (SpP ⊚ k) ⊚ (mI ⊚ mG)) (assoc' _ _ _).symm
+      _ = (SpP ⊚ (SpU ⊚ (SpC ⊚ ιYp))) ⊚ (mI ⊚ mG) :=
+          congrArg (fun k => (SpP ⊚ (SpU ⊚ k)) ⊚ (mI ⊚ mG)) e4'
+      _ = SpP ⊚ ((SpU ⊚ (SpC ⊚ ιYp)) ⊚ (mI ⊚ mG)) := (assoc' _ _ _).symm
+      _ = SpP ⊚ (SpU ⊚ ((SpC ⊚ ιYp) ⊚ (mI ⊚ mG))) :=
+          congrArg (fun k => SpP ⊚ k) (assoc' _ _ _).symm
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (ιYp ⊚ (mI ⊚ mG)))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ k)) (assoc' _ _ _).symm
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((ιYp ⊚ mI) ⊚ mG))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _)
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((SpI ⊚ ιpb) ⊚ mG))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ (k ⊚ mG)))) e5'
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ (ιpb ⊚ mG)))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _).symm
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ (SpG ⊚ ιYe)))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ k)))) e6'
+      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((SpI ⊚ SpG) ⊚ ιYe))) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _)
+      _ = SpP ⊚ (SpU ⊚ ((SpC ⊚ (SpI ⊚ SpG)) ⊚ ιYe)) :=
+          congrArg (fun k => SpP ⊚ (SpU ⊚ k)) (assoc' _ _ _)
+      _ = SpP ⊚ ((SpU ⊚ (SpC ⊚ (SpI ⊚ SpG))) ⊚ ιYe) :=
+          congrArg (fun k => SpP ⊚ k) (assoc' _ _ _)
+      _ = (SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ SpG)))) ⊚ ιYe := assoc' _ _ _
+      _ = (Sp0 ⊚ SpCE) ⊚ ιYe := congrArg (fun k => k ⊚ ιYe) e10'
+      _ = Sp0 ⊚ (SpCE ⊚ ιYe) := (assoc' _ _ _).symm
+      _ = Sp0 ⊚ (qE ⊚ lE) := congrArg (fun k => Sp0 ⊚ k) e8'.symm
+      _ = (Sp0 ⊚ qE) ⊚ lE := assoc' _ _ _
+      _ = (ιE ⊚ ρE) ⊚ lE := congrArg (fun k => k ⊚ lE) e7'.symm
+      _ = ιE ⊚ (ρE ⊚ lE) := (assoc' _ _ _).symm
+      _ = ιE ⊚ (𝟙 _ ⊚ (ρE ⊚ lE)) :=
+          congrArg (fun k => ιE ⊚ k) (comp_id' _).symm
+      _ = ιE ⊚ ((emb ⊚ embInv) ⊚ (ρE ⊚ lE)) :=
+          congrArg (fun k => ιE ⊚ (k ⊚ (ρE ⊚ lE))) e9.symm
+      _ = ιE ⊚ (emb ⊚ (embInv ⊚ (ρE ⊚ lE))) :=
+          congrArg (fun k => ιE ⊚ k) (assoc' _ _ _).symm
+
 /-- The body of `exists_isIso_localResolution_padAlong`, in general form: **the compatibility over
 the piece of the two quotient isomorphisms** — for ANY carried slice `S_r` with `G : M_E ≃ S_r`
 satisfying the core's strict-transform identity and square, the morphism of closed subspaces along
@@ -707,27 +782,10 @@ theorem localResolutionToPiece_comp_homOfPullbackEq_padAlong
           (show 𝕊' (pieceAmbient.{u} 𝕜 (padOpens σ E.G)) ⟶ 𝕊 (pieceAmbient.{u} 𝕜 E.G) from
           ofManifoldHom (padCoordProj σ E.G) (contMDiff_padCoordProj σ E.G)) ⊚ k) s3).trans
         (s4.trans ((ofManifoldHom_congr hfun _).trans s5.symm))))
-  -- the abbreviations (plain `let`s, every type spelled with the two `localResolution`s so the
-  -- `calc` steps share one `Eq` type; the identities re-read on them)
+  -- the abbreviations, every type spelled with the two `localResolution`s
   let ιE :
       E.ideal.toAnalyticSpace ⟶ 𝕊 (pieceAmbient.{u} 𝕜 E.G) :=
     E.ideal.toAnalyticSpaceι
-  let qP : (padIdeal σ E.ideal).toAnalyticSpace ⟶ 𝕊' (pieceAmbient.{u} 𝕜 (padOpens σ E.G)) :=
-    (padIdeal σ E.ideal).toAnalyticSpaceι
-  let qU :
-      (((E.padAlong σ).restrictedIdeal U).toAnalyticSpace ⟶ 𝕊'
-          ((pieceAmbient.{u} 𝕜 (padOpens σ E.G)).restrict U)) :=
-    ((E.padAlong σ).restrictedIdeal U).toAnalyticSpaceι
-  let ιYp :
-      (E.padAlong σ).localResolution bed U hU ⟶ 𝕊' 𝐌ₚ :=
-    (𝐘ₚ).toAnalyticSpaceι
-  let ιpb : IdealSheaf.toAnalyticSpace ((𝐘ₚ).pullback ⇑hS_r.inclusionMap
-      hS_r.inclusionMap.contMDiff) ⟶ 𝕊ₛ hS_r.toAnalyticManifold :=
-    IdealSheaf.toAnalyticSpaceι ((𝐘ₚ).pullback ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff)
-  let ιYe : E.localResolution bed 𝐔₀ 𝐡𝐔₀ ⟶ 𝕊 𝐌ₑ :=
-    (𝐘ₑ).toAnalyticSpaceι
-  let qE : (E.restrictedIdeal 𝐔₀).toAnalyticSpace ⟶ 𝕊 ((pieceAmbient.{u} 𝕜 E.G).restrict 𝐔₀) :=
-    (E.restrictedIdeal 𝐔₀).toAnalyticSpaceι
   let ρP :
       ((E.padAlong σ).restrictedIdeal U).toAnalyticSpace ⟶
           (padIdeal σ E.ideal).toAnalyticSpace :=
@@ -739,27 +797,6 @@ theorem localResolutionToPiece_comp_homOfPullbackEq_padAlong
     E.restrictedIdealHom 𝐔₀
   let lE : E.localResolution bed 𝐔₀ 𝐡𝐔₀ ⟶ (E.restrictedIdeal 𝐔₀).toAnalyticSpace :=
     E.localResolutionMap bed 𝐔₀ 𝐡𝐔₀
-  let SpP : 𝕊' (pieceAmbient.{u} 𝕜 (padOpens σ E.G)) ⟶ 𝕊 (pieceAmbient.{u} 𝕜 E.G) :=
-    ofManifoldHom (padCoordProj σ E.G) (contMDiff_padCoordProj σ E.G)
-  let SpU :
-      (𝕊' ((pieceAmbient.{u} 𝕜 (padOpens σ E.G)).restrict U) ⟶ 𝕊'
-          (pieceAmbient.{u} 𝕜 (padOpens σ E.G))) :=
-    ofManifoldHom (AnalyticManifold.inclusion _ U)
-      (AnalyticManifold.inclusion _ U).contMDiff
-  let SpC : 𝕊' 𝐌ₚ ⟶ 𝕊' ((pieceAmbient.{u} 𝕜 (padOpens σ E.G)).restrict U) :=
-    AnalyticSpace.toSpaceHom (ContinuousLinearEquiv.refl 𝕜 (Fin n' → 𝕜))
-      (BlowUpSequence.toSuccession 𝐋ₚ).composite
-  let SpI : 𝕊ₛ hS_r.toAnalyticManifold ⟶ 𝕊' 𝐌ₚ :=
-    ofManifoldHom ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff
-  let SpG : 𝕊 𝐌ₑ ⟶ 𝕊ₛ hS_r.toAnalyticManifold :=
-    ofManifoldHom ⇑G G.contMDiff
-  let Sp0 : 𝕊 ((pieceAmbient.{u} 𝕜 E.G).restrict 𝐔₀) ⟶ 𝕊 (pieceAmbient.{u} 𝕜 E.G) :=
-    ofManifoldHom (AnalyticManifold.inclusion _ 𝐔₀)
-      (AnalyticManifold.inclusion _ 𝐔₀).contMDiff
-  let SpCE :
-      𝕊 𝐌ₑ ⟶ 𝕊 ((pieceAmbient.{u} 𝕜 E.G).restrict 𝐔₀) :=
-    AnalyticSpace.toSpaceHom (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜))
-      (BlowUpSequence.toSuccession 𝐋ₑ).composite
   let mI : IdealSheaf.toAnalyticSpace ((𝐘ₚ).pullback ⇑hS_r.inclusionMap
       hS_r.inclusionMap.contMDiff) ⟶ (E.padAlong σ).localResolution bed U hU :=
     IdealSheaf.homOfPullbackEq ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff
@@ -769,86 +806,9 @@ theorem localResolutionToPiece_comp_homOfPullbackEq_padAlong
     IdealSheaf.homOfPullbackEq ⇑G G.contMDiff hG
   let φ : E.localResolution bed 𝐔₀ 𝐡𝐔₀ ⟶ (E.padAlong σ).localResolution bed U hU :=
     mI ⊚ mG
-  -- the identities re-read on the abbreviations, and the category laws at `Hom`-typed arguments
-  have e2' : ιE ⊚ padSliceHom σ E.ideal = SpP ⊚ qP := e2
-  have e3' : qP ⊚ ρP = SpU ⊚ qU := e3
-  have e4' : qU ⊚ lP = SpC ⊚ ιYp := e4
-  have e5' : ιYp ⊚ mI = SpI ⊚ ιpb := e5
-  have e6' : ιpb ⊚ mG = SpG ⊚ ιYe := e6
-  have e7' : ιE ⊚ ρE = Sp0 ⊚ qE := e7
-  have e8' : qE ⊚ lE = SpCE ⊚ ιYe := e8
-  have e10' : SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ SpG))) = Sp0 ⊚ SpCE := e10
-  have assoc' :
-      ∀ {A B C D : AnalyticSpace.{u} 𝕜}
-          (a : C ⟶ D)
-      (b : B ⟶ C)
-          (c : A ⟶ B),
-      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c := fun _ _ _ => Category.assoc _ _ _
-  have comp_id' :
-      ∀ {A B : AnalyticSpace.{u} 𝕜}
-          (f : A ⟶ B),
-      𝟙 B ⊚ f = f := fun _ => Category.comp_id _
-  have id_comp' :
-      ∀ {A B : AnalyticSpace.{u} 𝕜}
-          (f : A ⟶ B),
-      f ⊚ 𝟙 A = f := fun _ => Category.id_comp _
-  -- the two composites into `Sp(G)/𝓘` agree after `ι`
   have key0 : ιE ⊚ (E.emb ⊚ (((E.padAlong σ).embInv ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG))) =
       ιE ⊚ (E.emb ⊚ (E.embInv ⊚ (ρE ⊚ lE))) :=
-    calc ιE ⊚ (E.emb ⊚ (((E.padAlong σ).embInv ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)))
-        = ιE ⊚ ((E.emb ⊚ ((E.padAlong σ).embInv ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG)) :=
-          congrArg (fun k => ιE ⊚ k) (assoc' _ _ _)
-      _ = ιE ⊚ (((E.emb ⊚ (E.padAlong σ).embInv) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) :=
-          congrArg (fun k => ιE ⊚ (k ⊚ (mI ⊚ mG))) (assoc' _ _ _)
-      _ = ιE ⊚ ((padSliceHom σ E.ideal ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) :=
-          congrArg (fun k => ιE ⊚ ((k ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG))) e1
-      _ = (ιE ⊚ (padSliceHom σ E.ideal ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG) := assoc' _ _ _
-      _ = ((ιE ⊚ padSliceHom σ E.ideal) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => k ⊚ (mI ⊚ mG)) (assoc' _ _ _)
-      _ = ((SpP ⊚ qP) ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => (k ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) e2'
-      _ = (SpP ⊚ (qP ⊚ (ρP ⊚ lP))) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => k ⊚ (mI ⊚ mG)) (assoc' _ _ _).symm
-      _ = (SpP ⊚ ((qP ⊚ ρP) ⊚ lP)) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => (SpP ⊚ k) ⊚ (mI ⊚ mG)) (assoc' _ _ _)
-      _ = (SpP ⊚ ((SpU ⊚ qU) ⊚ lP)) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => (SpP ⊚ (k ⊚ lP)) ⊚ (mI ⊚ mG)) e3'
-      _ = (SpP ⊚ (SpU ⊚ (qU ⊚ lP))) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => (SpP ⊚ k) ⊚ (mI ⊚ mG)) (assoc' _ _ _).symm
-      _ = (SpP ⊚ (SpU ⊚ (SpC ⊚ ιYp))) ⊚ (mI ⊚ mG) :=
-          congrArg (fun k => (SpP ⊚ (SpU ⊚ k)) ⊚ (mI ⊚ mG)) e4'
-      _ = SpP ⊚ ((SpU ⊚ (SpC ⊚ ιYp)) ⊚ (mI ⊚ mG)) := (assoc' _ _ _).symm
-      _ = SpP ⊚ (SpU ⊚ ((SpC ⊚ ιYp) ⊚ (mI ⊚ mG))) :=
-          congrArg (fun k => SpP ⊚ k) (assoc' _ _ _).symm
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (ιYp ⊚ (mI ⊚ mG)))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ k)) (assoc' _ _ _).symm
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((ιYp ⊚ mI) ⊚ mG))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _)
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((SpI ⊚ ιpb) ⊚ mG))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ (k ⊚ mG)))) e5'
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ (ιpb ⊚ mG)))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _).symm
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ (SpG ⊚ ιYe)))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ k)))) e6'
-      _ = SpP ⊚ (SpU ⊚ (SpC ⊚ ((SpI ⊚ SpG) ⊚ ιYe))) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ (SpC ⊚ k))) (assoc' _ _ _)
-      _ = SpP ⊚ (SpU ⊚ ((SpC ⊚ (SpI ⊚ SpG)) ⊚ ιYe)) :=
-          congrArg (fun k => SpP ⊚ (SpU ⊚ k)) (assoc' _ _ _)
-      _ = SpP ⊚ ((SpU ⊚ (SpC ⊚ (SpI ⊚ SpG))) ⊚ ιYe) :=
-          congrArg (fun k => SpP ⊚ k) (assoc' _ _ _)
-      _ = (SpP ⊚ (SpU ⊚ (SpC ⊚ (SpI ⊚ SpG)))) ⊚ ιYe := assoc' _ _ _
-      _ = (Sp0 ⊚ SpCE) ⊚ ιYe := congrArg (fun k => k ⊚ ιYe) e10'
-      _ = Sp0 ⊚ (SpCE ⊚ ιYe) := (assoc' _ _ _).symm
-      _ = Sp0 ⊚ (qE ⊚ lE) := congrArg (fun k => Sp0 ⊚ k) e8'.symm
-      _ = (Sp0 ⊚ qE) ⊚ lE := assoc' _ _ _
-      _ = (ιE ⊚ ρE) ⊚ lE := congrArg (fun k => k ⊚ lE) e7'.symm
-      _ = ιE ⊚ (ρE ⊚ lE) := (assoc' _ _ _).symm
-      _ = ιE ⊚ (𝟙 _ ⊚ (ρE ⊚ lE)) :=
-          congrArg (fun k => ιE ⊚ k) (comp_id' _).symm
-      _ = ιE ⊚ ((E.emb ⊚ E.embInv) ⊚ (ρE ⊚ lE)) :=
-          congrArg (fun k => ιE ⊚ (k ⊚ (ρE ⊚ lE))) e9.symm
-      _ = ιE ⊚ (E.emb ⊚ (E.embInv ⊚ (ρE ⊚ lE))) :=
-          congrArg (fun k => ιE ⊚ k) (assoc' _ _ _).symm
+    comp_quotientι_padAlong_chase e1 e2 e3 e4 e5 e6 e7 e8 e9 e10
   have key1 : E.emb ⊚ (((E.padAlong σ).embInv ⊚ (ρP ⊚ lP)) ⊚ (mI ⊚ mG)) =
       E.emb ⊚ (E.embInv ⊚ (ρE ⊚ lE)) :=
     Hom.ext_of_comp_quotientι (X := ofManifold 𝕜 (Fin n → 𝕜) (pieceAmbient.{u} 𝕜 E.G)) E.ideal

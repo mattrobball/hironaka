@@ -117,7 +117,7 @@ def germRingEquiv :
 `𝒪_{M, h b} ≃ₐ[𝕜] 𝒪_{N, b}` (the inverse is the stalk map of a local inverse of `h`). -/
 def germAlgEquiv :
     (structureSheaf 𝕜 E M).presheaf.stalk (h b) ≃ₐ[𝕜] (structureSheaf 𝕜 E N).presheaf.stalk b :=
-  AlgEquiv.ofRingEquiv (f := germRingEquiv h hb) (germMap_algebraMap (⇑h) h.contMDiff b)
+  AlgEquiv.ofCommutes (germRingEquiv h hb) (germMap_algebraMap (⇑h) h.contMDiff b)
 
 theorem germAlgEquiv_apply (s : (structureSheaf 𝕜 E M).presheaf.stalk (h b)) :
     germAlgEquiv h hb s = germMap (⇑h) h.contMDiff b s := rfl

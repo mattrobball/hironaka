@@ -269,7 +269,7 @@ theorem exists_etaleCoordinatesAdapted_of_snc {Z : X.IdealSheafData} {ι : Type*
     rw [X.presheaf.germ_res_apply, hw₁ i]
   -- spread the ideal equalities of `Z` and of the components through `x₀` to a basic open
   have hnoeth : IsNoetherianRing Γ(X, U₂.1) := by
-    let _ := f.sectionsAlgebra U₂.1
+    let _ := f.hironaka_sectionsAlgebra U₂.1
     have : Algebra.FiniteType k Γ(X, U₂.1) := f.finiteType_sectionsAlgebra U₂.2
     exact Algebra.FiniteType.isNoetherianRing k Γ(X, U₂.1)
   let D' : {i : ι // x₀ ∈ (D i).support} ⊕ Unit → X.IdealSheafData :=

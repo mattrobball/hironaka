@@ -49,7 +49,7 @@ theorem eq_nil_of_isOrderGeSeq_of_maxOrd_lt (f : X ⟶ Spec (.of k)) {S : BlowUp
     rw [noEmptyCenters_cons_iff] at hne
     have hsup : (D.support : Set X) ≠ ∅ := fun h =>
       hne.1 ((IdealSheafData.support_eq_bot_iff D).mp (SetLike.coe_injective (by rw [h]; rfl)))
-    obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.mpr hsup
+    obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp hsup
     obtain ⟨η, hη, -⟩ := Closeds.exists_mem_genericPoints_specializes D.support hz
     have h1 : (m : ℕ∞) ≤ I.ord η := hS.1.2.2 η hη
     exact absurd (h1.trans (IdealSheafData.le_maxOrd I η)) (not_le.mpr hI)

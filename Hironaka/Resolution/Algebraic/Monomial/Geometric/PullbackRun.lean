@@ -180,6 +180,32 @@ theorem exceptionalDivisor_comap_eqToHom {D D' : Y.IdealSheafData} (e : D' = D) 
   subst e
   simp
 
+omit [Flat h] in
+/-- The square `π_X ∘ h₁ = h ∘ π_Y` of blow-ups, read on points, where `h₁` is the morphism of
+blow-ups induced by `h` (after transport along an equality of centers). -/
+theorem blowUpπ_eqToHom_blowUpMap_apply {D : X.IdealSheafData} {D' : Y.IdealSheafData}
+    (hc : D' = D.comap h) (y' : D'.blowUp) :
+    IdealSheafData.blowUpπ D
+        ((eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h D) y') =
+      h (IdealSheafData.blowUpπ D' y') := by
+  have hcomm : (eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h D) ≫
+      IdealSheafData.blowUpπ D = IdealSheafData.blowUpπ D' ≫ h := by
+    rw [Category.assoc, blowUpMap_π, ← Category.assoc, eqToHom_comp_blowUpπ hc]
+  exact congrArg (fun g : D'.blowUp ⟶ X => g y') hcomm
+
+/-- A continuous map `F` over `k` (that is, `πB ∘ F = k ∘ πA`) sends the closure of
+`πA⁻¹(P' \ Z')` into the closure of `πB⁻¹(P \ Z)` when `k` maps `P'` into `P` and
+`Z' = k⁻¹(Z)`. -/
+theorem mem_closure_preimage_diff_of_comm {A B C D : Type*} [TopologicalSpace A]
+    [TopologicalSpace B] {F : A → B} (hF : Continuous F) {πA : A → C} {πB : B → D} {k : C → D}
+    (hsq : ∀ a, πB (F a) = k (πA a)) {P' Z' : Set C} {P Z : Set D}
+    (hP : ∀ y ∈ P', k y ∈ P) (hZ : ∀ y, y ∈ Z' ↔ k y ∈ Z) {a : A}
+    (ha : a ∈ closure (πA ⁻¹' (P' \ Z'))) :
+    F a ∈ closure (πB ⁻¹' (P \ Z)) :=
+  hF.closure_preimage_subset _ <| closure_mono (fun b hb => by
+    simp only [Set.mem_preimage, Set.mem_sdiff, hsq] at hb ⊢
+    exact ⟨hP _ hb.1, fun hmem => hb.2 ((hZ _).mpr hmem)⟩) ha
+
 include f g in
 /-- *The transported families refine again*, the geometric counterpart of `Refines.blowUp`: after
 blowing up the centre `S` on `X` and the centre `S'` of the faces mapping into `S` on `Y` (the
@@ -205,20 +231,7 @@ theorem blowUpPieces_refinesAlongW (hρ : Φ'.RefinesAlongW h ρ Φ) {hV : Φ.Is
   have hLNX : IsLocallyNoetherian X := f.isLocallyNoetherian_of_field
   have hLNY : IsLocallyNoetherian Y := g.isLocallyNoetherian_of_field
   -- the commutative square `π_X ∘ h₁ = h ∘ π_Y`
-  have hsq : ∀ y' : (Φ'.centerOf S').blowUp,
-      IdealSheafData.blowUpπ (Φ.centerOf S)
-        ((eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h
-            (Φ.centerOf S)) y') =
-        h (IdealSheafData.blowUpπ (Φ'.centerOf S') y') := by
-    intro y'
-    have hcomm : (eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h
-        (Φ.centerOf S)) ≫
-        IdealSheafData.blowUpπ (Φ.centerOf S) = IdealSheafData.blowUpπ (Φ'.centerOf S') ≫ h := by
-      rw [Category.assoc]
-      rw [blowUpMap_π]
-      rw [← Category.assoc, eqToHom_comp_blowUpπ hc]
-    have := congrArg (fun g : (Φ'.centerOf S').blowUp ⟶ X => g y') hcomm
-    exact this
+  have hsq := blowUpπ_eqToHom_blowUpMap_apply (h := h) hc
   -- the support of the center of `Y` is the preimage of the support of the center of `X`
   have hsupp : ∀ y : Y, y ∈ (Φ'.centerOf S').support ↔ h y ∈ (Φ.centerOf S).support := by
     intro y
@@ -282,32 +295,9 @@ theorem blowUpPieces_refinesAlongW (hρ : Φ'.RefinesAlongW h ρ Φ) {hV : Φ.Is
           (Φ.centerOf S)) y' ∈
         closure ((IdealSheafData.blowUpπ (Φ.centerOf S)) ⁻¹'
           ((Φ.piece (ρ c') : Set X) \ ((Φ.centerOf S).support : Set X)))
-      have hsub : (IdealSheafData.blowUpπ (Φ'.centerOf S')) ⁻¹'
-          ((Φ'.piece c' : Set Y) \ ((Φ'.centerOf S').support : Set Y)) ⊆
-          (eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h
-              (Φ.centerOf S)) ⁻¹'
-            ((IdealSheafData.blowUpπ (Φ.centerOf S)) ⁻¹'
-              ((Φ.piece (ρ c') : Set X) \ ((Φ.centerOf S).support : Set X))) := by
-        intro y'' hy''
-        obtain ⟨h1, h2⟩ := hy''
-        refine ⟨?_, ?_⟩
-        · change IdealSheafData.blowUpπ (Φ.centerOf S)
-            ((eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h
-                (Φ.centerOf S)) y'')
-                ∈
-              Φ.piece (ρ c')
-          rw [hsq]
-          exact hρ.mem_piece_of_mem hlt h1
-        · change IdealSheafData.blowUpπ (Φ.centerOf S)
-            ((eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫ Scheme.Hom.blowUpMap h
-                (Φ.centerOf S)) y'')
-                ∉
-              (Φ.centerOf S).support
-          rw [hsq]
-          exact fun hmem => h2 ((hsupp _).mpr hmem)
-      exact (eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫
-        Scheme.Hom.blowUpMap h (Φ.centerOf S)).continuous.closure_preimage_subset _
-          (closure_mono hsub hy')
+      exact mem_closure_preimage_diff_of_comm (eqToHom (congrArg Scheme.IdealSheafData.blowUp hc) ≫
+        Scheme.Hom.blowUpMap h (Φ.centerOf S)).continuous hsq
+        (fun _ hy => hρ.mem_piece_of_mem hlt hy) hsupp hy'
     · obtain ⟨Q, hQ, rfl⟩ := hnew c' (not_lt.mp hlt) hc'
       rw [hext_new Q hQ, Φ'.blowUpPieces_piece_newComp S' hQ,
         Φ.blowUpPieces_piece_newComp S (hS'S Q hQ)]

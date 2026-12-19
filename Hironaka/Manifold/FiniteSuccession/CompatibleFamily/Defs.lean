@@ -101,7 +101,7 @@ blow-down `σ^i : U_i → U₂ ⊆ M` (Włodarczyk's restriction of the factoriz
 [Wlo09, Theorem 2.0.3 (4)]). -/
 def restrictStageOpens (i : Fin (S.length + 1)) : Opens (S.stage i) :=
   ⟨(fun p : S.stage i => (S.stageMap i p).1) ⁻¹' (U₁ : Set M),
-    U₁.2.preimage (continuous_subtype_val.comp (S.stageMap i).contMDiff.continuous)⟩
+    U₁.2.preimage (continuous_subtypeVal.comp (S.stageMap i).contMDiff.continuous)⟩
 
 /-- The later stages of the restriction: the traces of `U₁` on `U_1, …, U_r`. -/
 def restrictOpensLater (j : Fin S.length) : AnalyticManifold.{u} 𝕜 E :=
@@ -115,7 +115,7 @@ def restrictOpensMapAux :
         (finStages (M.restrict U₁) (S.restrictOpensLater U₁) ⟨i, Nat.lt_succ_of_lt hi⟩)
   | 0, hi =>
     ⟨fun q => ⟨(S.map ⟨0, hi⟩ q.1).1, q.2⟩,
-      contMDiff_codRestrict_opens (contMDiff_subtype_val.comp (S.map ⟨0, hi⟩).contMDiff)
+      contMDiff_codRestrict_opens (contMDiff_subtypeVal.comp (S.map ⟨0, hi⟩).contMDiff)
         fun _ => rfl⟩
   | i + 1, hi =>
     ⟨fun q => ⟨S.map ⟨i + 1, hi⟩ q.1, q.2⟩,
@@ -149,7 +149,7 @@ def restrictTraceDiffeomorph :
   left_inv _ := rfl
   right_inv _ := rfl
   contMDiff_toFun :=
-    contMDiff_codRestrict_opens (f := (Subtype.val : M.restrict U₂ → M)) contMDiff_subtype_val
+    contMDiff_codRestrict_opens (f := (Subtype.val : M.restrict U₂ → M)) contMDiff_subtypeVal
       fun _ => rfl
   contMDiff_invFun := contMDiff_codRestrictOpens (restrictOpensIncl h).contMDiff fun _ => rfl
 
@@ -273,7 +273,7 @@ theorem restrictOpensIsMonoidalAux :
     set V := S.restrictStageOpens U₁ ⟨i + 1, Nat.lt_succ_of_lt hi⟩ with hV
     have hsupp : (S.restrictOpensCenterAux h (i + 1) hi).support =
         (Subtype.val : V → S.stage ⟨i + 1, Nat.lt_succ_of_lt hi⟩) ⁻¹' D.support :=
-      IdealSheaf.support_pullback _ contMDiff_subtype_val D
+      IdealSheaf.support_pullback _ contMDiff_subtypeVal D
     refine ⟨n, ψ, c, ?_, ?_, ?_⟩
     · rw [hsupp]
       exact hcl.preimage_val V
@@ -281,7 +281,7 @@ theorem restrictOpensIsMonoidalAux :
       have hDeq : D = hcl.idealSheaf := hid.eq_idealSheaf hcl
       have e : S.restrictOpensCenterAux h (i + 1) hi =
           hcl.idealSheaf.pullback (Subtype.val : V → S.stage ⟨i + 1, Nat.lt_succ_of_lt hi⟩)
-            contMDiff_subtype_val :=
+            contMDiff_subtypeVal :=
         congrArg (fun J : IdealSheaf (S.stage ⟨i + 1, Nat.lt_succ_of_lt hi⟩) => J.restrict V)
           hDeq
       rw [e]
@@ -321,7 +321,7 @@ variable {M : AnalyticManifold.{u} 𝕜 E} (S : FiniteSuccession M)
 case `a = 0`). -/
 def stageMapLE {a b : Fin (S.length + 1)} (hab : a ≤ b) :
     AnalyticMap (S.stage b) (S.stage a) :=
-  Nat.leRecOn (C := fun k => (hk : k < S.length + 1) →
+  Nat.leRecOn (motive := fun k => (hk : k < S.length + 1) →
       AnalyticMap (finStages M S.later ⟨k, hk⟩) (S.stage a))
     (n := a.1) (m := b.1) hab
     (fun {k} f hk => (f (Nat.lt_of_succ_lt hk)).comp (S.map ⟨k, Nat.lt_of_succ_lt_succ hk⟩))

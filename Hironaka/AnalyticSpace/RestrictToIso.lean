@@ -98,8 +98,8 @@ theorem isOpen_image_of_isIso_restrictTo {S : Set A} (hS : IsOpen S) :
       refine ⟨u.1, ⟨huS, u.2⟩, ?_⟩
       exact (restrictToHomeomorph_apply_val φ U V hUV u).symm
   rw [hset]
-  exact V.isOpen.isOpenMap_subtype_val _
-    ((restrictToHomeomorph φ U V hUV).isOpenMap _ (hS.preimage continuous_subtype_val))
+  exact V.isOpen.isOpenMap_subtypeVal _
+    ((restrictToHomeomorph φ U V hUV).isOpenMap _ (hS.preimage continuous_subtypeVal))
 
 include V hUV in
 /-- A local isomorphism has bijective stalk maps at the points of `U`. -/

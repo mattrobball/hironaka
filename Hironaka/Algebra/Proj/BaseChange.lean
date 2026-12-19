@@ -117,7 +117,7 @@ noncomputable def projMap : Proj (homogeneousSubmodule σ S) ⟶ Proj (homogeneo
 theorem projMap_projToSpec :
     projMap σ R S ≫ projToSpec σ R =
       projToSpec σ S ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)) := by
-  rw [projMap, projToSpec, projToSpec, map_toSpecZero_assoc, Category.assoc,
+  rw [projMap, projToSpec, projToSpec, hironaka_map_toSpecZero_assoc, Category.assoc,
     ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)

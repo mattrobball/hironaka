@@ -83,11 +83,11 @@ variable {X : Scheme.{u}} [IsReduced X] [IrreducibleSpace X] (S : BlowUpSequence
 (`exists_stage_point_over_of_forall_center_mem`). -/
 theorem exists_last_point_over_genericPoint
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus) :
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus) :
     ∃ z : S.last, S.composite z = genericPoint X := by
   have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
-  have hη : genericPoint X ∉ X.singularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
-  exact exists_stage_point_over_of_forall_center_mem S X.singularLocus hcenters (genericPoint X)
+  have hη : genericPoint X ∉ X.nonRegularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
+  exact exists_stage_point_over_of_forall_center_mem S X.nonRegularLocus hcenters (genericPoint X)
     hη (Fin.last S.length)
 
 /-- The last stage `X_r` is integral: no centre is a whole stage
@@ -95,7 +95,7 @@ theorem exists_last_point_over_genericPoint
 Noetherian scheme in proper centres stay integral (`isIntegral_last_of_forall_support_ne_top`). -/
 theorem isIntegral_last [IsLocallyNoetherian X]
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus) :
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus) :
     IsIntegral S.last := by
   have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
   exact isIntegral_last_of_forall_support_ne_top S
@@ -108,23 +108,23 @@ the irreducible `X_r` (it misses a point over the generic point), hence nowhere 
 theorem isNonzeroEverywhere_comap_singIdeal (f : X ⟶ Spec (CommRingCat.of k))
     [LocallyOfFiniteType f] [QuasiCompact f]
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus) :
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus) :
     IsNonzeroEverywhere (X.singIdeal.comap S.composite) := by
   have hN : IsNoetherian X := f.isNoetherian_of_field
   have hNl : IsNoetherian S.last := isNoetherian_stage S (Fin.last S.length)
   have hint : IsIntegral S.last := isIntegral_last S hcenters
   refine isNonzeroEverywhere_of_isNowhereDense_support _ ?_
   have hsupp : ((X.singIdeal.comap S.composite).support : Set S.last) =
-      S.composite ⁻¹' X.singularLocus := by
+      S.composite ⁻¹' X.nonRegularLocus := by
     rw [support_comap]
-    change S.composite ⁻¹' (X.singIdeal.support : Set X) = S.composite ⁻¹' X.singularLocus
-    rw [Scheme.coe_support_singIdeal_eq_singularLocus f]
-  have hcl : IsClosed (S.composite ⁻¹' X.singularLocus) :=
-    (Scheme.isClosed_singularLocus f).preimage S.composite.continuous
+    change S.composite ⁻¹' (X.singIdeal.support : Set X) = S.composite ⁻¹' X.nonRegularLocus
+    rw [Scheme.coe_support_singIdeal_eq_nonRegularLocus f]
+  have hcl : IsClosed (S.composite ⁻¹' X.nonRegularLocus) :=
+    (Scheme.isClosed_nonRegularLocus f).preimage S.composite.continuous
   rw [hsupp, hcl.isNowhereDense_iff, interior_eq_empty_iff_dense_compl]
   obtain ⟨z, hz⟩ := exists_last_point_over_genericPoint S hcenters
   have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
-  have hη : genericPoint X ∉ X.singularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
+  have hη : genericPoint X ∉ X.nonRegularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
   refine hcl.isOpen_compl.dense ⟨z, fun h => hη ?_⟩
   rw [← hz]
   exact h
@@ -139,7 +139,7 @@ crossing divisor on a smooth scheme (`isSnc_empty_of_smooth`). -/
 noncomputable def enlargementTriple (f : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType f]
     [QuasiCompact f] [IsSeparated f]
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus)
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus)
     (hsmooth : Smooth (S.composite ≫ f)) : Triple k where
   X := .ofHom (S.composite ≫ f)
     (by
@@ -178,8 +178,8 @@ variable (X : Scheme.{u}) [X.Over (Spec (CommRingCat.of k))]
 theorem exists_center_support_eq_singularLocus (S : BlowUpSequence X)
     (hsmooth : Smooth (S.composite ≫ (X ↘ Spec (CommRingCat.of k))))
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus) :
-    ∃ D : X.IdealSheafData, (D.support : Set X) = X.singularLocus ∧
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus) :
+    ∃ D : X.IdealSheafData, (D.support : Set X) = X.nonRegularLocus ∧
         IsRegular D.blowUp := by
   classical
   have hN : IsNoetherian X := (X ↘ Spec (CommRingCat.of k)).isNoetherian_of_field
@@ -191,26 +191,26 @@ theorem exists_center_support_eq_singularLocus (S : BlowUpSequence X)
   obtain ⟨K, hK, e, he, -⟩ := exists_blowUp_composite_iso S'
   -- its centre lies over `Sing X`
   have hE : IsEmpty T.E.ι := inferInstanceAs (IsEmpty PEmpty)
-  have hTI : (T.I.support : Set T.X.left) = S.composite ⁻¹' X.singularLocus := by
+  have hTI : (T.I.support : Set T.X.left) = S.composite ⁻¹' X.nonRegularLocus := by
     change ((X.singIdeal.comap S.composite).support : Set S.last) = _
     rw [support_comap]
-    change S.composite ⁻¹' (X.singIdeal.support : Set X) = S.composite ⁻¹' X.singularLocus
-    rw [Scheme.coe_support_singIdeal_eq_singularLocus (X ↘ Spec (CommRingCat.of k))]
+    change S.composite ⁻¹' (X.singIdeal.support : Set X) = S.composite ⁻¹' X.nonRegularLocus
+    rw [Scheme.coe_support_singIdeal_eq_nonRegularLocus (X ↘ Spec (CommRingCat.of k))]
   have hPcenters : ∀ (i : Fin P.length) (z : P.stage i.castSucc), z ∈ (P.center i).support →
-      S.composite (P.stageMap i.castSucc z) ∈ X.singularLocus := by
+      S.composite (P.stageMap i.castSucc z) ∈ X.nonRegularLocus := by
     intro i z hz
     have h := stageMap_mem_support_of_mem_center_BP T hE i hz
     have h' : P.stageMap i.castSucc z ∈ (T.I.support : Set T.X.left) := h
     rw [hTI] at h'
     exact h'
-  have hKsub : (K.support : Set X) ⊆ X.singularLocus := by
+  have hKsub : (K.support : Set X) ⊆ X.nonRegularLocus := by
     rw [hK]
     refine Set.iUnion_subset fun i => ?_
     rintro _ ⟨z, hz, rfl⟩
-    exact forall_center_concat_mem S P X.singularLocus hcenters hPcenters i z hz
+    exact forall_center_concat_mem S P X.nonRegularLocus hcenters hPcenters i z hz
   -- the enlarged centre and its support
   refine ⟨K * X.singIdeal, ?_, ?_⟩
-  · rw [support_mul, Closeds.coe_sup, Scheme.coe_support_singIdeal_eq_singularLocus
+  · rw [support_mul, Closeds.coe_sup, Scheme.coe_support_singIdeal_eq_nonRegularLocus
       (X ↘ Spec (.of k))]
     exact Set.union_eq_right.mpr hKsub
   -- `(K * 𝒥).blowUp ≅ K.blowUp ≅ S'.last`, and `S'.last` is smooth over `k`

@@ -125,7 +125,7 @@ theorem contMDiff_padExtOn (i : D.ι) :
   have hval : ContMDiffAt 𝓘(𝕜, Fin D.n → 𝕜) 𝓘(𝕜, Fin n' → 𝕜) ω
       ((Subtype.val : (pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G).restrict (Wp i) →
         pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G) ∘ D.padExtOn σ Wp i) p :=
-    ((contMDiff_padExt σ (D.embedding i).G).comp contMDiff_subtype_val).contMDiffAt
+    ((contMDiff_padExt σ (D.embedding i).G).comp contMDiff_subtypeVal).contMDiffAt
   exact (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff
     (P := ContDiffWithinAtProp 𝓘(𝕜, Fin D.n → 𝕜) 𝓘(𝕜, Fin n' → 𝕜) ω) _ univ p).mp hval
 
@@ -460,12 +460,12 @@ theorem padSliceHom_comp_restrictedIdealHom_comp_padExtOnHom (i : D.ι) :
       (D.embedding i).G)
   let V := ofManifoldHom (Subtype.val : (Wp i) →
     pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G)
-    (contMDiff_subtype_val : ContMDiff 𝓘(𝕜, Fin n' → 𝕜) 𝓘(𝕜, Fin n' → 𝕜) ω (Subtype.val : (Wp i) →
+    (contMDiff_subtypeVal : ContMDiff 𝓘(𝕜, Fin n' → 𝕜) 𝓘(𝕜, Fin n' → 𝕜) ω (Subtype.val : (Wp i) →
       pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G))
   let X := ofManifoldHom (D.padExtOn σ Wp i) (D.contMDiff_padExtOn σ Wp i)
   let V₀ := ofManifoldHom (Subtype.val : (D.padPreimageOpens σ Wp i) →
     pieceAmbient.{u} 𝕜 (D.embedding i).G)
-    (contMDiff_subtype_val : ContMDiff 𝓘(𝕜, Fin D.n → 𝕜) 𝓘(𝕜, Fin D.n → 𝕜) ω
+    (contMDiff_subtypeVal : ContMDiff 𝓘(𝕜, Fin D.n → 𝕜) 𝓘(𝕜, Fin D.n → 𝕜) ω
       (Subtype.val : (D.padPreimageOpens σ Wp i) → pieceAmbient.{u} 𝕜 (D.embedding i).G))
   let rIH := (D.embedding i).restrictedIdealHom (D.padPreimageOpens σ Wp i)
   change ((A ≫ₖ B) ≫ₖ C) ≫ₖ ι = rIH ≫ₖ ι
@@ -480,13 +480,13 @@ theorem padSliceHom_comp_restrictedIdealHom_comp_padExtOnHom (i : D.ι) :
   have t8 : X ≫ₖ (V
       ≫ₖ P) = ofManifoldHom ((padCoordProj σ (D.embedding i).G ∘ (Subtype.val : (Wp i) →
       pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G)) ∘ D.padExtOn σ Wp i)
-      (((contMDiff_padCoordProj σ (D.embedding i).G).comp contMDiff_subtype_val).comp
+      (((contMDiff_padCoordProj σ (D.embedding i).G).comp contMDiff_subtypeVal).comp
         (D.contMDiff_padExtOn σ Wp i)) :=
     (congrArg (fun k => X ≫ₖ k) (ofManifoldHom_comp _ _ _ _).symm).trans
       (ofManifoldHom_comp _ _ _ _).symm
   have t9 : ofManifoldHom ((padCoordProj σ (D.embedding i).G ∘ (Subtype.val : (Wp i) →
       pieceAmbient.{u} 𝕜 ((D.padAlongData σ).embedding i).G)) ∘ D.padExtOn σ Wp i)
-      (((contMDiff_padCoordProj σ (D.embedding i).G).comp contMDiff_subtype_val).comp
+      (((contMDiff_padCoordProj σ (D.embedding i).G).comp contMDiff_subtypeVal).comp
         (D.contMDiff_padExtOn σ Wp i)) = V₀ :=
     ofManifoldHom_congr hfun _
   exact ((assocₖ (A ≫ₖ B) C ι).trans (assocₖ A B (C ≫ₖ ι))).trans

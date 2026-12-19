@@ -134,7 +134,8 @@ theorem weakTransform_comap_blowUpMap_of_comap_eq_top [IsLocallyNoetherian X] (u
     rw [← one_eq_top, one_pow]
   change (((J.comap D.blowUpπ).colon (D.exceptionalDivisor ^ _)).comap _) =
     ((J.comap u).comap (D.comap u).blowUpπ).colon ((D.comap u).exceptionalDivisor ^ _)
-  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, comap_pow, hE, hE', htop, htop,
+  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, hironaka_comap_pow, hE, hE',
+    htop, htop,
     colon_top, colon_top, comap_blowUpπ_comap_blowUpMap]
 
 /-- If the centre lies inside the range of `u`, the exceptional orders of `J` along the blow-up of
@@ -162,7 +163,8 @@ theorem exceptionalOrderAlong_comap_of_subset [IsLocallyNoetherian X] (u : Y ⟶
     by_cases hp : p ∈ Set.range φ
     · obtain ⟨q, rfl⟩ := hp
       have h1 := stalkIdeal_mono hle q
-      rw [← comap_blowUpπ_comap_blowUpMap, ← exceptionalDivisor_comap_blowUpMap, ← comap_pow,
+      rw [← comap_blowUpπ_comap_blowUpMap, ← exceptionalDivisor_comap_blowUpMap,
+        ← hironaka_comap_pow,
         stalkIdeal_comap (J.comap D.blowUpπ) φ q,
         stalkIdeal_comap (D.exceptionalDivisor ^ c) φ q] at h1
       have h2 := Ideal.map_le_iff_le_comap.mp h1
@@ -178,7 +180,7 @@ theorem exceptionalOrderAlong_comap_of_subset [IsLocallyNoetherian X] (u : Y ⟶
   · -- from `X` to the pull-back: pull back the quotient
     rintro ⟨K, hK⟩
     refine ⟨K.comap φ, ?_⟩
-    rw [← comap_blowUpπ_comap_blowUpMap, hK, comap_mul, comap_pow,
+    rw [← comap_blowUpπ_comap_blowUpMap, hK, hironaka_comap_mul, hironaka_comap_pow,
       exceptionalDivisor_comap_blowUpMap]
 
 /-- If the centre lies inside the range of `u`, the weak transform along the blow-up pulls back to
@@ -193,7 +195,7 @@ theorem weakTransform_comap_blowUpMap_of_subset [IsLocallyNoetherian X] (u : Y �
   have hLN : IsLocallyNoetherian D.blowUp := blowUp.isLocallyNoetherian D
   change (((J.comap D.blowUpπ).colon (D.exceptionalDivisor ^ _)).comap _) =
     ((J.comap u).comap (D.comap u).blowUpπ).colon ((D.comap u).exceptionalDivisor ^ _)
-  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, comap_pow,
+  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, hironaka_comap_pow,
     exceptionalDivisor_comap_blowUpMap, comap_blowUpπ_comap_blowUpMap,
     exceptionalOrderAlong_comap_of_subset u D J hD]
 
@@ -307,12 +309,12 @@ theorem isIso_blowUpπ_restrict_of_comap_eq_top (D : X.IdealSheafData) (W : X.Op
   have hadm' : (D.comap ((D.blowUpπ ⁻¹ᵁ W).ι ≫ D.blowUpπ)).IsInvertible := by
     rw [comap_comp]
     exact (blowUp.isInvertible_comap_π D).comap_of_isOpenImmersion _
-  refine IsIso.mk' ⟨s', ?_, ?_⟩
-  · rw [← cancel_mono W.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, hs',
-      blowUp.lift_π, Category.id_comp]
+  refine IsIso.mk ⟨s', ?_, ?_⟩
   · rw [← cancel_mono (D.blowUpπ ⁻¹ᵁ W).ι, Category.assoc, hs', Category.id_comp]
     exact blowUp.hom_ext D _ hadm' _ _
       (by rw [Category.assoc, blowUp.lift_π, morphismRestrict_ι]) rfl
+  · rw [← cancel_mono W.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, hs',
+      blowUp.lift_π, Category.id_comp]
 
 /-- Over an open `W` missing the image of every centre, every stage map of the succession is an
 isomorphism: each blow-up map is one over the preimage of `W`, and the restriction of a composite
@@ -364,7 +366,8 @@ theorem weakTransform_comap_ι_preimage [IsLocallyNoetherian X] (D J : X.IdealSh
   have htop : ∀ (B : Scheme.{u}) (c : ℕ), (⊤ : B.IdealSheafData) ^ c = ⊤ := fun B c => by
     rw [← one_eq_top, one_pow]
   change ((J.comap D.blowUpπ).colon (D.exceptionalDivisor ^ _)).comap _ = _
-  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, comap_pow, hE, htop, colon_top,
+  rw [comap_colon_of_isOpenImmersion_of_isLocallyNoetherian, hironaka_comap_pow, hE, htop,
+    colon_top,
     comap_comp]
 
 /-- Over an open `W` on which the centre is the unit ideal, the reduced transform of a reduced

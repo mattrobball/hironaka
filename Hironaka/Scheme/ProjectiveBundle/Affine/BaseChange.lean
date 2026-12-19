@@ -63,12 +63,13 @@ variable (φ : R →+* S) (f : M →ₛₗ[φ] N) (hspan : Submodule.span S (Set
 
 /-- The chart square of `P(N) ⟶ P(M)` over `D₊(ι x)`. -/
 theorem isPullback_awayι_map (x : M) :
-    IsPullback (Spec.map (CommRingCat.ofHom (Away.map (gradedMap φ f) (ι R M x))))
-      (Proj.awayι _ (gradedMap φ f (ι R M x)) ((gradedMap φ f).map_mem (ι_mem_grading_one x))
+    IsPullback (Spec.map (CommRingCat.ofHom (Away.map (hironakaGradedMap φ f) (ι R M x))))
+      (Proj.awayι _ (hironakaGradedMap φ f (ι R M x))
+        ((hironakaGradedMap φ f).map_mem (ι_mem_grading_one x))
         one_pos)
       (Proj.awayι _ (ι R M x) (ι_mem_grading_one x) one_pos) (map φ f hspan) :=
   IsOpenImmersion.isPullback _ _ _ _
-    (Proj.awayι_comp_map (gradedMap φ f) (irrelevant_le_map_gradedMap φ f hspan) one_pos
+    (Proj.awayι_comp_map (hironakaGradedMap φ f) (irrelevant_le_map_gradedMap φ f hspan) one_pos
       (ι R M x) (ι_mem_grading_one x))
     (by rw [Proj.opensRange_awayι, Proj.opensRange_awayι, map, Proj.map_preimage_basicOpen])
 
@@ -86,15 +87,16 @@ theorem isPullback_map_aux (x : M) {W' : Scheme.{u}} {a : W' ⟶ affineProjectiv
       (Proj.awayι _ (ι R M x) (ι_mem_grading_one x) one_pos ≫ π R M) := by
   have hchart := (isPullback_awayι_map φ f hspan x).flip
   let e := hab.isoIsPullback _ _ hchart
-  have he₁ : e.hom ≫ Proj.awayι _ (gradedMap φ f (ι R M x))
-      ((gradedMap φ f).map_mem (ι_mem_grading_one x)) one_pos = a :=
+  have he₁ : e.hom ≫ Proj.awayι _ (hironakaGradedMap φ f (ι R M x))
+      ((hironakaGradedMap φ f).map_mem (ι_mem_grading_one x)) one_pos = a :=
     hab.isoIsPullback_hom_fst _ _ hchart
-  have he₂ : e.hom ≫ Spec.map (CommRingCat.ofHom (Away.map (gradedMap φ f) (ι R M x))) = b :=
+  have he₂ : e.hom ≫
+      Spec.map (CommRingCat.ofHom (Away.map (hironakaGradedMap φ f) (ι R M x))) = b :=
     hab.isoIsPullback_hom_snd _ _ hchart
   refine (isPullback_SpecMap_of_isPushout _ _ _ _
     (isPushout_away φ f x hspan hext)).of_iso' e (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-  · rw [Iso.refl_hom, Category.comp_id, ← awayι_π (gradedMap φ f (ι R M x))
-      ((gradedMap φ f).map_mem (ι_mem_grading_one x)), ← Category.assoc, he₁]
+  · rw [Iso.refl_hom, Category.comp_id, ← awayι_π (hironakaGradedMap φ f (ι R M x))
+      ((hironakaGradedMap φ f).map_mem (ι_mem_grading_one x)), ← Category.assoc, he₁]
   · rw [Iso.refl_hom, Category.comp_id, he₂]
   · simp
   · rw [Iso.refl_hom, Iso.refl_hom, Category.id_comp, Category.comp_id, awayι_π]

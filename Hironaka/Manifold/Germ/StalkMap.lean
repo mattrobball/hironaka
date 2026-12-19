@@ -54,7 +54,7 @@ def sectionOfContMDiffOn (h : N → 𝕜) (W : Opens N) (hW : ContMDiffOn 𝓘(�
     (structureSheaf 𝕜 E' N).presheaf.obj (op W) :=
   ⟨h ∘ Subtype.val, fun x =>
     ((contDiffWithinAt_localInvariantProp (I := 𝓘(𝕜, E')) (I' := 𝓘(𝕜))
-      ω).liftPropAt_iff_comp_subtype_val (U := W) h x).mp (hW.contMDiffAt (W.2.mem_nhds x.2))⟩
+      ω).liftPropAt_iff_comp_subtypeVal (U := W) h x).mp (hW.contMDiffAt (W.2.mem_nhds x.2))⟩
 
 theorem sectionOfContMDiffOn_apply (h : N → 𝕜) (W : Opens N)
     (hW : ContMDiffOn 𝓘(𝕜, E') 𝓘(𝕜) ω h W) (x : W) :
@@ -143,7 +143,7 @@ theorem contMDiffOn_extendSection {U : Opens M} (f : (structureSheaf 𝕜 E M).p
     rw [extendSection, extendBy0_comp_val]
     exact f.2 ⟨x, hx⟩
   exact ((contDiffWithinAt_localInvariantProp (I := 𝓘(𝕜, E)) (I' := 𝓘(𝕜))
-    ω).liftPropAt_iff_comp_subtype_val (U := U) (extendSection 𝕜 E f) ⟨x, hx⟩).mpr hf
+    ω).liftPropAt_iff_comp_subtypeVal (U := U) (extendSection 𝕜 E f) ⟨x, hx⟩).mpr hf
 
 /-- `f ∘ φ` as a section of `𝒪_N` over `φ⁻¹ U`. -/
 def comapSection {U : Opens M} (f : (structureSheaf 𝕜 E M).presheaf.obj (op U)) :

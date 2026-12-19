@@ -109,7 +109,7 @@ noncomputable def cohenAlgEquivOver (σ : ResidueField R →ₐ[k] R̂)
     (hx : maximalIdeal R = Ideal.span (Set.range x)) (hd : (d : WithBot ℕ∞) = ringKrullDim R) :
     MvPowerSeries (Fin d) (ResidueField R) ≃ₐ[k] R̂ :=
   letI : Algebra (ResidueField R) R̂ := σ.toRingHom.toAlgebra
-  AlgEquiv.ofRingEquiv (f := cohenEquivOfResidue R x hσ hx hd) fun a => by
+  AlgEquiv.ofCommutes (cohenEquivOfResidue R x hσ hx hd) fun a => by
     rw [cohenEquivOfResidue_apply, MvPowerSeries.algebraMap_apply, cohenMap_C]
     exact σ.commutes a
 

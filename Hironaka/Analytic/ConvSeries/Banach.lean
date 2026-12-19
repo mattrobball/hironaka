@@ -41,8 +41,8 @@ theorem BanachSeries.convNorm_ne_top (f : BanachSeries K ρ) :
 theorem eq_zero_of_convNorm_eq_zero {f : MvPowerSeries (Fin m) K} (h : ConvNorm ρ f = 0) :
     f = 0 := by
   ext ν
-  have hν := (ENNReal.tsum_eq_zero.mp h) ν
-  rw [mul_eq_zero, enorm_eq_zero, ENNReal.coe_eq_zero] at hν
+  have hν := (tsum_eq_zero_iff.mp h) ν
+  rw [mul_eq_zero, eNorm_eq_zero, ENNReal.coe_eq_zero] at hν
   rcases hν with h0 | h0
   · simpa using h0
   · exact absurd h0 (monomialEval_pos' ρ ν).ne'
@@ -79,7 +79,7 @@ noncomputable instance : NormOneClass (BanachSeries K ρ) where
 noncomputable instance : NormedAlgebra K (BanachSeries K ρ) where
   norm_smul_le c f := by
     rw [BanachSeries.norm_def, BanachSeries.norm_def, Subalgebra.coe_smul, ConvNorm_smul,
-      ENNReal.toReal_mul, toReal_enorm]
+      ENNReal.toReal_mul, toReal_eNorm]
 
 /-! ## Completeness through `ℓ¹` -/
 
@@ -88,7 +88,7 @@ theorem convNorm_eq_tsum_coe (f : MvPowerSeries (Fin m) K) :
     ConvNorm ρ f = ∑' ν : Fin m →₀ ℕ, ((‖coeff ν f‖₊ * monomialEval ρ ν : ℝ≥0) : ℝ≥0∞) := by
   unfold ConvNorm
   refine tsum_congr fun ν => ?_
-  rw [ENNReal.coe_mul, enorm_eq_nnnorm]
+  rw [ENNReal.coe_mul, eNorm_eq_nnNorm]
 
 /-- The real weight `ρ^ν`, coerced into `K`, has norm `ρ^ν`. -/
 theorem norm_coe_monomialEval (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) :
@@ -97,7 +97,7 @@ theorem norm_coe_monomialEval (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) :
 
 theorem nnnorm_coe_monomialEval (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) :
     ‖((monomialEval ρ ν : ℝ) : K)‖₊ = monomialEval ρ ν :=
-  NNReal.eq (by rw [coe_nnnorm, norm_coe_monomialEval])
+  NNReal.eq (by rw [coe_nnNorm, norm_coe_monomialEval])
 
 theorem coe_monomialEval_ne_zero (ρ : Radius m) (ν : Fin m →₀ ℕ) :
     ((monomialEval ρ ν : ℝ) : K) ≠ 0 := by
@@ -112,7 +112,7 @@ theorem BanachSeries.summable_weighted (f : BanachSeries K ρ) :
   have h := NNReal.summable_coe.mpr (ENNReal.tsum_coe_ne_top_iff_summable.mp hf)
   convert h using 1
   funext ν
-  rw [NNReal.coe_mul, coe_nnnorm, norm_mul, norm_coe_monomialEval]
+  rw [NNReal.coe_mul, coe_nnNorm, norm_mul, norm_coe_monomialEval]
 
 /-- The weighted coefficient family, as an element of `ℓ¹`. -/
 noncomputable def BanachSeries.toLp (f : BanachSeries K ρ) : lp (fun _ : Fin m →₀ ℕ => K) 1 :=
@@ -127,9 +127,9 @@ theorem BanachSeries.norm_toLp (f : BanachSeries K ρ) : ‖BanachSeries.toLp f�
   rw [lp.norm_eq_tsum_rpow (by simp) (BanachSeries.toLp f), BanachSeries.norm_def]
   simp only [ENNReal.toReal_one, Real.rpow_one, div_one, BanachSeries.toLp_apply]
   unfold ConvNorm
-  rw [ENNReal.tsum_toReal_eq fun _ => ENNReal.mul_ne_top enorm_ne_top ENNReal.coe_ne_top]
+  rw [ENNReal.tsum_toReal_eq fun _ => ENNReal.mul_ne_top eNorm_ne_top ENNReal.coe_ne_top]
   refine tsum_congr fun ν => ?_
-  rw [ENNReal.toReal_mul, toReal_enorm, ENNReal.coe_toReal, norm_mul, norm_coe_monomialEval]
+  rw [ENNReal.toReal_mul, toReal_eNorm, ENNReal.coe_toReal, norm_mul, norm_coe_monomialEval]
 
 variable (K) in
 /-- The series with coefficients `g ν / ρ^ν` attached to an `ℓ¹` family `g`. -/
@@ -146,14 +146,14 @@ theorem convNorm_ofLpSeries_ne_top (g : lp (fun _ : Fin m →₀ ℕ => K) 1) :
   have h1 : Summable fun ν : Fin m →₀ ℕ => ‖(g ν : K)‖ := by
     simpa using (memℓp_gen_iff (p := 1) (by simp)).mp (lp.memℓp g)
   have hsum : Summable fun ν : Fin m →₀ ℕ => ‖(g ν : K)‖₊ :=
-    NNReal.summable_coe.mp (by simpa [coe_nnnorm] using h1)
+    NNReal.summable_coe.mp (by simpa [coe_nnNorm] using h1)
   have h : (∑' ν : Fin m →₀ ℕ, ((‖(g ν : K)‖₊ : ℝ≥0) : ℝ≥0∞)) ≠ ⊤ :=
     ENNReal.tsum_coe_ne_top_iff_summable.mpr hsum
   rw [convNorm_eq_tsum_coe]
   refine ne_of_eq_of_ne (tsum_congr fun ν => ?_) h
   rw [coeff_ofLpSeries]
   congr 1
-  rw [nnnorm_div, nnnorm_coe_monomialEval, div_mul_cancel₀ _ (monomialEval_pos' ρ ν).ne']
+  rw [nnNorm_div, nnnorm_coe_monomialEval, div_mul_cancel₀ _ (monomialEval_pos' ρ ν).ne']
 
 /-- The series with coefficients `g ν / ρ^ν`, in `B ρ`. -/
 noncomputable def BanachSeries.ofLp (g : lp (fun _ : Fin m →₀ ℕ => K) 1) : BanachSeries K ρ :=

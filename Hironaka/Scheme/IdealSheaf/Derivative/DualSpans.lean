@@ -79,8 +79,8 @@ theorem forall_derivation_eq_sum_of_isClosed {x : X} (hx : IsClosed ({x} : Set X
   have hφ : ∀ j i, φ j (w i) = if j = i then 1 else 0 := by
     intro j i
     simp only [φ, w, v, LinearMap.comp_apply, Function.comp_apply, TensorProduct.mk_apply,
-      LinearMap.baseChange_tmul, Derivation.liftKaehlerDifferential_comp_D, LinearEquiv.coe_coe,
-      TensorProduct.AlgebraTensorModule.rid_tmul, hder]
+      LinearMap.baseChange_tmul, Derivation.liftKaehlerDifferential_comp_D,
+      LinearEquiv.coe_toLinearMap, TensorProduct.AlgebraTensorModule.rid_tmul, hder]
     split_ifs <;> simp
   have hli : LinearIndependent (ResidueField (X.presheaf.stalk x)) w := by
     rw [Fintype.linearIndependent_iff]

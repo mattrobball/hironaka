@@ -78,7 +78,7 @@ theorem IsClosedSubmanifold.eventually_connectedComponentIn_eq (hY : IsClosedSub
   obtain ⟨V, hV, -, hVc, -⟩ := hφ.exists_preconnected_mem_nhds ha has univ_mem
   obtain ⟨O, hO, hOV⟩ := (mem_nhds_subtype Y ⟨a, ha⟩ V).mp hV
   have hsub : Subtype.val '' V ⊆ connectedComponentIn Y a :=
-    (hVc.image _ continuous_subtype_val.continuousOn).subset_connectedComponentIn
+    (hVc.image _ continuous_subtypeVal.continuousOn).subset_connectedComponentIn
       ⟨⟨a, ha⟩, mem_of_mem_nhds hV, rfl⟩ (by rintro _ ⟨y, -, rfl⟩; exact y.2)
   filter_upwards [hO] with b hbO hbY
   exact (connectedComponentIn_eq (hsub ⟨⟨b, hbY⟩, hOV hbO, rfl⟩)).symm

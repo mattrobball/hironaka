@@ -114,7 +114,7 @@ theorem toAffineSpace_appTop_X (U : X.Opens) (v : Fin n → Γ(X, U)) (i : Fin n
     (toAffineSpace f U v).appTop
         ((Scheme.ΓSpecIso (.of (MvPolynomial (Fin n) k))).inv (MvPolynomial.X i)) =
       U.topIso.inv (v i) := by
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   have h1 : ∀ a, (Spec.map (CommRingCat.ofHom (MvPolynomial.aeval (R := k) v).toRingHom)).appTop
       ((Scheme.ΓSpecIso (.of (MvPolynomial (Fin n) k))).inv a) =
       (Scheme.ΓSpecIso Γ(X, U)).inv (MvPolynomial.aeval v a) := by
@@ -190,7 +190,7 @@ theorem exists_comap_eq_comap_coordinateSubspace (Z : X.IdealSheafData) {x : X}
       Set.image_image]
   have hs : Smooth f := SmoothOfRelativeDimension.smooth n f
   have hnoeth : IsNoetherianRing Γ(X, V.1) := by
-    let _ := f.sectionsAlgebra V.1
+    let _ := f.hironaka_sectionsAlgebra V.1
     have : Algebra.FiniteType k Γ(X, V.1) := f.finiteType_sectionsAlgebra V.2
     exact Algebra.FiniteType.isNoetherianRing k Γ(X, V.1)
   have hIfg : (Z.ideal V).FG := IsNoetherian.noetherian _

@@ -146,7 +146,7 @@ theorem isSnc_collapse {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) [Smooth f
   · obtain ⟨n, z, hz⟩ := hF.2 x
     refine ⟨n, z, isSncAt_of_stalk_injection hz (fun i => ?_) ?_ ?_⟩
     · -- the member of `F` through `x` carrying the component `i` of the collapse
-      refine WithBot.recBotCoe (C := fun w => x ∈ ((F.collapse p).component w).support →
+      refine WithBot.recBotCoe (motive := fun w => x ∈ ((F.collapse p).component w).support →
         {a : F.ι // x ∈ (F.component a).support}) (fun hx => ?_) (fun a hx => ⟨a.1, hx⟩) i.1 i.2
       exact ⟨(Classical.choose (exists_stalkIdeal_prod_eq_of_disjoint
         (G := fun a : {a : F.ι // p a} => F.component a.1) hdisj hx)).1,

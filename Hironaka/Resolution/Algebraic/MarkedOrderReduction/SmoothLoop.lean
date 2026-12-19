@@ -356,8 +356,8 @@ theorem sepTriple_isPullbackOf_of_eq (T T' : MarkedTriple k) (h : T'.X.left ⟶ 
   refine ⟨hover, ?_, hE⟩
   change sepIdeal T' = (sepIdeal T).comap h
   unfold sepIdeal
-  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.comap_pow,
-      IdealSheafData.comap_pow]
+  rw [hN, hI, hm, hsep, IdealSheafData.comap_sup, IdealSheafData.hironaka_comap_pow,
+      IdealSheafData.hironaka_comap_pow]
 
 /-- A round of Step 2 with matching separation orders commutes with an arbitrary smooth morphism
 up to empty blow-ups (clause (2) of [Kol07, Theorem 103] with the second clause of [Kol07, 34.1],

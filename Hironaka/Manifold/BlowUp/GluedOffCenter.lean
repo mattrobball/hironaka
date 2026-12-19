@@ -148,7 +148,7 @@ def offCenterDiffeo : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) (Glued ψ Y
     rw [ψ.apply_symm_apply, blowUpChartMap_blowUpChartInv _ _ hx, ψ.symm_apply_apply,
       (pieceChart j).left_inv has]
   open_source := (isOpenEmbedding_toGlued j).isOpenMap _
-    (isOpen_compl_singleton.preimage ((continuous_apply _).comp continuous_subtype_val))
+    (isOpen_compl_singleton.preimage ((continuous_apply _).comp continuous_subtypeVal))
   open_target := (pieceChart j).isOpen_inter_preimage
     (isOpen_compl_singleton.preimage ((continuous_apply _).comp ψ.continuous))
   contMDiffOn_toFun := contMDiff_gluedProj.contMDiffOn

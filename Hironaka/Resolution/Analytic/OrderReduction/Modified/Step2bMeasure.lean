@@ -124,7 +124,7 @@ theorem one_le_step2bMeasure_of_nonempty {M : AnalyticManifold.{u} 𝕜 E} (S : 
   have h1 : ((1 : ℕ) : ℕ∞) ≤ IdealSheaf.ordAlongIdeal (S.isSnc.1 j).idealSheaf S.I y :=
     ((mem_positiveLocus_iff_one_le_ordAlong S).mp hy).2
   have hj : j ∈ S.F.nonemptyFinset hS.2 :=
-    (S.F.mem_nonemptyFinset hS.2 _).mpr (Set.nonempty_iff_ne_empty.mp ⟨y, hyj⟩)
+    (S.F.mem_nonemptyFinset hS.2 _).mpr (Set.ne_empty_iff_nonempty.mpr ⟨y, hyj⟩)
   calc (1 : ℕ∞) = ((1 : ℕ) : ℕ∞) := by simp
     _ ≤ _ := h1
     _ ≤ memberSup S j := ordAlong_le_memberSup S hyj
@@ -245,7 +245,7 @@ theorem step2bMeasure_stepTriple_add_one_le (hT : AnalyticTriple.BMOClass 1 T) :
   have hjN : topMember T hfin hne ∈ T.F.nonemptyFinset hT.2 := by
     rw [HypersurfaceFamily.mem_nonemptyFinset]
     obtain ⟨y, hy⟩ := step2bCenter_nonempty T hfin hne
-    exact Set.nonempty_iff_ne_empty.mp ⟨y, step2bCenter_subset T hfin hne hy⟩
+    exact Set.ne_empty_iff_nonempty.mpr ⟨y, step2bCenter_subset T hfin hne hy⟩
   have hdisj : Disjoint ((T.F.nonemptyFinset hT.2).image (inlIdx T hfin hne))
       ({inrIdx T hfin hne} : Finset (stepTriple T hfin hne).F.ι) := by
     rw [Finset.disjoint_singleton_right, Finset.mem_image]

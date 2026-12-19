@@ -562,7 +562,7 @@ theorem isDBalanced_comap_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [Smooth f] (g : Y ⟶ X) [Smooth g] {I : X.IdealSheafData} {m : ℕ} (hI : IsDBalanced f I m) :
     IsDBalanced (g ≫ f) (I.comap g) m := by
   intro i hi
-  rw [derivativeIter_comap_of_smooth, ← comap_pow, ← comap_pow]
+  rw [derivativeIter_comap_of_smooth, ← hironaka_comap_pow, ← hironaka_comap_pow]
   exact comap_mono g (hI i hi)
 
 omit [CharZero k] in

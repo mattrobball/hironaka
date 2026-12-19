@@ -28,6 +28,7 @@ import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
+import Mathlib.RingTheory.Localization.LocalizationLocalization
 
 /-!
 # The order along a smooth centre and the exceptional divisor
@@ -280,7 +281,7 @@ theorem exceptionalDivisor_pow_dvd_comap_of_le_ord (m : ℕ) (hm : (m : ℕ∞) 
     (Z.comap (blowUpπ Z)) ^ m ∣ I.comap (blowUpπ Z) := by
   have h1 : I.comap (blowUpπ Z) ≤ (Z ^ m).comap (blowUpπ Z) :=
     comap_mono (blowUpπ Z) (le_pow_of_le_ord f n r Z hr hrn I hη m hm)
-  rw [comap_pow] at h1
+  rw [hironaka_comap_pow] at h1
   exact pow_dvd_of_le_pow_of_isInvertible (blowUp.isBlowUp Z).admissible h1
 
 end Global

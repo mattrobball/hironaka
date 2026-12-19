@@ -112,7 +112,7 @@ theorem _root_.Hironaka.Manifold.boClass_pullback_inclusion (T : AnalyticTriple 
     refine Finite.of_injective
       (fun j : {j // (T.F.comap ⇑(M.inclusion U)).hyp j ≠ ∅} =>
         (⟨j.1, ?_⟩ : {j | (T.F.hyp j ∩ closure (U : Set M)).Nonempty})) ?_
-    · obtain ⟨y, hy⟩ := nonempty_iff_ne_empty.mpr j.2
+    · obtain ⟨y, hy⟩ := ne_empty_iff_nonempty.mp j.2
       exact ⟨y.1, hy, subset_closure y.2⟩
     · intro j₁ j₂ h
       exact Subtype.ext (Subtype.mk.inj h)

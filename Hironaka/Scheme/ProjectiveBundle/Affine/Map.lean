@@ -16,7 +16,7 @@ The morphisms `affineProjectiveBundle.map φ f : P(N) ⟶ P(M)` induced by semil
 functorial: the identity induces the identity (`affineProjectiveBundle.map_eq_id`) and composites
 induce composites (`affineProjectiveBundle.map_eq_comp`), from Mathlib's `Proj.map_id` and
 `Proj.map_comp` and the corresponding identities of graded maps of symmetric algebras, checked on
-the generators `ι(M)` and the constants (`SymmetricAlgebra.ringHom_ext`).
+the generators `ι(M)` and the constants (`SymmetricAlgebra.ringHom_ext_of_algebraMap`).
 -/
 
 @[expose] public section
@@ -33,9 +33,9 @@ variable {T : Type u} {P : Type u} [CommRing T] [AddCommGroup P] [Module T P]
 
 /-- The identity induces the identity graded map. -/
 theorem gradedMap_eq_id (f : M →ₛₗ[RingHom.id R] M) (hf : ∀ x, f x = x) :
-    gradedMap (RingHom.id R) f = GradedRingHom.id (grading R M) := by
-  refine GradedRingHom.ext fun a => RingHom.congr_fun (ringHom_ext
-    (F := (gradedMap (RingHom.id R) f).toRingHom) (G := RingHom.id _) (fun r => ?_)
+    hironakaGradedMap (RingHom.id R) f = GradedRingHom.id (grading R M) := by
+  refine GradedRingHom.ext fun a => RingHom.congr_fun (ringHom_ext_of_algebraMap
+    (F := (hironakaGradedMap (RingHom.id R) f).toRingHom) (G := RingHom.id _) (fun r => ?_)
     (fun x => ?_)) a
   · rw [GradedRingHom.coe_toRingHom, gradedMap_algebraMap]; rfl
   · rw [GradedRingHom.coe_toRingHom, gradedMap_ι, hf]; rfl
@@ -43,10 +43,10 @@ theorem gradedMap_eq_id (f : M →ₛₗ[RingHom.id R] M) (hf : ∀ x, f x = x) 
 /-- Composites induce composite graded maps. -/
 theorem gradedMap_eq_comp (φ : R →+* S) (ψ : S →+* T) (f : M →ₛₗ[φ] N) (g : N →ₛₗ[ψ] P)
     (k : M →ₛₗ[ψ.comp φ] P) (hk : ∀ x, k x = g (f x)) :
-    gradedMap (ψ.comp φ) k = (gradedMap ψ g).comp (gradedMap φ f) := by
-  refine GradedRingHom.ext fun a => RingHom.congr_fun (ringHom_ext
-    (F := (gradedMap (ψ.comp φ) k).toRingHom)
-    (G := (gradedMap ψ g).toRingHom.comp (gradedMap φ f).toRingHom) (fun r => ?_)
+    hironakaGradedMap (ψ.comp φ) k = (hironakaGradedMap ψ g).comp (hironakaGradedMap φ f) := by
+  refine GradedRingHom.ext fun a => RingHom.congr_fun (ringHom_ext_of_algebraMap
+    (F := (hironakaGradedMap (ψ.comp φ) k).toRingHom)
+    (G := (hironakaGradedMap ψ g).toRingHom.comp (hironakaGradedMap φ f).toRingHom) (fun r => ?_)
     (fun x => ?_)) a
   · simp only [GradedRingHom.coe_toRingHom, RingHom.comp_apply, gradedMap_algebraMap]
   · simp only [GradedRingHom.coe_toRingHom, RingHom.comp_apply, gradedMap_ι, hk]
@@ -78,7 +78,7 @@ theorem map_eq_comp {φ : R →+* S} {ψ : S →+* T} {χ : R →+* T} (hχ : χ
     map χ k hk' = map ψ g hg ≫ map φ f hf := by
   subst hχ
   have key : ∀ (F : grading R M →+*ᵍ grading T P) (hF),
-      F = (gradedMap ψ g).comp (gradedMap φ f) →
+      F = (hironakaGradedMap ψ g).comp (hironakaGradedMap φ f) →
         Proj.map F hF = map ψ g hg ≫ map φ f hf := by
     rintro F hF rfl
     exact Proj.map_comp _ _ _ _
@@ -88,7 +88,8 @@ theorem map_eq_comp {φ : R →+* S} {ψ : S →+* T} {χ : R →+* T} (hχ : χ
 theorem map_π (φ : R →+* S) (f : M →ₛₗ[φ] N)
     (hspan : Submodule.span S (Set.range f) = ⊤) :
     map φ f hspan ≫ π R M = π S N ≫ Spec.map (CommRingCat.ofHom φ) := by
-  rw [map, π, π, Proj.map_toSpecZero_assoc, Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
+  rw [map, π, π, Proj.hironaka_map_toSpecZero_assoc, Category.assoc, ← Spec.map_comp,
+    ← Spec.map_comp]
   congr 2
   refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
   exact gradedMap_algebraMap φ f r

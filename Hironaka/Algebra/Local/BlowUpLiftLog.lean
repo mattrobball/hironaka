@@ -58,7 +58,7 @@ theorem blowupLift_preservesIdeal_map (hδ : δ.PreservesIdeal J) :
     (δ.blowupLift x r).PreservesIdeal (J.map (algebraMap R (chartRing x r))) := by
   have hδ' : (x r • δ).PreservesIdeal J := (Derivation.preserving k J).smul_mem (x r) hδ
   exact hδ'.map_of_forall (algebraMap R (chartRing x r)) _ fun a => by
-    rw [blowupLift_algebraMap, Derivation.smul_apply, smul_eq_mul]
+    rw [blowupLift_algebraMap, _root_.smul_apply, smul_eq_mul]
 
 /-- Włodarczyk's "`y` divides `D'(y)`" for the powers: `D'(x_rⁱ) ∈ (x_rⁱ)`. -/
 theorem blowupLift_pow_algebraMap_mem (i : ℕ) :

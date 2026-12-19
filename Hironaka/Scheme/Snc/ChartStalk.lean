@@ -62,7 +62,7 @@ theorem comap_toSpecΓ_specIdealSheaf_of_ideal_eq (D : X.IdealSheafData) (U : X.
   refine Scheme.IdealSheafData.ext_of_isAffine ?_
   have e : (⊤ : (U.1 : Scheme.{u}).Opens) ≤ U.1.ι ⁻¹ᵁ U.1 := fun y _ => y.2
   have h1 : (D.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩ = Q.map U.1.topIso.inv.hom := by
-    rw [D.ideal_comap_of_le U.1.ι U ⟨⊤, isAffineOpen_top _⟩ e, hQ]
+    rw [D.hironaka_ideal_comap_of_le U.1.ι U ⟨⊤, isAffineOpen_top _⟩ e, hQ]
     exact congrArg (fun φ : Γ(X, U) ⟶ Γ(U.1, ⊤) => Q.map φ.hom) (ι_appLE_top_eq_topIso_inv U.1 e)
   have h2 : ((specIdealSheaf Q).comap U.1.toSpecΓ).ideal ⟨⊤, isAffineOpen_top _⟩ =
       Q.map U.1.topIso.inv.hom := by

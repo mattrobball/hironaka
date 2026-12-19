@@ -490,6 +490,7 @@ theorem exists_monomial_seqOn_embeddedDesingPieces (U : Opens M)
   have hT : DomBEDan 𝕜 T := domBEDan_embeddedTriple I' hI' hI'₀
   obtain ⟨-, -, -, -, -, h6⟩ := (concreteBEDanFamStar_isEmbeddedDesing.{u} 𝕜).1 n T hT U hU
   exact FiniteSuccession.exists_monomial_strictTransformSubspaceSeq_of_eq_off_clopen _
+    (Z := {x | (M.inclusion U) x ∈ I.zeroLocus})
     (fun x hx => stalkIdeal_restrict_of_mem_zeroLocus M I U x hx)
     (fun x hx => stalkIdeal_restrict_unitOnZeroStalks_of_mem_zeroLocus M I U x hx)
     (fun x hx => stalkIdeal_restrict_eq_restrict_unitOnZeroStalks_of_notMem_zeroLocus M I U x hx)

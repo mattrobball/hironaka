@@ -63,12 +63,12 @@ theorem chartDerivRing_algebraMap_eq_zero {a : R} (ha : ∀ i, c.pderiv i a = 0)
   apply Subtype.ext
   rw [coe_chartDerivRing, Subalgebra.coe_algebraMap, Subalgebra.coe_zero]
   rcases lt_trichotomy j r with hj | hjr | hj
-  · rw [c.chartDeriv_of_lt r hj, Derivation.smul_apply, awayPderiv_algebraMap, ha, map_zero,
+  · rw [c.chartDeriv_of_lt r hj, _root_.smul_apply, awayPderiv_algebraMap, ha, map_zero,
       smul_zero]
-  · rw [hjr, c.chartDeriv_self r, Derivation.add_apply, Derivation.finset_sum_apply,
+  · rw [hjr, c.chartDeriv_self r, _root_.add_apply, Derivation.finset_sum_apply,
       awayPderiv_algebraMap, ha, map_zero, zero_add]
     refine Finset.sum_eq_zero fun i _ => ?_
-    rw [Derivation.smul_apply, awayPderiv_algebraMap, ha, map_zero, smul_zero]
+    rw [_root_.smul_apply, awayPderiv_algebraMap, ha, map_zero, smul_zero]
   · rw [c.chartDeriv_of_gt r hj, awayPderiv_algebraMap, ha, map_zero]
 
 /-- The chart derivations as `k`-derivations, for `k`-linear coordinates (`derivationOver`,
@@ -149,11 +149,11 @@ theorem preservesIdeal_chartSat_smul_chartDerivRingOver (hh : h < r) :
   refine c.preservesIdeal_chartSat_of_apply_mem r _ ?_
   have hval : (chartYR c.x r h • c.chartDerivRingOver r hk h)
       (algebraMap R (chartRing c.x r) (c.x h)) = algebraMap R (chartRing c.x r) (c.x h) := by
-    rw [Derivation.smul_apply, chartDerivRingOver_apply, algebraMap_x_eq_mul_chartYR c.x r hh,
+    rw [_root_.smul_apply, chartDerivRingOver_apply, algebraMap_x_eq_mul_chartYR c.x r hh,
       Derivation.leibniz]
     simp only [smul_eq_mul]
-    rw [c.chartDerivRing_chartYR r, if_pos rfl, mul_one,
-      ← chartYR_self_eq_algebraMap c.x r, c.chartDerivRing_chartYR r, if_neg hh.ne, mul_zero,
+    rw [c.chartDerivRing_chartYR r, ite_eq_left rfl, mul_one,
+      ← chartYR_self_eq_algebraMap c.x r, c.chartDerivRing_chartYR r, ite_eq_right hh.ne, mul_zero,
       add_zero]
     exact mul_comm _ _
   rw [hval]
@@ -169,7 +169,7 @@ theorem preservesIdeal_chartSat_chartDerivRingOver (hh : h < r) {i : Fin n} (hi 
       if i = r then chartYR c.x r h else 0 := by
     rw [chartDerivRingOver_apply, algebraMap_x_eq_mul_chartYR c.x r hh, Derivation.leibniz]
     simp only [smul_eq_mul]
-    rw [c.chartDerivRing_chartYR r, if_neg hi, mul_zero, zero_add,
+    rw [c.chartDerivRing_chartYR r, ite_eq_right hi, mul_zero, zero_add,
       ← chartYR_self_eq_algebraMap c.x r, c.chartDerivRing_chartYR r]
     split_ifs <;> simp
   rw [hval]

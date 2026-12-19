@@ -86,12 +86,12 @@ variable {𝕜 : Type} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedS
 
 /-- The images in `U_0` of the first `j` centres under the composite blow-downs,
 `⋃_{k<j} σ^k(C_k)`. -/
-def centerImagesLT (j : ℕ) : Set M :=
+noncomputable def centerImagesLT (j : ℕ) : Set M :=
   ⋃ k : Fin S.length, ⋃ (_ : k.1 < j), S.stageMap k.castSucc '' (S.center k).support
 
 /-- The images in `U_0` of all the centres, `Z = ⋃_k σ^k(C_k)`: the set over which the succession
 blows up (off it the composite blow-down is an analytic isomorphism, [Kol07, Theorem 35 (3)]). -/
-def centerImages : Set M := S.centerImagesLT S.length
+noncomputable def centerImages : Set M := S.centerImagesLT S.length
 
 theorem centerImagesLT_zero : S.centerImagesLT 0 = ∅ := by
   simp [centerImagesLT]

@@ -133,7 +133,7 @@ theorem stalkIdeal_le_componentFactor (hF : F.IsSnc ψ) (I : IdealSheaf (structu
     exact connectedComponents_preimage_singleton
   have hpre : IsPreconnected (componentSet F i) := by
     rw [componentSet, hset]
-    exact isPreconnected_connectedComponent.image _ continuous_subtype_val.continuousOn
+    exact isPreconnected_connectedComponent.image _ continuous_subtypeVal.continuousOn
   have hrepr : (i.2.out : F.hyp i.1).val ∈ componentSet F i :=
     ⟨i.2.out, by rw [Set.mem_preimage, Set.mem_singleton_iff]; exact Quotient.out_eq' i.2, rfl⟩
   have hxin : x ∈ connectedComponentIn (componentIdeal F hF i).support
@@ -170,7 +170,7 @@ the subtype at `⟨x, hx⟩`, stated with the base point spelled as `x : X` so t
 directly. -/
 theorem nhds_subtype_map_eq {X : Type*} [TopologicalSpace X] {s : Set X} {x : X} (hx : x ∈ s) :
     Filter.map (Subtype.val : s → X) (𝓝 (⟨x, hx⟩ : s)) = 𝓝[s] x :=
-  map_nhds_subtype_val _
+  map_nhds_subtypeVal _
 
 omit [IsManifold 𝓘(𝕜, E) ω M] in
 /-- Near a point `x` of the component `D = i`, the reduced ideal sheaf of `D` and the reduced ideal
@@ -249,7 +249,7 @@ theorem stalkIdeal_le_monomialPart (hF : F.IsSnc ψ) (I : IdealSheaf (structureS
       g i = coord E ψ φ hc.1 hc.2.1 (c ⟨i.1, hmemx i hi⟩) := by
     intro i hi
     simp only [hgdef]
-    exact dif_pos (hmemx i hi)
+    exact dite_eq_left (hmemx i hi)
   have hCF : ∀ i ∈ T, (componentFactor F hF I i).stalkIdeal x =
       Ideal.span {g i ^ componentExponent F hF I i} := by
     intro i hi

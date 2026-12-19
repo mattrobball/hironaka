@@ -58,7 +58,7 @@ theorem awayBlowUpLift_apply (z : Localization.Away (x r)) :
     δ.awayBlowUpLift x r z =
       algebraMap R (Localization.Away (x r)) (x r) *
         δ.localization (Submonoid.powers (x r)) z := by
-  rw [awayBlowUpLift, Derivation.smul_apply, smul_eq_mul]
+  rw [awayBlowUpLift, _root_.smul_apply, smul_eq_mul]
 
 /-- `x_r · δ̃` agrees with `x_r · δ` on the image of `R`. -/
 theorem awayBlowUpLift_algebraMap (a : R) :

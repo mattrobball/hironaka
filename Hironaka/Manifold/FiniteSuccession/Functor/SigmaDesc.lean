@@ -13,15 +13,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 /-!
 # The coproduct of analytic maps out of a disjoint union
 
-For an open cover `X = ⋃ Uᵢ`, the disjoint union `X' := ∐ Uᵢ` comes with a smooth surjection
-`g : X' → X` (the proof of [Kol07, Proposition 37]). On the disjoint union of analytic manifolds
-(`ChartedSpace.sigma`, `IsManifold.sigma`, `sigmaManifold`): the coproduct `fun p => f p.1 p.2` of
-a family of `C^n` maps `f i : M i → P` is `C^n` (the family version of Mathlib's
+For an open cover `X = ⋃ Uᵢ`, the disjoint union `X' := ∐ Uᵢ` comes with a smooth surjection `g : X'
+→ X` (the proof of [Kol07, Proposition 37]). On the disjoint union of analytic manifolds
+(`ChartedSpace.hironakaSigma`, `IsManifold.hironakaSigma`, `sigmaManifold`): the coproduct
+`fun p => f p.1
+p.2` of a family of `C^n` maps `f i : M i → P` is `C^n` (the family version of Mathlib's
 `ContMDiff.sumElim`: in the lifted charts of the disjoint union the coproduct reads as `f i`,
 `extChartAt_sigma_mk`), and it is surjective iff the ranges of the `f i` cover
-(`surjective_sigmaDesc_iff`). That the coproduct of local diffeomorphisms is a local
-diffeomorphism is `Hironaka.Manifold.FiniteSuccession.Functor.SigmaLocalDiffeo`.
--/
+(`surjective_sigmaDesc_iff`). That the coproduct of local diffeomorphisms is a local diffeomorphism
+is `Hironaka.Manifold.FiniteSuccession.Functor.SigmaLocalDiffeo`. -/
 
 public section
 
@@ -44,7 +44,7 @@ through the inverse of the piece's extended chart. -/
 theorem extChartAt_sigma_mk_symm [Nonempty H] {i : ι} (x : M i) (z : E) :
     (extChartAt I (⟨i, x⟩ : Sigma M)).symm z = ⟨i, (extChartAt I x).symm z⟩ := by
   change (chartAt H (⟨i, x⟩ : Sigma M)).symm (I.symm z) = ⟨i, (chartAt H x).symm (I.symm z)⟩
-  rw [ChartedSpace.sigma_chartAt]
+  rw [ChartedSpace.hironaka_sigma_chartAt]
   exact congrFun (OpenPartialHomeomorph.lift_openEmbedding_symm _ _) (I.symm z)
 
 /-- The coproduct of a family

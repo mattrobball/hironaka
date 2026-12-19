@@ -166,7 +166,7 @@ theorem _root_.AnalyticManifold.BlowUpSequence.exists_noEmptyCenters_pullback_of
   | _, @AnalyticManifold.BlowUpSequence.cons _ _ _ _ _ _ _ _ Y c hY rest, hA, _, ι, hι, hmono,
       hcov => by
     obtain ⟨hne, hrest⟩ := (AnalyticManifold.BlowUpSequence.noEmptyCenters_cons_iff hY rest).mp hA
-    obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp hne
     obtain ⟨k₁, hk₁⟩ := hcov y
     have hmono' : ∀ k, Set.range (AnalyticManifold.BlowUpSequence.liftStep (ι k) (hι k) hY) ⊆
         Set.range (AnalyticManifold.BlowUpSequence.liftStep (ι (k + 1)) (hι (k + 1)) hY) := by
@@ -190,7 +190,7 @@ theorem _root_.AnalyticManifold.BlowUpSequence.exists_noEmptyCenters_pullback_of
     refine ⟨?_, hk₂ k (le_of_max_le_right hk)⟩
     have hmonoK : Monotone fun k => Set.range (ι k) := monotone_nat_of_le_succ hmono
     obtain ⟨u, hu⟩ := hmonoK (le_of_max_le_left hk) hk₁
-    exact Set.nonempty_iff_ne_empty.mp ⟨u, show ι k u ∈ Y by rw [hu]; exact hy⟩
+    exact Set.ne_empty_iff_nonempty.mpr ⟨u, show ι k u ∈ Y by rw [hu]; exact hy⟩
 
 omit [FiniteDimensional 𝕜 E] in
 /-- Two sequences with no empty centres whose pull-backs along an increasing cover by analytic open

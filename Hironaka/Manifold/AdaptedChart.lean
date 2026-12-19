@@ -7,6 +7,8 @@ module
 
 public import Hironaka.Manifold.StructureSheaf
 public import Hironaka.Manifold.Submanifold
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Hironaka.Manifold.Chart.Atlas
 import Hironaka.Manifold.Germ.ChartTransport
 import Hironaka.Manifold.Submanifold.Charts
@@ -409,7 +411,7 @@ theorem exists_chart_extending [IsManifold 𝓘(𝕜, E) ω M] {c : ℕ} (z : Fi
     ∃ (e : OpenPartialHomeomorph M E) (σ : Fin c ↪ Fin n), e ∈ maximalAtlas 𝓘(𝕜, E) ω M ∧
       a ∈ e.source ∧ e a = 0 ∧ ∀ x ∈ e.source, ∀ i, z i x = ψ (e x) (σ i) := by
   have : FiniteDimensional 𝕜 E := ψ.symm.toLinearEquiv.finiteDimensional
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   set χ : OpenPartialHomeomorph M E := chartAt E a with hχdef
   have hχ : χ ∈ maximalAtlas 𝓘(𝕜, E) ω M :=
     IsManifold.chart_mem_maximalAtlas (I := 𝓘(𝕜, E)) (n := ω) a

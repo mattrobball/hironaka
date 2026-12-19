@@ -125,7 +125,7 @@ def activeMembers : Set T.F.ι := {j | (positiveLocus T j).Nonempty}
 theorem activeMembers_subset_nonempty : activeMembers T ⊆ {j | T.F.hyp j ≠ ∅} := by
   intro j hj
   obtain ⟨x, hx⟩ := hj
-  exact Set.nonempty_iff_ne_empty.mp ⟨x, positiveLocus_subset T j hx⟩
+  exact Set.ne_empty_iff_nonempty.mpr ⟨x, positiveLocus_subset T j hx⟩
 
 /-- Finitely many members are active (the finiteness clause of `BMOClass`: finitely many nonempty
 members). -/

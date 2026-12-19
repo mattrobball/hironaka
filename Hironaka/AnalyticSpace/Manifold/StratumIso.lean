@@ -132,7 +132,7 @@ theorem contMDiff_stratumFun (W : Opens (dimOpens X hX d))
         (fun y : W => chartAt (Fin d → K) x y.1) y₀ :=
       (contMDiffOn_chart (x := x)).contMDiffAt
         ((chartAt (Fin d → K) x).open_source.mem_nhds (mem_chart_source _ x)) |>.comp y₀
-        contMDiff_subtype_val.contMDiffAt
+        contMDiff_subtypeVal.contMDiffAt
     have hq₀' : (ULift.up (chartAt (Fin d → K) x x) : Kn.{u} K d) = q₀.1 := by
       rw [chartAt_eq, stratumChart_apply x (mem_chartV X hX d x)]
       exact up_stratumCoord x x (mem_chartV X hX d x)
@@ -143,7 +143,7 @@ theorem contMDiff_stratumFun (W : Opens (dimOpens X hX d))
     exact h1'.comp y₀ (h2.contMDiffAt.comp y₀ h3)
   refine hg.congr_of_eventuallyEq ?_
   have hopen : IsOpen {y : W | y.1.1 ∈ chartV X hX d x} :=
-    (chartV X hX d x).2.preimage (continuous_subtype_val.comp continuous_subtype_val)
+    (chartV X hX d x).2.preimage (continuous_subtypeVal.comp continuous_subtypeVal)
   filter_upwards [hopen.mem_nhds (mem_chartV X hX d x)] with y hy
   have hyV : y.1.1 ∈ chartV X hX d x := hy
   set q := (chartHomeo X hX d x).symm ⟨y.1.1, hyV⟩ with hq
@@ -176,7 +176,7 @@ def stratumSheafHom :
   app W := CommRingCat.ofHom
     { toFun := fun s => ⟨fun y => stratumFun X hX d (unop W) s ⟨y.1, y.2⟩,
         (contMDiff_stratumFun (unop W) s).comp
-          ((contMDiff_subtypeVal_comp_iff' _).mp contMDiff_subtype_val)⟩
+          ((contMDiff_subtypeVal_comp_iff' _).mp contMDiff_subtypeVal)⟩
       map_one' := ContMDiffMap.ext fun y => map_one (stratumEval X hX d (unop W) ⟨y.1, y.2⟩)
       map_mul' := fun _ _ =>
         ContMDiffMap.ext fun y => map_mul (stratumEval X hX d (unop W) ⟨y.1, y.2⟩) _ _
@@ -305,7 +305,7 @@ variable {X hX d} (x : dimOpens X hX d)
 
 /-- The chart domain `V_x ∩ X_d` as an open of the stratum. -/
 def chartOpensD : Opens (dimOpens X hX d) :=
-  ⟨{w | w.1 ∈ chartV X hX d x}, (chartV X hX d x).2.preimage continuous_subtype_val⟩
+  ⟨{w | w.1 ∈ chartV X hX d x}, (chartV X hX d x).2.preimage continuous_subtypeVal⟩
 
 theorem mem_chartOpensD {w : dimOpens X hX d} : w ∈ chartOpensD x ↔ w.1 ∈ chartV X hX d x :=
   Iff.rfl
@@ -444,7 +444,7 @@ theorem contMDiff_chartMap : ContMDiff 𝓘(K, Fin d → K) 𝓘(K, Kn.{u} K d) 
     exact (up_stratumCoord x w.1 hw).symm
   rw [h]
   exact contMDiff_ulift_up.comp
-    ((contMDiffOn_chart (x := x)).comp_contMDiff contMDiff_subtype_val fun w => w.2)
+    ((contMDiffOn_chart (x := x)).comp_contMDiff contMDiff_subtypeVal fun w => w.2)
 
 theorem contMDiff_chartInv : ContMDiff 𝓘(K, Kn.{u} K d) 𝓘(K, Fin d → K) ω (chartMapInv x) := by
   refine (contMDiff_subtypeVal_comp_iff' _).mp ?_
@@ -459,7 +459,7 @@ theorem contMDiff_chartInv : ContMDiff 𝓘(K, Kn.{u} K d) 𝓘(K, Fin d → K) 
     exact congrArg (chartPt x) (Subtype.ext (ULift.up_down _).symm)
   rw [h]
   refine (contMDiffOn_chart_symm (x := x)).comp_contMDiff
-    (contMDiff_ulift_down.comp contMDiff_subtype_val) fun q => ?_
+    (contMDiff_ulift_down.comp contMDiff_subtypeVal) fun q => ?_
   rw [chartAt_eq, stratumChart_target]
   change (ULift.up q.1.down : Kn.{u} K d) ∈ chartG X hX d x
   rw [ULift.up_down]

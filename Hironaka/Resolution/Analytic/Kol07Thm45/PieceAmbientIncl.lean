@@ -128,7 +128,7 @@ theorem contMDiff_pieceAmbientInclInv :
       (fun v : coordPreimage.{u} G' G => (⟨pieceCoord G v.1, v.2⟩ : G')) :=
     (contMDiff_subtypeVal_comp_iff_of_opens (𝕜 := 𝕜) (E := Fin n → 𝕜) (E' := Fin n → 𝕜)
       (fun v : coordPreimage.{u} G' G => (⟨pieceCoord G v.1, v.2⟩ : G'))).mp
-      ((contMDiff_pieceCoord G).comp contMDiff_subtype_val)
+      ((contMDiff_pieceCoord G).comp contMDiff_subtypeVal)
   exact (contMDiff_sigmaMk_comp_iff (I := 𝓘(𝕜, Fin n → 𝕜)) (J := 𝓘(𝕜, Fin n → 𝕜)) (n := ω)
     (M := fun _ : PUnit.{u + 1} => (G' : Type)) (P := coordPreimage.{u} G' G) (i := PUnit.unit)
     (h := fun v : coordPreimage.{u} G' G => (⟨pieceCoord G v.1, v.2⟩ : G'))).mpr h0

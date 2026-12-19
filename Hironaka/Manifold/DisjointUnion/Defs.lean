@@ -14,11 +14,11 @@ Mathlib has the disjoint union of two manifolds (`ChartedSpace.sum`, `IsManifold
 not of a family. The `Hironaka` library forms countable disjoint unions `Σ i, M i` of manifolds
 modelled on one space (the coproducts of analytic manifolds and of analytic spaces); this module
 adds the family version, mirroring Mathlib's binary one: the charts of `Σ i, M i` are the charts of
-the `M i` lifted along the open embeddings `Sigma.mk i` (`ChartedSpace.sigma`), and `Σ i, M i` is a
-`C^n` manifold when every `M i` is (`IsManifold.sigma`), chart changes between different summands
-having empty domain. The bundled disjoint union of a countable family of analytic manifolds is
-`Manifold.sigmaManifold`.
--/
+the `M i` lifted along the open embeddings `Sigma.mk i` (`ChartedSpace.hironakaSigma`), and `Σ i, M
+i` is a `C^n` manifold when every `M i` is (`IsManifold.hironakaSigma`), chart changes
+between different
+summands having empty domain. The bundled disjoint union of a countable family of analytic manifolds
+is `Manifold.sigmaManifold`. -/
 
 @[expose] public section
 
@@ -34,7 +34,7 @@ variable {ι : Type*} {H : Type*} [TopologicalSpace H] (M : ι → Type*)
 space modelled on `H`: the charts are the charts of the `M i`, lifted along the open embeddings
 `Sigma.mk i`. -/
 @[instance_reducible]
-noncomputable def sigmaOfNonempty [Nonempty H] : ChartedSpace H (Σ i, M i) where
+noncomputable def hironakaSigmaOfNonempty [Nonempty H] : ChartedSpace H (Σ i, M i) where
   atlas := ⋃ i, (fun e => e.lift_openEmbedding (IsOpenEmbedding.sigmaMk (i := i))) '' (cm i).atlas
   chartAt p := ((cm p.1).chartAt p.2).lift_openEmbedding IsOpenEmbedding.sigmaMk
   mem_chart_source p := by
@@ -46,18 +46,18 @@ noncomputable def sigmaOfNonempty [Nonempty H] : ChartedSpace H (Σ i, M i) wher
 
 /-- The disjoint union `Σ i, M i` of charted spaces modelled on `H` is a charted space modelled
 on `H` (for `H` empty every `M i` is empty, and so is the union). -/
-noncomputable instance sigma : ChartedSpace H (Σ i, M i) := by
+noncomputable instance hironakaSigma : ChartedSpace H (Σ i, M i) := by
   by_cases! h : Nonempty H
-  · exact sigmaOfNonempty M
+  · exact hironakaSigmaOfNonempty M
   have hM : ∀ i, IsEmpty (M i) := fun i => isEmpty_of_chartedSpace H
   have : IsEmpty (Σ i, M i) := ⟨fun p => (hM p.1).false p.2⟩
   exact empty H (Σ i, M i)
 
-theorem mem_atlas_sigma [h : Nonempty H] {e : OpenPartialHomeomorph (Σ i, M i) H}
+theorem hironaka_mem_atlas_sigma [h : Nonempty H] {e : OpenPartialHomeomorph (Σ i, M i) H}
     (he : e ∈ atlas H (Σ i, M i)) :
     ∃ (i : ι) (f : OpenPartialHomeomorph (M i) H), f ∈ atlas H (M i) ∧
       e = f.lift_openEmbedding IsOpenEmbedding.sigmaMk := by
-  simp +instances only [atlas, sigma, h, ↓reduceDIte] at he
+  simp +instances only [atlas, hironakaSigma, h, ↓reduceDIte] at he
   obtain ⟨i, f, hf, hfe⟩ := Set.mem_iUnion.mp he
   exact ⟨i, f, hf, hfe.symm⟩
 
@@ -73,12 +73,12 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 /-- The disjoint union `Σ i, M i` of a family of `C^n` manifolds modelled on `(E, H)` is a `C^n`
 manifold modelled on `(E, H)`: chart changes within one `M i` are those of `M i`, and chart
 changes between different summands have empty domain. -/
-instance sigma : IsManifold I n (Σ i, M i) where
+instance hironakaSigma : IsManifold I n (Σ i, M i) where
   compatible {e} e' he he' := by
     obtain (h | h) := isEmpty_or_nonempty H
     · exact ContDiffGroupoid.mem_of_source_eq_empty _ (Set.eq_empty_of_isEmpty _)
-    obtain ⟨i, f, hf, rfl⟩ := ChartedSpace.mem_atlas_sigma M he
-    obtain ⟨j, f', hf', rfl⟩ := ChartedSpace.mem_atlas_sigma M he'
+    obtain ⟨i, f, hf, rfl⟩ := ChartedSpace.hironaka_mem_atlas_sigma M he
+    obtain ⟨j, f', hf', rfl⟩ := ChartedSpace.hironaka_mem_atlas_sigma M he'
     by_cases hij : i = j
     · subst hij
       rw [f.lift_openEmbedding_trans f' IsOpenEmbedding.sigmaMk]

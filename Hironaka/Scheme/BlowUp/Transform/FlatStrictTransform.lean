@@ -25,21 +25,20 @@ hypothesis is the flatness of the stalk maps `𝒪_{X, ι y} → 𝒪_{Y, y}` at
 over `Z = V(D)`.
 
 The strict transform `Jˢ = (J* : E^∞)` equals `J*` as soon as `(J* : E) = J*`
-(`saturate_eq_self_of_colon_eq`). That inclusion is local on `B`: on an affine open `U' ⊆ B` over
-an affine open `U ⊆ X`, with `E(U') = (e)`, `e` a nonzerodivisor, and `J*(U') = J(U)·Γ(U')`
-(`ideal_comap_of_le`), it says that `u e ∈ J(U)Γ(U')` forces `u ∈ J(U)Γ(U')`. Membership in an
-ideal is checked at every maximal ideal `Q` of `Γ(U')` in the elementary form "some `t ∉ Q` has
-`t u` in the ideal" (`Ideal.mem_of_forall_exists_mul_mem`). If `e ∉ Q`, take `t = e`. If
-`J(U)Γ(U') ⊄ Q`, take `t` in `J(U)Γ(U') ∖ Q`. Otherwise the point `b ∈ U'` of `Q` lies in the
-exceptional divisor and in `V(J*)`, so `x = π b` lies in `Z ∩ V(J)` and is the image of a point `y`
-of `Y` at which the closed immersion is flat. A flat surjective ring map out of a local ring is
-injective — its kernel is a pure ideal (`Ideal.Pure`, [Sta, Tag 04PS]), and a pure ideal `K` of a
-local ring is zero: `x ∈ K` has `x = x k` for some `k ∈ K ⊆ 𝔪`, and `1 − k` is a unit. Since the
-sections of `J` over `U` vanish on `Y`, their germs at `x` are killed by the stalk map, hence are
-zero: every `j ∈ J(U)` is annihilated by some `s ∉ 𝔭_x` (the stalk is the localization at `𝔭_x`).
-Writing `u e = ∑ cᵢ φ(jᵢ)` with finitely many `jᵢ ∈ J(U)` and taking `s` the product of the
-corresponding annihilators, `φ(s) u e = 0`, so `φ(s) u = 0` because `e` is a nonzerodivisor, and
-`t = φ(s) ∉ Q` does the job.
+(`saturate_eq_self_of_colon_eq`). That inclusion is local on `B`: on an affine open `U' ⊆ B` over an
+affine open `U ⊆ X`, with `E(U') = (e)`, `e` a nonzerodivisor, and `J*(U') = J(U)·Γ(U')`
+(`hironaka_ideal_comap_of_le`), it says that `u e ∈ J(U)Γ(U')` forces `u ∈ J(U)Γ(U')`. Membership in
+an ideal is checked at every maximal ideal `Q` of `Γ(U')` in the elementary form "some `t ∉ Q` has
+`t u` in the ideal" (`Ideal.mem_of_forall_exists_mul_mem`). If `e ∉ Q`, take `t = e`. If `J(U)Γ(U')
+⊄ Q`, take `t` in `J(U)Γ(U') ∖ Q`. Otherwise the point `b ∈ U'` of `Q` lies in the exceptional
+divisor and in `V(J*)`, so `x = π b` lies in `Z ∩ V(J)` and is the image of a point `y` of `Y` at
+which the closed immersion is flat. A flat surjective ring map out of a local ring is injective —
+its kernel is a pure ideal (`Ideal.Pure`, [Sta, Tag 04PS]), and a pure ideal `K` of a local ring is
+zero: `x ∈ K` has `x = x k` for some `k ∈ K ⊆ 𝔪`, and `1 − k` is a unit. Since the sections of `J`
+over `U` vanish on `Y`, their germs at `x` are killed by the stalk map, hence are zero: every `j ∈
+J(U)` is annihilated by some `s ∉ 𝔭_x` (the stalk is the localization at `𝔭_x`). Writing `u e = ∑ cᵢ
+φ(jᵢ)` with finitely many `jᵢ ∈ J(U)` and taking `s` the product of the corresponding annihilators,
+`φ(s) u e = 0`, so `φ(s) u = 0` because `e` is a nonzerodivisor, and `t = φ(s) ∉ Q` does the job.
 
 This is a different proof from the Stacks Project's (which treats an arbitrary `X → S` through the
 torsion of `N ⊗_A A[I/a]`): for a closed subscheme, flatness of the immersion at `y` forces the
@@ -176,7 +175,7 @@ theorem colon_comap_le_comap_of_flat (π : B ⟶ X) (D J : X.IdealSheafData)
   -- the local statement on `U' b`
   set φ := π.appLE (U b).1 (U' b).1 (hle b) with hφ
   rw [IdealSheafData.ideal_colon_of_isInvertible _ _ hE (U' b), hEe b, Ideal.colon_span,
-    IdealSheafData.ideal_comap_of_le J π (U b) (U' b) (hle b)]
+    IdealSheafData.hironaka_ideal_comap_of_le J π (U b) (U' b) (hle b)]
   intro u hu
   rw [Submodule.mem_colon_singleton, smul_eq_mul] at hu
   refine Ideal.mem_of_forall_exists_mul_mem fun Q hQ => ?_
@@ -198,7 +197,8 @@ theorem colon_comap_le_comap_of_flat (π : B ⟶ X) (D J : X.IdealSheafData)
       have hJp : J.ideal (U b) ≤ p.asIdeal := Ideal.map_le_iff_le_comap.mp hJQ
       have hDp : D.ideal (U b) ≤ p.asIdeal := by
         refine Ideal.map_le_iff_le_comap.mp ?_
-        rw [← IdealSheafData.ideal_comap_of_le D π (U b) (U' b) (hle b), hEe b, Ideal.span_le,
+        rw [← IdealSheafData.hironaka_ideal_comap_of_le D π (U b) (U' b) (hle b), hEe b,
+          Ideal.span_le,
           Set.singleton_subset_iff]
         exact heQ
       have hxJ : hU.fromSpec p ∈ J.support := by
@@ -236,7 +236,7 @@ theorem colon_comap_le_comap_of_flat (π : B ⟶ X) (D J : X.IdealSheafData)
       rw [hp, Ideal.mem_comap]
       exact hsQ
     · -- some `t ∈ J(U)Γ(U')` is outside `Q`
-      obtain ⟨t, htI, htQ⟩ := SetLike.not_le_iff_exists.mp hJQ
+      obtain ⟨t, htI, htQ⟩ := not_le_iff_exists_mem_notMem.mp hJQ
       exact ⟨t, htQ, Ideal.mul_mem_right u _ htI⟩
   · -- `e ∉ Q`: take `t = e`
     exact ⟨e b, heQ, by rw [mul_comm]; exact hu⟩

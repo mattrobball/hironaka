@@ -324,9 +324,11 @@ theorem pushforwardOfStage_cons (P : PushforwardStage ψ s T₀) (hne : Z.Nonemp
       exact heq_blowUpπ_imageVal_congr P (support_center_cons_zero hZ R) (codim_cons_zero hZ R hne)
         ((FiniteSuccession.cons _ hZ R).centerSub 0 hi) hZ
     | succ i =>
-      cases i with
-      | zero => exact heq_mapOf_cons_succ hZ R P hne 0 hi
-      | succ j => exact heq_mapOf_cons_succ hZ R P hne (j + 1) hi
+      have key : ∀ (k : ℕ) (hk : k < R.length),
+          HEq (mapAux (P.blowUpStep hZ (isBlowUp_blowUpπ _ hZ)) R k hk)
+            (mapOf (P.blowUpStep hZ (isBlowUp_blowUpπ _ hZ)) R k hk) := by
+        intro k hk; cases k <;> rfl
+      exact (heq_mapOf_cons_succ hZ R P hne i hi).trans (key i _).symm
 
 end Manifold.PushforwardStage
 
@@ -397,7 +399,7 @@ theorem toSuccession_pushforwardAux :
       PushforwardStage.pushforwardOfStage P (FiniteSuccession.cons _ hZ rest.toSuccession)
     rw [toSuccession_pushforwardAux _ rest hrest,
       PushforwardStage.pushforwardOfStage_cons hZ rest.toSuccession P
-        (Set.nonempty_iff_ne_empty.mpr hne)]
+        (Set.ne_empty_iff_nonempty.mp hne)]
 
 /-- **The push-forward of lists agrees with the push-forward of successions**:
 for a closed submanifold `hS : IsClosedSubmanifold ψ S s` and a list of centres `L` on the bundled

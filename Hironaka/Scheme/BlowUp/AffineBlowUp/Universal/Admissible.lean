@@ -63,7 +63,8 @@ theorem specIdealSheaf_ideal_top (I : Ideal R) :
 `sectionsHom f V`. -/
 theorem ideal_comap_specIdealSheaf (I : Ideal R) (f : Y ⟶ Spec (.of R)) (V : Y.affineOpens) :
     ((specIdealSheaf I).comap f).ideal V = I.map (sectionsHom f V.1) := by
-  rw [Scheme.IdealSheafData.ideal_comap_of_le (specIdealSheaf I) f ⟨⊤, isAffineOpen_top _⟩ V le_top,
+  rw [Scheme.IdealSheafData.hironaka_ideal_comap_of_le (specIdealSheaf I) f ⟨⊤, isAffineOpen_top _⟩
+    V le_top,
     specIdealSheaf_ideal_top, Ideal.map_map]
   rfl
 

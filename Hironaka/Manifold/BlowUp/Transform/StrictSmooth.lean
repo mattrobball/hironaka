@@ -156,7 +156,7 @@ theorem IsClosedSubmanifold.mem_stalkIdeal_idealSheaf_iff_eventually {Y : Set M}
   rw [stalkToGerm_structureSheaf_germ] at hf
   have hef : ∀ᶠ x in 𝓝 p, extendSection 𝕜 E g x = f x := Germ.coe_eq.mp hf
   have hef' : ∀ᶠ y : Y in 𝓝 (⟨p, hp⟩ : Y), extendSection 𝕜 E g (y : M) = f (y : M) :=
-    (continuous_subtype_val.tendsto (⟨p, hp⟩ : Y)).eventually hef
+    (continuous_subtypeVal.tendsto (⟨p, hp⟩ : Y)).eventually hef
   exact eventually_congr (hef'.mono fun y hy => by rw [hy])
 
 variable {M' : Type u} [TopologicalSpace M'] [ChartedSpace E M'] [IsManifold 𝓘(𝕜, E) ω M']
@@ -182,7 +182,7 @@ theorem totalTransform_stalkIdeal_le_idealSheaf_of_subset {Y : Set M} {c : ℕ}
       (f := extendSection 𝕜 E f ∘ π) (by
         rw [stalkToGerm_germMap, stalkToGerm_structureSheaf_germ, Germ.coe_compTendsto])]
     have hmap : Continuous (fun y : S' => (⟨π y, hsub y.2⟩ : S)) :=
-      (h.contMDiff.continuous.comp continuous_subtype_val).subtype_mk _
+      (h.contMDiff.continuous.comp continuous_subtypeVal).subtype_mk _
     exact (hmap.tendsto ⟨p, hp⟩).eventually ht
   · rw [hS'.stalkIdeal_idealSheaf_of_notMem hp]
     exact le_top
@@ -597,7 +597,7 @@ theorem geometricStrictTransform_eq_strictTransform_of_subset :
     geometricStrictTransform hY h hS.idealSheaf = strictTransformSubspace hY h hS.idealSheaf := by
   have hg := isGreatest_geometricCandidates_strictTransform_of_subset hY h hS hYS
   have hex : ∃ J, IsGreatest (geometricCandidates hY h hS.idealSheaf) J := ⟨_, hg⟩
-  rw [geometricStrictTransform, dif_pos hex]
+  rw [geometricStrictTransform, dite_eq_left hex]
   exact (Classical.choose_spec hex).unique hg
 
 end

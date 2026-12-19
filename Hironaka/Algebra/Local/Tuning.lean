@@ -417,8 +417,8 @@ theorem exists_maximalContact_deriv {I : Ideal R} {m : ℕ} (hm : 1 ≤ m) (hI :
   obtain ⟨hh1, hh2⟩ := ordElem_eq_one_iff.mp hh
   obtain ⟨i, hu⟩ := c.exists_isUnit_pderiv hh1 hh2
   refine ⟨h, hmem, hh, (↑hu.unit⁻¹ : R) • c.pderiv i, ?_, fun J f hf => ?_⟩
-  · rw [Derivation.smul_apply, smul_eq_mul, IsUnit.val_inv_mul]
-  · rw [Derivation.smul_apply, smul_eq_mul]
+  · rw [_root_.smul_apply, smul_eq_mul, IsUnit.val_inv_mul]
+  · rw [_root_.smul_apply, smul_eq_mul]
     exact Ideal.mul_mem_left _ _ (c.pderiv_mem_D hf i)
 
 /-- (The proof of [Kol07, Proposition 99].) `x₁ˢ = (s+1)⁻¹ ∂(x₁^{s+1}) ∈ D(W_{s+1}(I))`. -/

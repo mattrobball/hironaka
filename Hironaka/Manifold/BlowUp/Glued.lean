@@ -54,7 +54,7 @@ abbrev pieceSpace (j : PieceIdx ψ Y c) : TopCat.{u} := TopCat.of (ULift.{u} (pi
 /-- The transition domain as an open subset of the piece. -/
 def transOpens (j j' : PieceIdx ψ Y c) : Opens (pieceSpace j) :=
   ⟨{x | x.down.1 ∈ transDom j j'},
-    (isOpen_transDom j j').preimage (continuous_subtype_val.comp continuous_uliftDown)⟩
+    (isOpen_transDom j j').preimage (continuous_subtypeVal.comp continuous_uliftDown)⟩
 
 /-- Membership in the transition open of a piece space, unfolded. -/
 theorem mem_transOpens_iff {j j' : PieceIdx ψ Y c} {x : pieceSpace j} :
@@ -67,7 +67,7 @@ def transHom (j j' : PieceIdx ψ Y c) :
     ⟨fun x => ⟨⟨⟨transMap j j' x.1.down.1, transMap_mem_pieceSet x.2⟩⟩, transMap_mem x.2⟩, by
       refine Continuous.subtype_mk (continuous_uliftUp.comp (Continuous.subtype_mk ?_ _)) _
       exact (analyticOnNhd_transMap j j').continuousOn.comp_continuous
-        (continuous_subtype_val.comp (continuous_uliftDown.comp continuous_subtype_val))
+        (continuous_subtypeVal.comp (continuous_uliftDown.comp continuous_subtypeVal))
         fun x => x.2⟩
 
 /-- The transition homeomorphism of the gluing data acts by the transition map. -/
@@ -223,7 +223,7 @@ theorem continuous_gluedProj : Continuous (gluedProj : Glued ψ Y c → M) := by
     ext u
     simp only [Set.mem_preimage, gluedProj_toGlued]
   rw [this]
-  exact hO.preimage ((continuousOn_blowDown j).comp_continuous continuous_subtype_val fun u => u.2)
+  exact hO.preimage ((continuousOn_blowDown j).comp_continuous continuous_subtypeVal fun u => u.2)
 
 /-- The blow-down of a point of piece `j` lies in the source of the piece's chart. -/
 theorem gluedProj_mem_source (j : PieceIdx ψ Y c) (u : pieceSet j) :

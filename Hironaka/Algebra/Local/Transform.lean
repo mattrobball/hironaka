@@ -600,14 +600,14 @@ theorem transformElem_X_sq_add_X_cube (hf : Xq 0 ^ 2 + Xq 1 ^ 3 ∈ chartCenter 
   transformElem_sq_add_cube Xq hf
 
 instance chartOrigin_X_one_isPrime : (chartOrigin Xq 1).IsPrime :=
-  (chartOrigin_isMaximal Xq 1 (MvPowerSeries.maximalIdeal_eq_span_range_X (Fin 2) ℚ)
+  (chartOrigin_isMaximal Xq 1 (MvPowerSeries.maximalIdeal_eq_span_range_X)
     (ringKrullDim_mvPowerSeries ℚ 2).symm).isPrime
 
 /-- In `ℚ⟦x₀, x₁⟧` the transform has order `1` at the origin of the chart. -/
 theorem ordElem_transformElem_X_sq_add_X_cube (hf : Xq 0 ^ 2 + Xq 1 ^ 3 ∈ chartCenter Xq 1 ^ 2) :
     ordElem (algebraMap (chartRing Xq 1) (Localization.AtPrime (chartOrigin Xq 1))
       (transformElem Xq 1 (Xq 0 ^ 2 + Xq 1 ^ 3) hf)) = 1 :=
-  ordElem_transformElem_sq_add_cube Xq (MvPowerSeries.maximalIdeal_eq_span_range_X (Fin 2) ℚ)
+  ordElem_transformElem_sq_add_cube Xq (MvPowerSeries.maximalIdeal_eq_span_range_X)
     (ringKrullDim_mvPowerSeries ℚ 2).symm hf
 
 end PowerSeries

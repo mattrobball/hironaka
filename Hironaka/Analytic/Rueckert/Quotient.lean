@@ -75,7 +75,7 @@ theorem coeff_splitFirst_convPolyEval (Q : Polynomial (Conv K m)) (k : ℕ) :
 theorem convPolyEval_injective :
     Function.Injective (convPolyEval K : Polynomial (Conv K m) → Conv K (m + 1)) := by
   intro Q Q' h
-  refine Polynomial.ext fun k => ?_
+  refine AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_
   apply Subtype.ext
   have := congrArg (fun F : Conv K (m + 1) =>
     PowerSeries.coeff k (splitFirst K m (F : MvPowerSeries (Fin (m + 1)) K))) h
@@ -118,9 +118,9 @@ theorem isRegularIn_weierstrassPoly {d : ℕ} {c : Fin d → MvPowerSeries (Fin 
     · rfl
   constructor
   · intro k hk
-    rw [← cons_zero_eq_single, coeff_cons_weierstrassPoly, if_neg (fun h => by omega), zero_add,
-      hsum]
-  · rw [← cons_zero_eq_single, coeff_cons_weierstrassPoly, if_pos ⟨rfl, rfl⟩, hsum, add_zero]
+    rw [← cons_zero_eq_single, coeff_cons_weierstrassPoly,
+      ite_eq_right (fun h => by omega), zero_add, hsum]
+  · rw [← cons_zero_eq_single, coeff_cons_weierstrassPoly, ite_eq_left ⟨rfl, rfl⟩, hsum, add_zero]
     exact one_ne_zero
 
 theorem isRegularIn_convPolyEval_weierstrassPolynomial {d : ℕ} {c : Fin d → Conv K m}

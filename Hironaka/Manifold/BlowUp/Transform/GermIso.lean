@@ -19,10 +19,10 @@ ideals along them:
 
 * the stalk map `germMap Subtype.val` of the inclusion of an open subset `U ⊆ M` is bijective:
   injective because the inclusion maps the neighbourhood filter of a point of `U` onto its
-  neighbourhood filter in `M` (`map_nhds_subtype_val`, `IsOpen.nhdsWithin_eq`), surjective
+  neighbourhood filter in `M` (`map_nhds_subtypeVal`, `IsOpen.nhdsWithin_eq`), surjective
   because a germ on `U` has an analytic representative near the point which, extended by `0`, is
   analytic on `M` (analyticity on `U` is analyticity on `M` at points of `U`: Mathlib's
-  `liftPropAt_iff_comp_subtype_val`);
+  `liftPropAt_iff_comp_subtypeVal`);
 * the stalk map `germMapOn g` of a partial analytic diffeomorphism `g` at a point of its source is
   bijective: injective because `g` maps neighbourhood filters onto neighbourhood filters
   (`OpenPartialHomeomorph.map_nhds_eq`), surjective because a representative composed with `g⁻¹`
@@ -152,17 +152,17 @@ section OpenInclusion
 variable {M : Type u} [TopologicalSpace M] [ChartedSpace E M]
 
 /-- Analyticity of a function on `M` at a point of an open subset `U`
-is analyticity of its restriction to the manifold `U` (Mathlib's `liftPropAt_iff_comp_subtype_val`).
+is analyticity of its restriction to the manifold `U` (Mathlib's `liftPropAt_iff_comp_subtypeVal`).
 -/
 theorem contMDiffAt_iff_comp_subtype_val {U : Opens M} (f : M → 𝕜) (x : U) :
     ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜) ω f x ↔ ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜) ω (f ∘ Subtype.val) x :=
-  (contDiffWithinAt_localInvariantProp ω).liftPropAt_iff_comp_subtype_val f x
+  (contDiffWithinAt_localInvariantProp ω).liftPropAt_iff_comp_subtypeVal f x
 
 /-- The stalk map along the inclusion of an open subset is injective
 (the inclusion maps neighbourhood filters onto neighbourhood filters). -/
 theorem germMap_val_injective (U : Opens M) (p : U) :
     Function.Injective
-      (germMap (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) p) := by
+      (germMap (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) p) := by
   refine (injective_iff_map_eq_zero _).mpr fun s hs => ?_
   apply stalkToGerm_injective 𝓘(𝕜, E) ω M (p : M)
   have := congrArg (stalkToGerm 𝓘(𝕜, E) ω U p) hs
@@ -176,13 +176,13 @@ theorem germMap_val_injective (U : Opens M) (p : U) :
     rw [← Germ.coe_zero, Germ.coe_eq]
     have h1 : ∀ᶠ y in map (Subtype.val : U → M) (𝓝 p), f y = 0 :=
       eventually_map.mpr (this.mono fun _ hx => hx)
-    rwa [map_nhds_subtype_val, U.isOpen.nhdsWithin_eq p.2] at h1
+    rwa [map_nhds_subtypeVal, U.isOpen.nhdsWithin_eq p.2] at h1
 
 /-- The stalk map along the inclusion of an open subset is surjective —
 a germ on `U`, represented near the point, extends by `0` to an analytic representative on `M`. -/
 theorem germMap_val_surjective (U : Opens M) (p : U) :
     Function.Surjective
-      (germMap (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) p) := by
+      (germMap (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) p) := by
   intro t
   obtain ⟨h, ht, W, hpW, hW⟩ :=
     (mem_range_stalkToGerm_iff 𝓘(𝕜, E) ω U p (stalkToGerm 𝓘(𝕜, E) ω U p t)).mp ⟨t, rfl⟩
@@ -190,8 +190,8 @@ theorem germMap_val_surjective (U : Opens M) (p : U) :
   let h' : M → 𝕜 := fun x => if hx : x ∈ U then h ⟨x, hx⟩ else 0
   have hh' : h' ∘ (Subtype.val : U → M) = h := by
     funext x
-    simp only [h', Function.comp_apply, dif_pos x.2]
-  have hW' : IsOpen ((Subtype.val : U → M) '' W) := U.isOpen.isOpenMap_subtype_val _ W.2
+    simp only [h', Function.comp_apply, dite_eq_left x.2]
+  have hW' : IsOpen ((Subtype.val : U → M) '' W) := U.isOpen.isOpenMap_subtypeVal _ W.2
   have hsm : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω h' ((Subtype.val : U → M) '' W) := by
     rintro _ ⟨y, hy, rfl⟩
     refine ContMDiffAt.contMDiffWithinAt ?_
@@ -206,7 +206,7 @@ theorem germMap_val_surjective (U : Opens M) (p : U) :
 `𝒪_{M,p} → 𝒪_{U,p}` of `Subtype.val : U → M` is bijective. -/
 theorem germMap_val_bijective (U : Opens M) (p : U) :
     Function.Bijective
-      (germMap (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) p) :=
+      (germMap (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) p) :=
   ⟨germMap_val_injective U p, germMap_val_surjective U p⟩
 
 end OpenInclusion

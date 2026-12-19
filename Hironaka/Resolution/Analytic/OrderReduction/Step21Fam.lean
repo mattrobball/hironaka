@@ -95,7 +95,7 @@ theorem isCompact_closure_preimage_val_of_closure_subset {V W : Opens M}
     have heq : (Subtype.val : M.restrict W → M) '' (Subtype.val ⁻¹' closure (V : Set M)) =
         closure (V : Set M) := Set.image_preimage_eq_of_subset hsub
     exact Subtype.isCompact_iff.mpr ((congrArg IsCompact heq).mpr hV)
-  exact h1.of_isClosed_subset isClosed_closure (continuous_subtype_val.closure_preimage_subset _)
+  exact h1.of_isClosed_subset isClosed_closure (continuous_subtypeVal.closure_preimage_subset _)
 
 /-- The open inclusion `M.restrict V → M.restrict W` of a relatively compact `V ⋐ W` has relatively
 compact range. -/

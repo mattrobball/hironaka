@@ -63,7 +63,7 @@ omit [Finite σ] in
 theorem order_coe_le_totalDegree {L : Type*} [Field L] {Q : MvPolynomial σ L} (hQ : Q ≠ 0) :
     MvPowerSeries.order (Q : MvPowerSeries σ L) ≤ Q.totalDegree := by
   classical
-  obtain ⟨s, hs⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hQ)
+  obtain ⟨s, hs⟩ := Finset.ne_empty_iff_nonempty.mp (mt support_eq_empty.mp hQ)
   refine (MvPowerSeries.order_le (d := s) ?_).trans ?_
   · rw [coeff_coe]
     exact mem_support_iff.mp hs

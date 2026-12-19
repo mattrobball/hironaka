@@ -55,7 +55,7 @@ theorem free_finite_kaehlerDifferential_stalk [Smooth f] (x : X) :
     Module.Free (X.presheaf.stalk x) Ω[X.presheaf.stalk x⁄k] ∧
       Module.Finite (X.presheaf.stalk x) Ω[X.presheaf.stalk x⁄k] := by
   obtain ⟨U, hU, hxU, hstd⟩ := exists_affineOpen_isStandardSmooth f x
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -73,7 +73,7 @@ theorem essFiniteType_stalk_of_smooth [Smooth f] (x : X) :
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   replace hU : IsAffineOpen U := hU
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -155,7 +155,7 @@ theorem exists_derivation_dual [PerfectField k] [Smooth f] (x : X) {n : ℕ}
     have h0 := (Fintype.linearIndependent_iff.mp hli) (fun i => bκ.repr v i) hv'
     exact bκ.repr.map_eq_zero_iff.mp (Finsupp.ext h0)
   have hinj'' : Function.Injective (l.lTensor (ResidueField (X.presheaf.stalk x))) := by
-    rw [← LinearMap.baseChange_eq_ltensor]
+    rw [← LinearMap.baseChange_eq_lTensor]
     exact hinj'
   obtain ⟨l', hl'⟩ :=
     (IsLocalRing.split_injective_iff_lTensor_residueField_injective l).mpr hinj''

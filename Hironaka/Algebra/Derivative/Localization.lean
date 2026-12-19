@@ -7,6 +7,7 @@ module
 
 public import Hironaka.Algebra.DerivationLocalization
 public import Hironaka.Algebra.Derivative.Basic
+public import Mathlib.Algebra.Module.FinitePresentation
 import Mathlib.Data.Nat.Choose.Multinomial
 
 /-!
@@ -66,7 +67,7 @@ noncomputable def extendToLocalization (D : Derivation k A A) : Derivation k B B
       (localizationAlgEquiv k (B := B) M).symm.toLinearEquiv.toLinearMap
   map_one_eq_zero' := by simp
   leibniz' a b := by
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       AlgEquiv.toLinearEquiv_apply, map_mul, Derivation.coeFn_coe, Derivation.leibniz, map_add,
       smul_eq_mul, AlgEquiv.apply_symm_apply]
 

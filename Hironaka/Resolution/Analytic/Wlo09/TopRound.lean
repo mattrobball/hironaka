@@ -90,6 +90,217 @@ end Tools
 
 variable {𝕜 : Type} [RCLike 𝕜] {n : ℕ} (bo : ∀ d : ℕ, BOanFam.{u} 𝕜 n d)
 
+/-- The low-order chain traced on the open `Ω d`: relatively compact, inside the trace of `ΩZ d`,
+and shrinking. -/
+private theorem traceOn_chain_props (d : ℕ) {X : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (Ω ΩZ : ℕ → Opens X) (hΩsub : ∀ k, k + 1 < d + 1 → closure (Ω k : Set X) ⊆ Ω (k + 1))
+    (hΩZ : ∀ k, k ≤ d → IsCompact (closure (ΩZ k : Set X)))
+    (hΩZsub : ∀ k, k < d → closure (ΩZ k : Set X) ⊆ ΩZ (k + 1))
+    (hΩZle : ∀ k, k < d → ΩZ k ≤ Ω k) :
+    (∀ k, k < d → IsCompact (closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d))))) ∧
+    (∀ k, k < d → closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d))) ⊆
+      traceOn (Ω d) (ΩZ d)) ∧
+    (∀ k, k + 1 < d → closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d))) ⊆
+      traceOn (Ω d) (ΩZ (k + 1))) :=
+  ⟨fun k hk => isCompact_closure_preimage_val_of_closure_subset (hΩZ k hk.le)
+      ((closure_mono (hΩZle k hk)).trans ((hΩsub k (by omega)).trans
+        (chain_le_of_le hΩsub (by omega) (Nat.lt_succ_self d)))),
+    fun k hk => (continuous_subtypeVal.closure_preimage_subset _).trans (Set.preimage_mono
+      ((hΩZsub k hk).trans (chain_le_of_le (fun k hk => hΩZsub k (by omega)) (by omega)
+        (Nat.lt_succ_self d)))),
+    fun k hk => (continuous_subtypeVal.closure_preimage_subset _).trans
+      (Set.preimage_mono (hΩZsub k (by omega)))⟩
+
+/-- The last-stage lift of a reading map that factors through an open `Z` factors through the
+last stage of the list pulled back to `Z`. -/
+private theorem exists_pullbackLiftLast_factor {M N : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (L : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) M) (Z : Opens M)
+    (hincl : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω (M.inclusion Z))
+    (ι' : AnalyticMap N M) (hι' : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω ι')
+    (ι₂ : AnalyticMap N (M.restrict Z))
+    (hι₂ : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω ι₂)
+    (hfac : (M.inclusion Z).comp ι₂ = ι')
+    (kZ : AnalyticMap ((L.pullback (M.inclusion Z) hincl).stage (Fin.last _))
+      (L.stage (Fin.last _)))
+    (hkZdef : kZ = L.pullbackLiftLast (M.inclusion Z) hincl) :
+    ∃ kY : AnalyticMap ((L.pullback ι' hι').stage (Fin.last _))
+        ((L.pullback (M.inclusion Z) hincl).stage (Fin.last _)),
+      IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω kY ∧
+      (∀ z, (L.pullback (M.inclusion Z) hincl).toSuccession.stageMap (Fin.last _) (kY z) =
+        ι₂ ((L.pullback ι' hι').toSuccession.stageMap (Fin.last _) z)) ∧
+      L.pullbackLiftLast ι' hι' = kZ.comp kY := by
+  subst hkZdef
+  have pc : (L.pullback (M.inclusion Z) hincl).pullback ι₂ hι₂ = L.pullback ι' hι' :=
+    (BlowUpSequence.pullback_comp L _ hincl ι₂ hι₂).trans
+      (BlowUpSequence.pullback_congr L hfac _ hι')
+  obtain ⟨kY, hkYdef⟩ : ∃ kY : AnalyticMap ((L.pullback ι' hι').stage (Fin.last _))
+      ((L.pullback (M.inclusion Z) hincl).stage (Fin.last _)),
+      kY = ((L.pullback (M.inclusion Z) hincl).pullbackLiftLast ι₂ hι₂).comp
+        (Diffeomorph.toAnalyticMap (BlowUpSequence.stageOfEq pc).symm) := ⟨_, rfl⟩
+  have hkY : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω kY := by
+    subst hkYdef
+    exact BlowUpSequence.isLocalDiffeomorph_comp
+        (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
+      (Diffeomorph.isLocalDiffeomorph _)
+  have hkYstage : ∀ z, (L.pullback (M.inclusion Z) hincl).toSuccession.stageMap (Fin.last _)
+      (kY z) = ι₂ ((L.pullback ι' hι').toSuccession.stageMap (Fin.last _) z) := fun z => by
+    subst hkYdef
+    rw [ContMDiffMap.comp_apply]
+    change (L.pullback (M.inclusion Z) hincl).toSuccession.stageMap (Fin.last _)
+      ((L.pullback (M.inclusion Z) hincl).pullbackLiftLast ι₂ hι₂
+        ((BlowUpSequence.stageOfEq pc).symm z)) = _
+    rw [BlowUpSequence.stageMap_last_pullbackLiftLast, BlowUpSequence.stageMap_last_stageOfEq_symm]
+  refine ⟨kY, hkY, hkYstage, ?_⟩
+  exact BlowUpSequence.eq_of_stageMap_last_eq L _
+    (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _) _ fun z => by
+      rw [BlowUpSequence.stageMap_last_pullbackLiftLast, ContMDiffMap.comp_apply,
+        BlowUpSequence.stageMap_last_pullbackLiftLast, hkYstage]
+      exact (congrArg (fun f : AnalyticMap N M => f _) hfac).symm
+
+/-- The reading map through `θ⁻¹` and `kY` is the reading map through `ι₂` and `τ`, where `θ` and
+`τ` are the transports along the empty erasures. -/
+private theorem comp_eraseEmptyTransport_symm_eq {N P : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (A : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) N)
+    (B : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) P)
+    (hA : A.eraseEmpty = (BlowUpSequence.nil N).eraseEmpty)
+    (hB : (BlowUpSequence.nil P).eraseEmpty = B.eraseEmpty)
+    (θ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) (A.stage (Fin.last _))
+      ((BlowUpSequence.nil N).stage (Fin.last _)) ω)
+    (hθdef : θ = BlowUpSequence.eraseEmptyTransport A (BlowUpSequence.nil N) hA)
+    (τ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜)
+      ((BlowUpSequence.nil P).stage (Fin.last _)) (B.stage (Fin.last _)) ω)
+    (hτdef : τ = BlowUpSequence.eraseEmptyTransport (BlowUpSequence.nil P) B hB)
+    (kY : AnalyticMap (A.stage (Fin.last _)) (B.stage (Fin.last _)))
+    (hkY : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω kY) (ι₂ : AnalyticMap N P)
+    (hkYstage : ∀ z, B.toSuccession.stageMap (Fin.last _) (kY z) =
+      ι₂ (A.toSuccession.stageMap (Fin.last _) z)) :
+    kY.comp (Diffeomorph.toAnalyticMap θ.symm) = (Diffeomorph.toAnalyticMap τ).comp ι₂ :=
+  BlowUpSequence.eq_of_stageMap_last_eq B _
+    (BlowUpSequence.isLocalDiffeomorph_comp hkY (Diffeomorph.isLocalDiffeomorph _)) _ fun z => by
+    change B.toSuccession.stageMap (Fin.last _) (kY (Diffeomorph.toAnalyticMap θ.symm z)) =
+      B.toSuccession.stageMap (Fin.last _) (Diffeomorph.toAnalyticMap τ (ι₂ z))
+    -- `τ` lies over the identity of the region (the empty list's blow-down is the identity)
+    have h2 : B.toSuccession.stageMap (Fin.last _) (Diffeomorph.toAnalyticMap τ (ι₂ z)) =
+        ι₂ z := by
+      rw [hτdef]
+      exact BlowUpSequence.stageMap_last_toAnalyticMap_eraseEmptyTransport
+          (BlowUpSequence.nil _) B hB (ι₂ z)
+    -- `θ⁻¹` lies over the identity of the reading manifold
+    have h1 := BlowUpSequence.stageMap_last_eraseEmptyTransport _ _ hA (θ.symm z)
+    rw [← hθdef, Diffeomorph.apply_symm_apply] at h1
+    rw [hkYstage, h2]
+    exact congrArg ι₂ h1.symm
+
+/-- The restricted boundary is an empty subfamily of a family transported along the empty
+erasure `τ`, and the triple read along `τ⁻¹` is a pull-back of the restricted triple. -/
+private theorem exists_boundary_eraseEmptyTransport {P : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (B : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) P)
+    (hB : (BlowUpSequence.nil P).eraseEmpty = B.eraseEmpty)
+    (τ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜)
+      ((BlowUpSequence.nil P).stage (Fin.last _)) (B.stage (Fin.last _)) ω)
+    (hτdef : τ = BlowUpSequence.eraseEmptyTransport (BlowUpSequence.nil P) B hB)
+    (cur₂ : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) P)
+    (T : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (B.stage (Fin.last _)))
+    (hTF : B.toSuccession.totalTransformSeqFrom cur₂.F (Fin.last _) = T.F)
+    (hI : T.I.pullback _ (Diffeomorph.toAnalyticMap τ).contMDiff = cur₂.I) :
+    ∃ eF : cur₂.F.ι ↪o T.F.ι,
+      (∀ i, T.F.hyp (eF i) = (cur₂.F.comap ⇑(Diffeomorph.toAnalyticMap τ.symm)).hyp i) ∧
+      (∀ b, b ∉ Set.range eF → T.F.hyp b = ∅) ∧
+      cur₂.IsPullbackOf (⟨T.I, T.isNonzeroEverywhere,
+        cur₂.F.comap ⇑(Diffeomorph.toAnalyticMap τ.symm),
+        HypersurfaceFamily.isSnc_comap cur₂.isSnc (Diffeomorph.toAnalyticMap τ.symm)
+          (Diffeomorph.isLocalDiffeomorph _)⟩ :
+          AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (B.stage (Fin.last _)))
+        (Diffeomorph.toAnalyticMap τ) := by
+  have hFc₂ : ∀ j, IsClosed (cur₂.F.hyp j) := fun j => (cur₂.isSnc.isClosedSubmanifold j).isClosed
+  obtain ⟨eF, h1F, h2F⟩ := BlowUpSequence.exists_orderEmbedding_eraseEmptyTransport
+    (BlowUpSequence.nil P) B (BlowUpSequence.noEmptyCenters_nil) hB cur₂.F hFc₂ T.F hTF
+  have hτid : ⇑τ ∘ ⇑(Diffeomorph.toAnalyticMap τ.symm) = id :=
+    funext fun x => τ.apply_symm_apply x
+  refine ⟨eF, fun i => ?_, h2F,
+    ⟨hI.symm, (HypersurfaceFamily.comap_symm_comap_family τ.symm cur₂.F).symm⟩⟩
+  have h1F' : ⇑τ ⁻¹' T.F.hyp (eF i) = cur₂.F.hyp i := by
+    rw [hτdef]
+    exact h1F i
+  change _ = ⇑(Diffeomorph.toAnalyticMap τ.symm) ⁻¹' cur₂.F.hyp i
+  rw [← h1F', ← Set.preimage_comp, hτid, Set.preimage_id]
+  rfl
+
+/-- The transport `τ` along the empty erasure carries the region's chain into the last stage's. -/
+private theorem image_eraseEmptyTransport_liftChain_subset
+    {Y : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} {O : Opens Y}
+    (B : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (Y.restrict O))
+    (hB : (BlowUpSequence.nil (Y.restrict O)).eraseEmpty = B.eraseEmpty)
+    (τ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜)
+      ((BlowUpSequence.nil (Y.restrict O)).stage (Fin.last _)) (B.stage (Fin.last _)) ω)
+    (hτdef : τ = BlowUpSequence.eraseEmptyTransport (BlowUpSequence.nil (Y.restrict O)) B hB)
+    (V : ℕ → Opens Y) (k : ℕ) :
+    ⇑(Diffeomorph.toAnalyticMap τ) ''
+      (liftChain (BlowUpSequence.nil (Y.restrict O)) V k : Set _) ⊆ liftChain B V k := by
+  rintro _ ⟨p, hp, rfl⟩
+  rw [SetLike.mem_coe, mem_liftChain_iff] at hp ⊢
+  rw [hτdef, BlowUpSequence.stageMap_last_toAnalyticMap_eraseEmptyTransport]
+  exact hp
+
+/-- The lift `kZ` of an inclusion carries the lifted open of the pulled-back list into the
+lifted open of the list. -/
+private theorem image_pullbackLiftLast_liftOpens_subset
+    {Y : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} {O : Opens Y}
+    (L : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (Y.restrict O))
+    (Z : Opens (Y.restrict O))
+    (hincl : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω ((Y.restrict O).inclusion Z))
+    (kZ : AnalyticMap ((L.pullback ((Y.restrict O).inclusion Z) hincl).stage (Fin.last _))
+      (L.stage (Fin.last _)))
+    (hkZdef : kZ = L.pullbackLiftLast ((Y.restrict O).inclusion Z) hincl)
+    (V : Opens (Y.restrict O)) (W : Opens Y) (hVW : ∀ p ∈ V, p.1 ∈ W) :
+    ⇑kZ '' (liftOpens (L.pullback ((Y.restrict O).inclusion Z) hincl) V : Set _) ⊆
+      liftOpens L W := by
+  rintro _ ⟨p, hp, rfl⟩
+  rw [coe_liftOpens] at hp ⊢
+  rw [Set.mem_preimage, hkZdef, BlowUpSequence.stageMap_last_pullbackLiftLast]
+  exact hVW _ hp
+
+/-- Pulling back along `θ` undoes a pull-back along `θ⁻¹`, up to empty blow-ups. -/
+private theorem eraseEmpty_pullback_of_eq_pullback_symm
+    {M₁ M₂ : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (θ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) M₁ M₂ ω)
+    (R₂ : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) M₂)
+    (R₁ : BlowUpSequence (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) M₁)
+    (h : R₂.eraseEmpty = (R₁.pullback (Diffeomorph.toAnalyticMap θ.symm)
+      (Diffeomorph.isLocalDiffeomorph _)).eraseEmpty) :
+    (R₂.pullback (Diffeomorph.toAnalyticMap θ) (Diffeomorph.isLocalDiffeomorph _)).eraseEmpty =
+      R₁.eraseEmpty := by
+  have hid : (Diffeomorph.toAnalyticMap θ.symm).comp (Diffeomorph.toAnalyticMap θ) =
+      ContMDiffMap.id := ContMDiffMap.ext fun z => θ.symm_apply_apply z
+  refine (BlowUpSequence.eraseEmpty_pullback_eraseEmpty _ _ _).symm.trans ?_
+  refine (congrArg (fun L => (BlowUpSequence.pullback L (Diffeomorph.toAnalyticMap θ)
+    (Diffeomorph.isLocalDiffeomorph _)).eraseEmpty) h).trans ?_
+  exact (BlowUpSequence.eraseEmpty_pullback_eraseEmpty _ _ _).trans
+      (congrArg BlowUpSequence.eraseEmpty
+    ((BlowUpSequence.pullback_comp _ _ _ _ _).trans
+      ((BlowUpSequence.pullback_congr _ hid _ (BlowUpSequence.isLocalDiffeomorph_id _)).trans
+        (BlowUpSequence.pullback_id _))))
+
+/-- The triple pulled back to the trace of `U` on `O` is the pull-back of the triple on `U` along
+the restricted inclusion. -/
+private theorem isPullbackOf_restrictMap_traceOn {X : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (cur : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) X) (O U : Opens X)
+    (hres : ⇑(X.inclusion O) '' (traceOn O U : Set (X.restrict O)) ⊆ U) :
+    ((cur.pullback (X.inclusion O) (isLocalDiffeomorph_inclusion X O)).pullback
+      ((X.restrict O).inclusion (traceOn O U)) (isLocalDiffeomorph_inclusion _ _)).IsPullbackOf
+      (cur.pullback (X.inclusion U) (isLocalDiffeomorph_inclusion X U))
+      (AnalyticMap.restrictMap (X.inclusion O) (traceOn O U) U hres) := by
+  have h : (cur.pullback (X.inclusion O) (isLocalDiffeomorph_inclusion X O)).pullback
+      ((X.restrict O).inclusion (traceOn O U)) (isLocalDiffeomorph_inclusion _ _) =
+      (cur.pullback (X.inclusion U) (isLocalDiffeomorph_inclusion X U)).pullback
+        (AnalyticMap.restrictMap (X.inclusion O) (traceOn O U) U hres)
+        (AnalyticMap.isLocalDiffeomorph_restrictMap (isLocalDiffeomorph_inclusion X O)
+          (traceOn O U) U hres) := by
+    rw [AnalyticTriple.pullback_pullback _ _ _ _ _, AnalyticTriple.pullback_pullback _ _ _ _ _]
+    exact AnalyticTriple.pullback_eq_of_eq cur (ContMDiffMap.ext fun _ => rfl) _ _
+  rw [h]
+  exact AnalyticTriple.isPullbackOf_pullback _ _ _
+
 /-- **Dropping an empty top round** (the remark after [Kol07, Theorem 68]). If the order is `≤ d` on
 the closure of the reading image, the rounds from `d + 1` read through `ι` agree up to empty
 blow-ups with the rounds from `d` on the restriction of `cur` to the outer open `ΩZ d` of any
@@ -171,40 +382,14 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
     isLocalDiffeomorph_corestrict _ Z' hιX' hrι₂
   have hfac : ((X.restrict (Ω d)).inclusion Z').comp ι₂ = AnalyticMap.corestrict ι (Ω d) hrX :=
     ContMDiffMap.ext fun _ => rfl
-  have pc : B.pullback ι₂ hι₂ = LX.pullback (AnalyticMap.corestrict ι (Ω d) hrX) hιX' :=
-    (BlowUpSequence.pullback_comp LX _ hinclZ' ι₂ hι₂).trans
-      (BlowUpSequence.pullback_congr LX hfac _ hιX')
-  obtain ⟨kY, hkYdef⟩ : ∃ kY : AnalyticMap
-      ((LX.pullback (AnalyticMap.corestrict ι (Ω d) hrX) hιX').stage (Fin.last _))
-      (B.stage (Fin.last _)),
-      kY = (B.pullbackLiftLast ι₂ hι₂).comp
-        (Diffeomorph.toAnalyticMap (BlowUpSequence.stageOfEq pc).symm) := ⟨_, rfl⟩
-  have hkY : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω kY := by
-    subst hkYdef
-    exact BlowUpSequence.isLocalDiffeomorph_comp
-        (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
-      (Diffeomorph.isLocalDiffeomorph _)
-  have hkYstage : ∀ z, B.toSuccession.stageMap (Fin.last _) (kY z) =
-      ι₂ ((LX.pullback (AnalyticMap.corestrict ι (Ω d) hrX) hιX').toSuccession.stageMap
-        (Fin.last _) z) := fun z => by
-    subst hkYdef
-    rw [ContMDiffMap.comp_apply]
-    change B.toSuccession.stageMap (Fin.last _)
-      (B.pullbackLiftLast ι₂ hι₂ ((BlowUpSequence.stageOfEq pc).symm z)) = _
-    rw [BlowUpSequence.stageMap_last_pullbackLiftLast, BlowUpSequence.stageMap_last_stageOfEq_symm]
   -- the last-stage lift of the reading map factors through the region
   obtain ⟨kZ, hkZdef⟩ : ∃ kZ : AnalyticMap (B.stage (Fin.last _)) (LX.stage (Fin.last _)),
       kZ = LX.pullbackLiftLast ((X.restrict (Ω d)).inclusion Z') hinclZ' := ⟨_, rfl⟩
   have hkZ : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω kZ := by
     subst hkZdef
     exact BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _
-  have hk : LX.pullbackLiftLast (AnalyticMap.corestrict ι (Ω d) hrX) hιX' = kZ.comp kY :=
-    BlowUpSequence.eq_of_stageMap_last_eq LX _ (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast
-        _ _ _) _
-      fun z => by
-        rw [BlowUpSequence.stageMap_last_pullbackLiftLast, ContMDiffMap.comp_apply, hkZdef,
-          BlowUpSequence.stageMap_last_pullbackLiftLast, hkYstage]
-        exact (congrArg (fun f : AnalyticMap N (X.restrict (Ω d)) => f _) hfac).symm
+  obtain ⟨kY, hkY, hkYstage, hk⟩ :=
+    exists_pullbackLiftLast_factor LX Z' hinclZ' _ hιX' ι₂ hι₂ hfac kZ hkZdef
   /- ### The identifications of the last stages: `θ` on the reading side, `τ` on the region -/
   obtain ⟨θ, hθdef⟩ : ∃ θ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜)
       ((LX.pullback (AnalyticMap.corestrict ι (Ω d) hrX) hιX').stage (Fin.last _))
@@ -219,22 +404,7 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
     ⟨_, rfl⟩
   -- the reading map through `θ⁻¹` and `kY` is the reading map through `ι₂` and `τ`
   have hθι : kY.comp (Diffeomorph.toAnalyticMap θ.symm) = (Diffeomorph.toAnalyticMap τ).comp ι₂ :=
-    BlowUpSequence.eq_of_stageMap_last_eq B _
-      (BlowUpSequence.isLocalDiffeomorph_comp hkY (Diffeomorph.isLocalDiffeomorph _)) _ fun z => by
-      change B.toSuccession.stageMap (Fin.last _) (kY (Diffeomorph.toAnalyticMap θ.symm z)) =
-        B.toSuccession.stageMap (Fin.last _) (Diffeomorph.toAnalyticMap τ (ι₂ z))
-      -- `τ` lies over the identity of the region (the empty list's blow-down is the identity)
-      have h2 : B.toSuccession.stageMap (Fin.last _) (Diffeomorph.toAnalyticMap τ (ι₂ z)) =
-          ι₂ z := by
-        rw [hτdef]
-        exact BlowUpSequence.stageMap_last_toAnalyticMap_eraseEmptyTransport
-            (BlowUpSequence.nil _) B hB
-          (ι₂ z)
-      -- `θ⁻¹` lies over the identity of the reading manifold
-      have h1 := BlowUpSequence.stageMap_last_eraseEmptyTransport _ _ hA (θ.symm z)
-      rw [← hθdef, Diffeomorph.apply_symm_apply] at h1
-      rw [hkYstage, h2]
-      exact congrArg ι₂ h1.symm
+    comp_eraseEmptyTransport_symm_eq _ B hA hB θ hθdef τ hτdef kY hkY ι₂ hkYstage
   /- ### The transported derived triple on the region's last stage -/
   set cur₂ := curXO.pullback ((X.restrict (Ω d)).inclusion Z') hinclZ' with hcur₂
   have hgeB : B.toSuccession.IsOfOrderGe cur₂.I (d + 1) cur₂.F.idealSheaf :=
@@ -251,50 +421,18 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
       (BlowUpSequence.markedTransformSeq_last_eraseEmptyTransport (BlowUpSequence.nil _) B hB cur₂.I
         (d + 1) (FiniteSuccession.isMarkedGe_nil _ _) hgeB.isMarkedGe)
   -- the boundary: the restricted family is an empty subfamily of the transported derived boundary
-  have hFc₂ : ∀ j, IsClosed (cur₂.F.hyp j) := fun j => (cur₂.isSnc.isClosedSubmanifold j).isClosed
-  obtain ⟨eF, h1F, h2F⟩ := BlowUpSequence.exists_orderEmbedding_eraseEmptyTransport
-    (BlowUpSequence.nil ((X.restrict (Ω d)).restrict Z')) B (BlowUpSequence.noEmptyCenters_nil) hB
-        cur₂.F
-    hFc₂ ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).F
+  obtain ⟨eF, hhypF, hemptyF, hpb₂⟩ := exists_boundary_eraseEmptyTransport B hB τ hτdef cur₂
+    ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ)
     (by
       subst hkZdef
-      exact BlowUpSequence.totalTransformSeqFrom_last_pullbackLiftLast LX _ hinclZ' curXO.F)
+      exact BlowUpSequence.totalTransformSeqFrom_last_pullbackLiftLast LX _ hinclZ' curXO.F) hI₂
   set F' : HypersurfaceFamily (B.stage (Fin.last _)) :=
     cur₂.F.comap ⇑(Diffeomorph.toAnalyticMap τ.symm) with hF'def
   have hsnc' : F'.IsSnc (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) :=
     HypersurfaceFamily.isSnc_comap cur₂.isSnc (Diffeomorph.toAnalyticMap τ.symm)
       (Diffeomorph.isLocalDiffeomorph _)
-  have hτid : ⇑τ ∘ ⇑(Diffeomorph.toAnalyticMap τ.symm) = id :=
-    funext fun x => τ.apply_symm_apply x
-  have hhypF : ∀ i, ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).F.hyp (eF i) =
-      F'.hyp i := fun i => by
-    have h1F' : ⇑τ ⁻¹' ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).F.hyp (eF i) =
-        cur₂.F.hyp i := by
-      rw [hτdef]
-      exact h1F i
-    change _ = ⇑(Diffeomorph.toAnalyticMap τ.symm) ⁻¹' cur₂.F.hyp i
-    rw [← h1F', ← Set.preimage_comp, hτid, Set.preimage_id]
-  have hemptyF : ∀ b, b ∉ Set.range eF →
-      ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).F.hyp b = ∅ := h2F
-  -- the reduced triple is the pull-back of the restricted triple along `τ`
-  have hpb₂ : cur₂.IsPullbackOf (⟨((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).I,
-      ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).isNonzeroEverywhere, F', hsnc'⟩ :
-        AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (B.stage (Fin.last _)))
-      (Diffeomorph.toAnalyticMap τ) :=
-    ⟨hI₂.symm, (HypersurfaceFamily.comap_symm_comap_family τ.symm cur₂.F).symm⟩
   /- ### The chains: over the low-order chain, on the region and on its last stage -/
-  have hΩt : ∀ k, k < d → IsCompact (closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d)))) :=
-    fun k hk => isCompact_closure_preimage_val_of_closure_subset (hΩZ k hk.le)
-      ((closure_mono (hΩZle k hk)).trans ((hΩsub k (by omega)).trans
-        (chain_le_of_le hΩsub (by omega) (Nat.lt_succ_self d))))
-  have hΩtZ : ∀ k, k < d → closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d))) ⊆ Z' :=
-    fun k hk => (continuous_subtype_val.closure_preimage_subset _).trans (Set.preimage_mono
-      ((hΩZsub k hk).trans (chain_le_of_le (fun k hk => hΩZsub k (by omega)) (by omega)
-        (Nat.lt_succ_self d))))
-  have hΩtsub : ∀ k, k + 1 < d → closure (traceOn (Ω d) (ΩZ k) : Set (X.restrict (Ω d))) ⊆
-      traceOn (Ω d) (ΩZ (k + 1)) := fun k hk =>
-    (continuous_subtype_val.closure_preimage_subset _).trans
-      (Set.preimage_mono (hΩZsub k (by omega)))
+  obtain ⟨hΩt, hΩtZ, hΩtsub⟩ := traceOn_chain_props d Ω ΩZ hΩsub hΩZ hΩZsub hΩZle
   have hΩB : ∀ k, k < d → IsCompact (closure (liftChain B (fun k => traceOn (Ω d) (ΩZ k)) k :
       Set (B.stage (Fin.last _)))) := fun k hk =>
     isCompact_closure_liftOpens B (hΩt k hk) (hΩtZ k hk)
@@ -321,21 +459,12 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
     rw [SetLike.mem_coe, mem_liftChain_iff, hkYstage]
     exact hrangeZ ⟨_, rfl⟩
   -- the transported chains: `τ` carries the region's chain into the last stage's
-  have hΩτ : ∀ k, k < d → ⇑(Diffeomorph.toAnalyticMap τ) ''
-      (liftChain (BlowUpSequence.nil ((X.restrict (Ω d)).restrict Z')) (fun k => traceOn (Ω d)
-          (ΩZ k))
-        k : Set _) ⊆ liftChain B (fun k => traceOn (Ω d) (ΩZ k)) k := by
-    rintro k _ _ ⟨p, hp, rfl⟩
-    rw [SetLike.mem_coe, mem_liftChain_iff] at hp ⊢
-    rw [hτdef, BlowUpSequence.stageMap_last_toAnalyticMap_eraseEmptyTransport]
-    exact hp
+  have hΩτ := fun k (_ : k < d) =>
+    image_eraseEmptyTransport_liftChain_subset B hB τ hτdef (fun k => traceOn (Ω d) (ΩZ k)) k
   -- `kZ` carries the last stage's chain into the lifted chain of the round
   have hΩkZ : ∀ k, k < d → ⇑kZ '' (liftChain B (fun k => traceOn (Ω d) (ΩZ k)) k : Set _) ⊆
-      liftChain LX Ω k := by
-    rintro k hk _ ⟨p, hp, rfl⟩
-    rw [SetLike.mem_coe, mem_liftChain_iff] at hp ⊢
-    rw [hkZdef, BlowUpSequence.stageMap_last_pullbackLiftLast]
-    exact hΩZle k hk hp
+      liftChain LX Ω k := fun k hk =>
+    image_pullbackLiftLast_liftOpens_subset LX Z' hinclZ' kZ hkZdef _ _ fun _ hp => hΩZle k hk hp
   /- ### The orders and finiteness on the transported triples -/
   have hordT : ∀ x, ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).I.ord x ≤ (d : ℕ∞) :=
     fun x => (IdealSheaf.ord_comap_of_isLocalDiffeomorphAt _ kZ (hkZ x)).trans_le
@@ -384,14 +513,6 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
   have hres : ⇑(X.inclusion (Ω d)) '' (Z' : Set (X.restrict (Ω d))) ⊆ ΩZ d := by
     rintro _ ⟨p, hp, rfl⟩
     exact hp
-  have hcur₂Z : cur₂ =
-      (cur.pullback (X.inclusion (ΩZ d)) (isLocalDiffeomorph_inclusion X _)).pullback
-      (AnalyticMap.restrictMap (X.inclusion (Ω d)) Z' (ΩZ d) hres)
-      (AnalyticMap.isLocalDiffeomorph_restrictMap (isLocalDiffeomorph_inclusion X (Ω d)) Z' (ΩZ d)
-        hres) := by
-    rw [hcur₂, hcurXO, AnalyticTriple.pullback_pullback _ _ _ _ _,
-      AnalyticTriple.pullback_pullback _ _ _ _ _]
-    exact AnalyticTriple.pullback_eq_of_eq cur (ContMDiffMap.ext fun _ => rfl) _ _
   have hΩres : ∀ k, k < d → ⇑(AnalyticMap.restrictMap (X.inclusion (Ω d)) Z' (ΩZ d) hres) ''
       SetLike.coe (liftChain (BlowUpSequence.nil ((X.restrict (Ω d)).restrict Z'))
         (fun k => traceOn (Ω d) (ΩZ k)) k) ⊆ traceOn (ΩZ d) (ΩZ k) := by
@@ -402,7 +523,7 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
     (AnalyticMap.restrictMap (X.inclusion (Ω d)) Z' (ΩZ d) hres)
     (AnalyticMap.isLocalDiffeomorph_restrictMap (isLocalDiffeomorph_inclusion X (Ω d)) Z' (ΩZ d)
       hres) (cur.pullback (X.inclusion (ΩZ d)) (isLocalDiffeomorph_inclusion X _)) cur₂
-    (by rw [hcur₂Z]; exact AnalyticTriple.isPullbackOf_pullback _ _ _) hordZ hfinZ hord₂ hfin₂
+    (isPullbackOf_restrictMap_traceOn cur (Ω d) (ΩZ d) hres) hordZ hfinZ hord₂ hfin₂
     (fun k => traceOn (ΩZ d) (ΩZ k)) hΩZ' hΩZsub'
     (liftChain (BlowUpSequence.nil ((X.restrict (Ω d)).restrict Z')) (fun k => traceOn (Ω d)
         (ΩZ k)))
@@ -412,29 +533,10 @@ theorem _root_.Hironaka.Manifold.eraseEmpty_resolveFrom_succ_eq_restrict (d : �
     (ContMDiffMap.ext fun _ => rfl)
   /- ### Assembly -/
   rw [BlowUpSequence.pullback_id] at hT1 hT4
-  have hid : (Diffeomorph.toAnalyticMap θ.symm).comp (Diffeomorph.toAnalyticMap θ) =
-      ContMDiffMap.id := ContMDiffMap.ext fun z => θ.symm_apply_apply z
   -- the statement's right side pulled back along `θ` is the reduced rounds on the reading manifold
-  have hRZ : ((resolveFrom bo d (cur.pullback (X.inclusion (ΩZ d))
-        (isLocalDiffeomorph_inclusion X _)) hordZ hfinZ (fun k => traceOn (ΩZ d) (ΩZ k)) hΩZ'
-        hΩZsub' (AnalyticMap.corestrict ι (ΩZ d) hrZ)
-        (isLocalDiffeomorph_corestrict ι (ΩZ d) hι hrZ) hrangeZ').pullback
-        (Diffeomorph.toAnalyticMap θ) (Diffeomorph.isLocalDiffeomorph _)).eraseEmpty =
-      (resolveFrom bo d (⟨((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).I,
-        ((curXO.induced (d + 1) LX hgeX).pullback kZ hkZ).isNonzeroEverywhere, F', hsnc'⟩ :
-          AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (B.stage (Fin.last _)))
-        hordT hfinF' (liftChain B (fun k => traceOn (Ω d) (ΩZ k))) hΩB hΩBsub kY hkY
-        hrkY).eraseEmpty := by
-    -- (`hT4` reads the region's rounds on the region, `hT3` on the empty list's last stage: the
-    -- two agree only up to unfolding, so the step is a `congrArg`, not a rewrite)
-    refine (BlowUpSequence.eraseEmpty_pullback_eraseEmpty _ _ _).symm.trans ?_
-    refine (congrArg (fun L => (BlowUpSequence.pullback L (Diffeomorph.toAnalyticMap θ)
-      (Diffeomorph.isLocalDiffeomorph _)).eraseEmpty) (hT4.symm.trans hT3)).trans ?_
-    exact (BlowUpSequence.eraseEmpty_pullback_eraseEmpty _ _ _).trans
-        (congrArg BlowUpSequence.eraseEmpty
-      ((BlowUpSequence.pullback_comp _ _ _ _ _).trans
-        ((BlowUpSequence.pullback_congr _ hid _ (BlowUpSequence.isLocalDiffeomorph_id _)).trans
-          (BlowUpSequence.pullback_id _))))
+  -- (`hT4` reads the region's rounds on the region, `hT3` on the empty list's last stage: the
+  -- two agree only up to unfolding)
+  have hRZ := eraseEmpty_pullback_of_eq_pullback_symm θ _ _ (hT4.symm.trans hT3)
   -- `θ` is the transport along the empty erasure of the top round's list on the reading side
   subst hθdef
   rw [resolveFrom]

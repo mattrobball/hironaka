@@ -282,12 +282,12 @@ theorem stageOfEq_eraseEmptyLast_liftCorestrict_apply
           ((L₁.pullback hW hhW).pullback ρ' hρ').eraseEmptyLast.symm)))) z).1)
     ?_ ?_ ?_ ?_) z
   · exact (stageOfEq hrel).continuous.comp
-      (continuous_subtype_val.comp
+      (continuous_subtypeVal.comp
       ((AnalyticMap.restrictMap (Diffeomorph.toAnalyticMap L₂.eraseEmptyLast)
         (L₂.liftRange ρ' hρ') _ Set.Subset.rfl).comp ((L₂.liftCorestrict ρ' hρ').comp
           (Diffeomorph.toAnalyticMap
             (L₂.pullback ρ' hρ').eraseEmptyLast.symm))).contMDiff.continuous)
-  · exact continuous_subtype_val.comp ((AnalyticMap.restrictMap
+  · exact continuous_subtypeVal.comp ((AnalyticMap.restrictMap
       (Diffeomorph.toAnalyticMap (L₁.pullback hW hhW).eraseEmptyLast)
       ((L₁.pullback hW hhW).liftRange ρ' hρ')
       (AnalyticMap.imageOpens (Diffeomorph.toAnalyticMap (L₁.pullback hW hhW).eraseEmptyLast)
@@ -300,7 +300,7 @@ theorem stageOfEq_eraseEmptyLast_liftCorestrict_apply
       ((stageOfEq hrel).isLocalDiffeomorph.isOpenMap.comp
         ((AnalyticMap.imageOpens (Diffeomorph.toAnalyticMap L₂.eraseEmptyLast)
           L₂.eraseEmptyLast.isLocalDiffeomorph
-          (L₂.liftRange ρ' hρ')).isOpen.isOpenMap_subtype_val.comp hf₁.isOpenMap))
+          (L₂.liftRange ρ' hρ')).isOpen.isOpenMap_subtypeVal.comp hf₁.isOpenMap))
   · intro z
     exact (stageMap_last_stageOfEq hrel _).trans
       ((stageMap_last_eraseEmptyLast L₂ _).trans
@@ -357,18 +357,18 @@ theorem liftCorestrict_pullbackLiftLast_comp_eq
           ((stageOfEq hA).trans
             ((L₁.pullback hW hhW).pullback ρ' hρ').eraseEmptyLast.symm)))) z).1)
       ?_ ?_ ?_ ?_) z)
-  · exact continuous_subtype_val.comp
+  · exact continuous_subtypeVal.comp
       (((L₁.liftCorestrict ρ hρ).comp ((L₁.pullback ρ hρ).pullbackLiftLast hV hhV)).comp
         (Diffeomorph.toAnalyticMap ((stageOfEq e₀).trans
           (((L₁.pullback hW hhW).pullback ρ' hρ').eraseEmptyLast.trans
             (stageOfEq hA.symm))).symm)).contMDiff.continuous
-  · exact continuous_subtype_val.comp ((AnalyticMap.restrictMap (L₁.pullbackLiftLast hW hhW)
+  · exact continuous_subtypeVal.comp ((AnalyticMap.restrictMap (L₁.pullbackLiftLast hW hhW)
       ((L₁.pullback hW hhW).liftRange ρ' hρ') (L₁.liftRange ρ hρ) hsub).comp
       (((L₁.pullback hW hhW).liftCorestrict ρ' hρ').comp (Diffeomorph.toAnalyticMap
         ((stageOfEq hA).trans
           ((L₁.pullback hW hhW).pullback ρ' hρ').eraseEmptyLast.symm)))).contMDiff.continuous
   · exact fun _ _ hD' => hD'.preimage
-      ((L₁.liftRange ρ hρ).isOpen.isOpenMap_subtype_val.comp hκ₁.isOpenMap)
+      ((L₁.liftRange ρ hρ).isOpen.isOpenMap_subtypeVal.comp hκ₁.isOpenMap)
   · intro z
     exact (stageMap_last_pullbackLiftLast L₁ ρ hρ _).trans
       ((congrArg ρ (stageMap_last_pullbackLiftLast (L₁.pullback ρ hρ) hV hhV _)).trans

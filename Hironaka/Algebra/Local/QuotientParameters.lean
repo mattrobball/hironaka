@@ -8,6 +8,9 @@ module
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 import Hironaka.Algebra.Local.Regular
 import Hironaka.Algebra.Local.RegularSystem
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 import Mathlib.RingTheory.KrullDimension.Regular
 
 /-!

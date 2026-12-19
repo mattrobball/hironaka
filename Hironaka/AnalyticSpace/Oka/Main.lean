@@ -71,7 +71,7 @@ theorem polyOfCoeff_zero (N : ℕ) : polyOfCoeff (0 : Fin N → R) = 0 := by
 theorem weierstrassList_rev {e d : ℕ} (he : e < d) (c : Fin e → R) (s : Fin e) :
     weierstrassList e c d ⟨e - 1 - s, by omega⟩ = c s := by
   unfold weierstrassList
-  rw [dif_pos (by simp; omega)]
+  rw [dite_eq_left (by simp; omega)]
   congr 1
   ext
   simp
@@ -105,6 +105,84 @@ theorem isCoherent_sheafKn_zero : IsCoherent (sheafKn.{u} K 0) := by
     exact hsv (l, j)
   rw [this, hv]
 
+/-- The zero row: if every entry of `g` has zero germ at `x`, its relations are locally
+generated. -/
+private theorem hasLocalGeneratorsOn_row_of_germ_zero {n : ℕ} {U : Opens (Kn.{u} K n)} {p : ℕ}
+    (g : Fin p → (sheafKn K n).presheaf.obj (op U)) {x : Kn.{u} K n} (hx : x ∈ U)
+    (hall : ∀ j, (sheafKn K n).presheaf.germ U x hx (g j) = 0) :
+    ∃ (V : Opens (Kn.{u} K n)) (hVU : V ≤ U) (_ : x ∈ V) (k : ℕ)
+      (r : Fin k → Fin p → (sheafKn K n).presheaf.obj (op V)),
+      ∀ y (hy : y ∈ V), relationSubmodule (sheafKn K n) (fun _ : Fin 1 => g) y (hVU hy) =
+        Submodule.span ((sheafKn K n).presheaf.stalk y)
+          (Set.range fun l => fun j => (sheafKn K n).presheaf.germ V y hy (r l j)) := by
+  choose W hWU hxW hW using fun j =>
+    exists_res_eq_of_germ_eq (sheafKn K n) hx (g j) 0 (by rw [hall j, map_zero])
+  obtain ⟨W', hW'⟩ : ∃ W' : Opens (Kn.{u} K n), W' = U ⊓ Finset.univ.inf W := ⟨_, rfl⟩
+  have hxW' : x ∈ W' := by
+    rw [hW', ← SetLike.mem_coe, Opens.coe_inf]
+    exact ⟨hx, mem_finset_inf_opens _ _ fun j _ => hxW j⟩
+  have hW'U : W' ≤ U := hW' ▸ inf_le_left
+  have hW'j : ∀ j, W' ≤ W j := fun j =>
+    hW' ▸ inf_le_right.trans (finset_inf_opens_le _ _ (Finset.mem_univ j))
+  refine hasLocalGeneratorsOn_row_of_res hW'U hxW' g (hasLocalGeneratorsOn_row_zero _ fun j => ?_)
+  rw [← res_res_eq_res (sheafKn K n) (hWU j) (hW'j j), hW j, map_zero, map_zero]
+
+/-- After a linear change of coordinates `ψ`, every nonzero germ of the row is regular in `x_0` and
+is prepared: a unit times a Weierstrass polynomial. -/
+private theorem exists_coords_weierstrassPreparation (m q : ℕ) (x : Kn.{u} K (m + 1))
+    (f : Fin (q + 1) → (sheafKn.{u} K (m + 1)).presheaf.stalk x) (hf0 : f 0 ≠ 0) :
+    ∃ (S : Finset (Fin (q + 1))) (ψ : Kn.{u} K (m + 1) ≃L[K] (Fin (m + 1) → K))
+      (e : ∀ j ∈ S, ℕ) (u : ∀ j ∈ S, MvPowerSeries (Fin (m + 1)) K)
+      (c : ∀ j (hj : j ∈ S), Fin (e j hj) → MvPowerSeries (Fin m) K),
+      0 ∈ S ∧ (∀ j, j ∉ S → f j = 0) ∧ (∀ j hj, u j hj ∈ Analytic.Conv K (m + 1)) ∧
+      (∀ j hj, constantCoeff (u j hj) ≠ 0) ∧
+      (∀ j hj k, c j hj k ∈ Analytic.Conv K m ∧ constantCoeff (c j hj k) = 0) ∧
+      ∀ j hj, TKn ψ x (f j) = u j hj * weierstrassPoly (e j hj) (c j hj) := by
+  classical
+  set S : Finset (Fin (q + 1)) := Finset.univ.filter fun j => f j ≠ 0 with hS
+  have h0S : (0 : Fin (q + 1)) ∈ S := by simp [hS, hf0]
+  have hSne : ∀ j ∈ S, f j ≠ 0 := fun j hj => (Finset.mem_filter.mp hj).2
+  have hSzero : ∀ j, j ∉ S → f j = 0 := fun j hj => by
+    by_contra h; exact hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+  set fprod : Analytic.Conv K (m + 1) := ∏ j ∈ S,
+    (⟨TKn (knCoord K (m + 1)) x (f j), TKn_mem_conv _ x _⟩ : Analytic.Conv K (m + 1))
+    with hfprod
+  have hf0 : fprod ≠ 0 := by
+    rw [hfprod, Finset.prod_ne_zero_iff]
+    intro j hj h
+    apply hSne j hj
+    apply TKn_injective (knCoord K (m + 1)) x
+    rw [map_zero]
+    exact congrArg Subtype.val h
+  obtain ⟨L, hL⟩ := exists_substEquiv_isRegularIn hf0
+  set ψ : Kn.{u} K (m + 1) ≃L[K] (Fin (m + 1) → K) := (knCoord K (m + 1)).trans L.symm with hψ
+  have hTψ : ∀ s, TKn ψ x s = (substEquiv L ⟨TKn (knCoord K (m + 1)) x s, TKn_mem_conv _ x s⟩ :
+      MvPowerSeries (Fin (m + 1)) K) := by
+    intro s
+    rw [hψ, TKn_trans, ContinuousLinearEquiv.symm_symm, substEquiv_apply]
+  -- regularity of the nonzero entries in the coordinates `ψ`
+  have hreg : ∀ j ∈ S, ∃ e, IsRegularIn (TKn ψ x (f j)) e := by
+    intro j hj
+    have hprodT : (substEquiv L fprod : MvPowerSeries (Fin (m + 1)) K) =
+        ∏ i ∈ S, TKn ψ x (f i) := by
+      rw [hfprod, map_prod, ← Subalgebra.coe_val, map_prod]
+      exact Finset.prod_congr rfl fun i _ => by rw [hTψ]; rfl
+    rw [hprodT] at hL
+    exact exists_isRegularIn_of_prod S _ hL hj
+  choose e' hreg' using hreg
+  -- the preparation of each nonzero entry
+  have hprep : ∀ j (hj : j ∈ S), ∃ (u : MvPowerSeries (Fin (m + 1)) K)
+      (c : Fin (e' j hj) → MvPowerSeries (Fin m) K),
+      u ∈ Analytic.Conv K (m + 1) ∧ constantCoeff u ≠ 0 ∧
+      (∀ k, c k ∈ Analytic.Conv K m ∧ constantCoeff (c k) = 0) ∧
+      TKn ψ x (f j) = u * weierstrassPoly (e' j hj) c := by
+    intro j hj
+    obtain ⟨u, c, hu, hu0, hc, heq, -⟩ :=
+      exists_unique_weierstrassPreparation (TKn_mem_conv ψ x _) (hreg' j hj)
+    exact ⟨u, c, hu, hu0, hc, heq⟩
+  choose u' c' hu' hu'0 hc' heq' using hprep
+  exact ⟨S, ψ, e', u', c', h0S, hSzero, hu', hu'0, hc', heq'⟩
+
 /-- The induction step: coherence of `𝒜_{Kᵐ}` gives coherence of `𝒜_{Kᵐ⁺¹}` ([Fre17, Ch. I, 10.3],
 third step of the proof). -/
 theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
@@ -114,17 +192,7 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
   classical
   by_cases hall : ∀ j, (sheafKn K (m + 1)).presheaf.germ U x hx (g j) = 0
   · -- the row is zero near `x`
-    choose W hWU hxW hW using fun j =>
-      exists_res_eq_of_germ_eq (sheafKn K (m + 1)) hx (g j) 0 (by rw [hall j, map_zero])
-    obtain ⟨W', hW'⟩ : ∃ W' : Opens (Kn.{u} K (m + 1)), W' = U ⊓ Finset.univ.inf W := ⟨_, rfl⟩
-    have hxW' : x ∈ W' := by
-      rw [hW', ← SetLike.mem_coe, Opens.coe_inf]
-      exact ⟨hx, mem_finset_inf_opens _ _ fun j _ => hxW j⟩
-    have hW'U : W' ≤ U := hW' ▸ inf_le_left
-    have hW'j : ∀ j, W' ≤ W j := fun j =>
-      hW' ▸ inf_le_right.trans (finset_inf_opens_le _ _ (Finset.mem_univ j))
-    refine hasLocalGeneratorsOn_row_of_res hW'U hxW' g (hasLocalGeneratorsOn_row_zero _ fun j => ?_)
-    rw [← res_res_eq_res (sheafKn K (m + 1)) (hWU j) (hW'j j), hW j, map_zero, map_zero]
+    exact hasLocalGeneratorsOn_row_of_germ_zero g hx hall
   · -- some entry has a nonzero germ at `x`
     obtain ⟨j0, hj0⟩ := not_forall.mp hall
     obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := Nat.exists_eq_succ_of_ne_zero (Fin.pos j0).ne'
@@ -134,53 +202,10 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
     have hg'0 : (sheafKn K (m + 1)).presheaf.germ U x hx (g' 0) ≠ 0 := by
       simp only [hg', Function.comp_apply, hσ, Equiv.swap_apply_left]; exact hj0
     -- the linear change of coordinates making the nonzero Taylor series regular
-    set S : Finset (Fin (q + 1)) :=
-      Finset.univ.filter fun j => (sheafKn K (m + 1)).presheaf.germ U x hx (g' j) ≠ 0 with hS
-    have h0S : (0 : Fin (q + 1)) ∈ S := by simp [hS, hg'0]
-    have hSne : ∀ j ∈ S, (sheafKn K (m + 1)).presheaf.germ U x hx (g' j) ≠ 0 := fun j hj =>
-      (Finset.mem_filter.mp hj).2
-    have hSzero : ∀ j, j ∉ S → (sheafKn K (m + 1)).presheaf.germ U x hx (g' j) = 0 := fun j hj => by
-      by_contra h; exact hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    set fprod : Analytic.Conv K (m + 1) := ∏ j ∈ S,
-      (⟨TKn (knCoord K (m + 1)) x ((sheafKn K (m + 1)).presheaf.germ U x hx (g' j)),
-        TKn_mem_conv _ x _⟩ : Analytic.Conv K (m + 1))
-      with hfprod
-    have hf0 : fprod ≠ 0 := by
-      rw [hfprod, Finset.prod_ne_zero_iff]
-      intro j hj h
-      apply hSne j hj
-      apply TKn_injective (knCoord K (m + 1)) x
-      rw [map_zero]
-      exact congrArg Subtype.val h
-    obtain ⟨L, hL⟩ := exists_substEquiv_isRegularIn hf0
-    set ψ : Kn.{u} K (m + 1) ≃L[K] (Fin (m + 1) → K) := (knCoord K (m + 1)).trans L.symm with hψ
-    have hTψ : ∀ s, TKn ψ x s = (substEquiv L ⟨TKn (knCoord K (m + 1)) x s, TKn_mem_conv _ x s⟩ :
-        MvPowerSeries (Fin (m + 1)) K) := by
-      intro s
-      rw [hψ, TKn_trans, ContinuousLinearEquiv.symm_symm, substEquiv_apply]
-    -- regularity of the nonzero entries in the coordinates `ψ`
-    have hreg : ∀ j ∈ S,
-        ∃ e, IsRegularIn (TKn ψ x ((sheafKn K (m + 1)).presheaf.germ U x hx (g' j))) e := by
-      intro j hj
-      have hprodT : (substEquiv L fprod : MvPowerSeries (Fin (m + 1)) K) =
-          ∏ i ∈ S, TKn ψ x ((sheafKn K (m + 1)).presheaf.germ U x hx (g' i)) := by
-        rw [hfprod, map_prod, ← Subalgebra.coe_val, map_prod]
-        exact Finset.prod_congr rfl fun i _ => by rw [hTψ]; rfl
-      rw [hprodT] at hL
-      exact exists_isRegularIn_of_prod S _ hL hj
-    choose e' hreg' using hreg
-    -- the preparation of each nonzero entry
-    have hprep : ∀ j (hj : j ∈ S), ∃ (u : MvPowerSeries (Fin (m + 1)) K)
-        (c : Fin (e' j hj) → MvPowerSeries (Fin m) K),
-        u ∈ Analytic.Conv K (m + 1) ∧ constantCoeff u ≠ 0 ∧
-        (∀ k, c k ∈ Analytic.Conv K m ∧ constantCoeff (c k) = 0) ∧
-        TKn ψ x ((sheafKn K (m + 1)).presheaf.germ U x hx (g' j)) =
-          u * weierstrassPoly (e' j hj) c := by
-      intro j hj
-      obtain ⟨u, c, hu, hu0, hc, heq, -⟩ :=
-        exists_unique_weierstrassPreparation (TKn_mem_conv ψ x _) (hreg' j hj)
-      exact ⟨u, c, hu, hu0, hc, heq⟩
-    choose u' c' hu' hu'0 hc' heq' using hprep
+    -- the coordinates `ψ` and the preparation of the nonzero entries
+    obtain ⟨S, ψ, e', u', c', h0S, hSzero, hu', hu'0, hc', heq'⟩ :=
+      exists_coords_weierstrassPreparation m q x
+        (fun j => (sheafKn K (m + 1)).presheaf.germ U x hx (g' j)) hg'0
     -- the common degree bound
     set d : ℕ := (∑ j ∈ S.attach, e' j.1 j.2) + 1 with hd
     have hd0 : 0 < d := by omega
@@ -230,7 +255,7 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
             (sec j ⟨e' j hj - 1 - s, by have := hed j hj; omega⟩)) d := by
       intro j hj b hb
       funext t
-      simp only [hpc, dif_pos hj]
+      simp only [hpc, dite_eq_left hj]
       exact map_weierstrassList _ _ _ _ t
     have hmonic : ∀ b (hb : b ∈ V),
         (polyOfCoeff fun t => (sheafKn K m).presheaf.germ V b hb (pc 0 t)).Monic ∧
@@ -255,7 +280,7 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
         congr 1
         funext s
         rw [hTsec j ⟨e' j hj - 1 - s, by have := hed j hj; omega⟩, hwl]
-        simp only [dif_pos hj]
+        simp only [dite_eq_left hj]
         exact weierstrassList_rev (hed j hj) (c' j hj) s
       rw [hlist, polyOfCoeff_weierstrassList (hed j hj),
         ofPoly_weierstrassPolynomial]
@@ -266,7 +291,7 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
       have : (∑ k : Fin d,
           Polynomial.C ((sheafKn K m).presheaf.germ V (projKn ψ x) hxbase (pc j k)) *
             Polynomial.X ^ (k : ℕ)) = 0 := by
-        simp only [hpc, dif_neg hj, Pi.zero_apply, map_zero, zero_mul, Finset.sum_const_zero]
+        simp only [hpc, dite_eq_right hj, Pi.zero_apply, map_zero, zero_mul, Finset.sum_const_zero]
       rw [this, map_zero]
     -- the units, as sections near `x`
     set uval : Fin (q + 1) → MvPowerSeries (Fin (m + 1)) K :=
@@ -306,7 +331,7 @@ theorem isCoherent_sheafKn_succ (m : ℕ) (ih : IsCoherent (sheafKn.{u} K m)) :
       rw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply,
         TopCat.Presheaf.germ_res_apply, map_mul, hsu, hgu]
       by_cases hj : j ∈ S
-      · rw [heq' j hj, hTP j hj, huval]; simp only [dif_pos hj]
+      · rw [heq' j hj, hTP j hj, huval]; simp only [dite_eq_left hj]
       · rw [hSzero j hj, hTP0 j hj, map_zero, mul_zero]
     choose W₁ hW₁ hxW₁ hW₁eq using fun j =>
       exists_res_eq_of_germ_eq (sheafKn K (m + 1)) hxW₀ (g₀ j) (u₀ j * P₀ j) (hgerm j)

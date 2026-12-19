@@ -195,7 +195,8 @@ theorem exists_realizing_swap (I : AnalyticManifold.IdealSheaf M) {m : ℕ}
   set B := ((I.iteratedDeriv (m - 1)).stalkIdeal p).map (taylorHom E ψ e hpe he) with hB_def
   set Î := (I.stalkIdeal p).map (taylorHom E ψ e hpe he) with hÎ_def
   let Ga : MvPowerSeries (Fin n) 𝕜 ≃ₐ[𝕜] MvPowerSeries (Fin n) 𝕜 :=
-    AlgEquiv.ofRingEquiv (f := G) fun c => by
+    AlgEquiv.ofCommutes G fun c => by
+      change G (algebraMap _ _ c) = algebraMap _ _ c
       rw [MvPowerSeries.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
       conv_lhs => rw [← taylorHom_const E ψ e' hpe' he' c]
       rw [hG, taylorHom_const]

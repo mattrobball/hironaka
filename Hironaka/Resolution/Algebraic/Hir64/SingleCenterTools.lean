@@ -13,6 +13,7 @@ import Hironaka.Scheme.BlowUp.Transform.StrictTransform
 import Hironaka.Scheme.BlowUpSequence.StrictTransformIntegral
 import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Operations
+import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
@@ -158,11 +159,11 @@ whole stage: the generic point of `X` is regular and has a point of every stage 
 theorem support_center_ne_top_of_forall_mem_singularLocus (X : Scheme.{u}) [IsReduced X]
     [IrreducibleSpace X] (S : BlowUpSequence X)
     (hcenters : ∀ (i : Fin S.length) (z : S.stage i.castSucc), z ∈ (S.center i).support →
-      S.stageMap i.castSucc z ∈ X.singularLocus) (i : Fin S.length) :
+      S.stageMap i.castSucc z ∈ X.nonRegularLocus) (i : Fin S.length) :
     (S.center i).support ≠ ⊤ := by
   have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
-  have hη : genericPoint X ∉ X.singularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
-  obtain ⟨z, hz⟩ := exists_stage_point_over_of_forall_center_mem S X.singularLocus hcenters
+  have hη : genericPoint X ∉ X.nonRegularLocus := fun h => h isRegularAt_genericPoint_of_isIntegral
+  obtain ⟨z, hz⟩ := exists_stage_point_over_of_forall_center_mem S X.nonRegularLocus hcenters
     (genericPoint X) hη i.castSucc
   intro htop
   have hzc : z ∈ (S.center i).support := by rw [htop]; trivial

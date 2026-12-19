@@ -256,7 +256,9 @@ theorem boundarySeq_le_center_of_codim_le_one (hI : I.IsReduced)
     rw [(S.isIdealSheafOf_center i).2 φ σ hφ a haφ ha,
       ← Hironaka.Manifold.vanishingStalk_zeroSet_eq_span_coord (S.chartAt i) hφ.1 haφ σ
         ((hφ.2 a haφ).mp ha)]
-    exact vanishingStalk_anti (fun x hx => hsub ((hφ.2 x hx.1).mpr hx.2)) a
+    refine vanishingStalk_anti ?_ a
+    intro x hx
+    exact hsub ((hφ.2 x hx.1).mpr hx.2)
   · have htop : (S.center i).stalkIdeal a = ⊤ := by
       by_contra h
       exact ha h
@@ -288,7 +290,7 @@ theorem two_le_codim_or_boundarySeq_le_center_iff (i : Fin S.length) (hne : S.ce
         IsClosedSubmanifold ψ' (S.center i).support c →
           c = 1 ∧ ∀ x, (S.boundarySeq ⊤ i.castSucc).stalkIdeal x ≤ (S.center i).stalkIdeal x := by
   have hne' : (S.center i).support.Nonempty :=
-    Set.nonempty_iff_ne_empty.mpr fun h => hne (IdealSheaf.eq_top_of_support_eq_empty h)
+    Set.ne_empty_iff_nonempty.mp fun h => hne (IdealSheaf.eq_top_of_support_eq_empty h)
   constructor
   · rintro h n' c ψ' hc hC
     have hcod : S.codim i = c := (S.isClosedSubmanifold_center i).codim_eq_of_nonempty hC hne'

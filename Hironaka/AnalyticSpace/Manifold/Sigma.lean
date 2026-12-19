@@ -21,8 +21,9 @@ summands.
 
 * `contMDiffAt_sigmaMk_comp_iff`: a map into a summand is `C^n` iff its composite with the inclusion
   `Sigma.mk i` into the disjoint union is: in the lifted charts of the disjoint union
-  (`ChartedSpace.sigma_chartAt`) the inclusion reads as the identity, so both sides unfold to the
-  same `ContDiffWithinAt` (the family version of Mathlib's `ContMDiff.inl`, in both directions).
+  (`ChartedSpace.hironaka_sigma_chartAt`) the inclusion reads as the identity, so both sides unfold
+  to the same `ContDiffWithinAt` (the family version of Mathlib's `ContMDiff.inl`, in both
+  directions).
 * `isOpenImmersion_ofManifoldHom_sigmaMk`: `Sp(Sigma.mk i)` is an open immersion: the base map is
   the open embedding `Sigma.mk i`, and an analytic function on an open subset of the image of `M i`
   is the same as an analytic function on the corresponding open subset of `M i` (the argument of
@@ -71,7 +72,7 @@ summand, is the extended chart of the summand. -/
 theorem extChartAt_sigma_mk [Nonempty H] {i : ι} (x y : M i) :
     extChartAt I (⟨i, x⟩ : Σ j, M j) ⟨i, y⟩ = extChartAt I x y := by
   change I (chartAt H (⟨i, x⟩ : Σ j, M j) ⟨i, y⟩) = I (chartAt H x y)
-  rw [ChartedSpace.sigma_chartAt]
+  rw [ChartedSpace.hironaka_sigma_chartAt]
   exact congrArg I (OpenPartialHomeomorph.lift_openEmbedding_apply _ _)
 
 /-- A map into a summand is `C^n` at a point iff its composite with the inclusion into the disjoint
@@ -132,7 +133,7 @@ instance isOpenImmersion_ofManifoldHom_sigmaMk (i : ι) :
       refine ⟨⟨g ∘ b.symm, ContMDiff.comp hg ?_⟩, Subtype.ext <| funext fun _ => ?_⟩
       · refine (contMDiff_subtypeVal_comp_iff' _).mp ?_
         rw [← contMDiff_sigmaMk_comp_iff (I := 𝓘(K, E))]
-        convert! contMDiff_subtype_val
+        convert! contMDiff_subtypeVal
         funext x
         exact congr($(b.apply_symm_apply x).1)
       · change g _ = _

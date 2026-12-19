@@ -105,7 +105,7 @@ theorem IsSncDivisorSet.restrictOpen {X : AnalyticSpace.{u} K} {Z : Set X}
   -- the image open of `X|V` and the chart
   let U' : Opens (X.restrictOpen V) :=
     ⟨Subtype.val ⁻¹' range (KLocallyRingedSpace.Hom.toFun c'),
-      (isOpen_range_toFun c').preimage continuous_subtype_val⟩
+      (isOpen_range_toFun c').preimage continuous_subtypeVal⟩
   have hoU' : LocallyRingedSpace.IsOpenImmersion
       (ofRestrict (X.restrictOpen V).toKLocallyRingedSpace U').1 := inferInstance
   have hoV : LocallyRingedSpace.IsOpenImmersion (ofRestrict X.toKLocallyRingedSpace V₀).1 :=

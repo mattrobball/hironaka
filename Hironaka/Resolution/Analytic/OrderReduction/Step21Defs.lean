@@ -45,7 +45,7 @@ namespace HypersurfaceFamily
 variable {M : Type u} (F : HypersurfaceFamily M) (hF : Finite {j // F.hyp j ≠ ∅})
 
 /-- The finite set of nonempty members of a family with finitely many of them. -/
-def nonemptyFinset : Finset F.ι := (Set.finite_coe_iff.mp hF).toFinset
+def nonemptyFinset : Finset F.ι := ((Set.finite_coe_iff (s := {j | F.hyp j ≠ ∅})).mp hF).toFinset
 
 theorem mem_nonemptyFinset (j : F.ι) : j ∈ F.nonemptyFinset hF ↔ F.hyp j ≠ ∅ :=
   Set.Finite.mem_toFinset _

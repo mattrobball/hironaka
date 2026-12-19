@@ -115,7 +115,7 @@ theorem exists_smul_preservesIdeal (M : Submonoid A) [IsLocalization M B] {J : I
     exact Ideal.mul_mem_left _ _ hj
   choose! m hm using key
   refine ⟨∏ g ∈ T, m g, (Derivation.preservesIdeal_span_iff _ _).mpr fun g hg => ?_⟩
-  rw [Derivation.smul_apply, smul_eq_mul, Submonoid.coe_finsetProd,
+  rw [_root_.smul_apply, smul_eq_mul, Submonoid.coe_finsetProd,
     ← Finset.mul_prod_erase T (fun g => (m g : A)) hg, mul_comm (m g : A), mul_assoc]
   exact Ideal.mul_mem_left _ _ (hm g (Ideal.subset_span hg))
 
@@ -133,7 +133,7 @@ theorem logDerivative_map_le (M : Submonoid A) [IsLocalization M B]
     intro f hf
     have h1 : algebraMap A B (((m : A) • δ) f) =
         algebraMap A B ((m * s : M) : A) * δ' (algebraMap A B f) := by
-      simp only [Derivation.smul_apply, smul_eq_mul, map_mul, Submonoid.coe_mul, hδ f, mul_assoc]
+      simp only [_root_.smul_apply, smul_eq_mul, map_mul, Submonoid.coe_mul, hδ f, mul_assoc]
     rw [← Ideal.unit_mul_mem_iff_mem _ hu, ← h1]
     exact Ideal.mem_map_of_mem _ (derivation_apply_mem_logDerivative hm hf)
   change x ∈ Ideal.span (algebraMap A B '' (I : Set A)) at hx

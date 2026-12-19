@@ -78,7 +78,7 @@ def support : TopCat.{u} := TopCat.of J.support
 
 /-- The inclusion of the support into `X`. -/
 @[implicit_reducible]
-def ιTop : support X J ⟶ X.toTopCat := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+def ιTop : support X J ⟶ X.toTopCat := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- The preimage in the support of an open subset of `X`. -/
 abbrev preimage (W : Opens X) : Opens (support X J) := (Opens.map (ιTop X J)).obj W

@@ -333,7 +333,7 @@ theorem exists_gluedMembers_resolutionOn (h : D.ResolutionGluesOn bed)
   · change LocallyFinite fun σ => IdealSheaf.support (AnalyticSpace.QuotientSpace.comap ρ.1
         (H σ))
     simp only [hsupp']
-    exact hfin.preimage_continuous continuous_subtype_val
+    exact hfin.preimage_continuous continuous_subtypeVal
   · change (⋃ σ, IdealSheaf.support (AnalyticSpace.QuotientSpace.comap ρ.1
         (H σ))) = _
     simp only [hsupp']

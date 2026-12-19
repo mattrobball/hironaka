@@ -43,14 +43,14 @@ variable {K : Type} [RCLike K] {X Y : AnalyticSpace.{u} K} {U : Set X} {V : Set 
 
 /-- The preimage in `X` of a set `S ⊆ Y` under
 `φ : X|U → Y|V`: the points of `U` whose image lies in `S`. -/
-def Hom.preimageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (S : Set Y) : Set X :=
+noncomputable def Hom.preimageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (S : Set Y) : Set X :=
   Subtype.val '' (KLocallyRingedSpace.Hom.toFun φ ⁻¹' (Subtype.val ⁻¹' S))
 
 /-- The preimage of an open is open (`Subtype.val` is an open map on the open subspace). -/
 theorem Hom.isOpen_preimageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (S : Set Y)
     (hS : IsOpen S) : IsOpen (Hom.preimageOpen φ S) :=
   (openOf X U).isOpen.isOpenEmbedding_subtypeVal.isOpenMap _
-    ((hS.preimage continuous_subtype_val).preimage (KLocallyRingedSpace.Hom.continuous_toFun φ))
+    ((hS.preimage continuous_subtypeVal).preimage (KLocallyRingedSpace.Hom.continuous_toFun φ))
 
 /-- The preimage lies in `U`. -/
 theorem Hom.preimageOpen_subset (φ : X.restrictSet U ⟶ Y.restrictSet V) (hU : IsOpen U)
@@ -65,7 +65,7 @@ theorem Hom.mem_preimageOpen_iff (φ : X.restrictSet U ⟶ Y.restrictSet V) (S :
   ⟨fun ⟨p, hp, hpx⟩ => ⟨p, hpx, hp⟩, fun ⟨p, hpx, hp⟩ => ⟨p, hp, hpx⟩⟩
 
 /-- The image in `Y` of a set `P ⊆ X` under `φ : X|U → Y|V`. -/
-def Hom.imageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (P : Set X) : Set Y :=
+noncomputable def Hom.imageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (P : Set X) : Set Y :=
   Subtype.val '' (KLocallyRingedSpace.Hom.toFun φ '' (Subtype.val ⁻¹' P))
 
 /-- The image of an open under an isomorphism is open (the underlying homeomorphism
@@ -81,7 +81,7 @@ theorem Hom.isOpen_imageOpen (φ : X.restrictSet U ⟶ Y.restrictSet V) (hφ : I
       funext fun x => by rw [KLocallyRingedSpace.KIso.homeomorph_apply, asIso_hom]
     rwa [hfun] at he
   exact (openOf Y V).isOpen.isOpenEmbedding_subtypeVal.isOpenMap _
-    (hmap _ (hP.preimage continuous_subtype_val))
+    (hmap _ (hP.preimage continuous_subtypeVal))
 
 /-- The image lies in `V`. -/
 theorem Hom.imageOpen_subset (φ : X.restrictSet U ⟶ Y.restrictSet V) (hV : IsOpen V)

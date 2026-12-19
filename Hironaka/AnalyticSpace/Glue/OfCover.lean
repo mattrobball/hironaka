@@ -66,5 +66,5 @@ noncomputable def AnalyticSpace.ofOpenCover (Y : KLocallyRingedSpace.{u} K) [T2S
         (KIso.homeomorph (e i)).symm.surjective.range_eq, Set.image_univ]
       exact Subtype.range_coe
     rw [← hrange]
-    exact isSigmaCompact_range (continuous_subtype_val.comp (KIso.homeomorph (e i)).symm.continuous)
+    exact isSigmaCompact_range (continuous_subtypeVal.comp (KIso.homeomorph (e i)).symm.continuous)
 

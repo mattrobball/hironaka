@@ -141,8 +141,8 @@ theorem comap_modelWP_modelChart (P : Ideal R4) (j : Fin 4) :
     exact isInvertible_pow (isInvertible_specIdealSheaf_span_singleton hX) 2
   rw [modelWP, colon_comap_of_flat _ _
       (isInvertible_pow (affineBlowUp.isInvertible_exceptionalIdeal _) 2),
-    comap_pow, comap_comap_modelChart, comap_exceptionalIdeal_modelChart', ← specIdealSheaf_pow,
-    specIdealSheaf_colon _ _ hinv]
+    hironaka_comap_pow, comap_comap_modelChart, comap_exceptionalIdeal_modelChart',
+    ← specIdealSheaf_pow, specIdealSheaf_colon _ _ hinv]
 
 /-- The image of a two-generator ideal under a chart substitution: the `ℚ[x, y, z, w]` instance of
 `Ideal.map_span_pair`. -/
@@ -256,13 +256,13 @@ theorem weakTransform_comap_stepMap (f : Y ⟶ Spec (.of ℚ)) (n : ℕ) [Smooth
   have h1 : (IY.markedTransform ZY 2).comap (Hom.blowUpMap ι ZY) =
       (IY.comap ι).markedTransform (ZY.comap ι) 2 := by
     rw [markedTransform_eq_colon, markedTransform_eq_colon,
-      colon_comap_of_flat _ _ (isInvertible_pow hE 2), comap_pow,
+      colon_comap_of_flat _ _ (isInvertible_pow hE 2), hironaka_comap_pow,
       ← comap_comp IY (Hom.blowUpMap ι ZY) ZY.blowUpπ, blowUpMap_π, comap_comp,
       exceptionalDivisor_comap]
   rw [weakTransform_eq_markedTransform_of_smooth f n ZY IY hord, stepMap, comap_comp, comap_comp,
     h1, comap_markedTransform_eqToHom hZ.symm, hI, markedTransform_eq_colon,
     comap_colon_of_isIso,
-    comap_pow, comap_comap_blowUpSpecIso_inv, comap_exceptionalDivisor_inv]
+    hironaka_comap_pow, comap_comap_blowUpSpecIso_inv, comap_exceptionalDivisor_inv]
 
 /-- If the order-`2` locus of `IY` is the chart origin `ι 0`, the centre is supported there, and
 the chart hypotheses on `V(P)` hold (no prime of a chart other than `j₀` contains the derivative of
@@ -624,6 +624,10 @@ instance isOpenImmersion_chartTwo : IsOpenImmersion chartTwo := by
 /-- Kollár's `q` is the origin of the `z`-chart. -/
 theorem chartTwo_origin : chartTwo (origin ℚ 4) = qB := Scheme.Hom.comp_apply _ _ _
 
+-- The hypothesis `Smooth` of one fixed morphism is that of
+-- `weakTransform_eq_markedTransform_of_smooth`; Mathlib's `concreteInstances` linter asks for a
+-- global instance instead, which would change the statement.
+set_option linter.concreteInstances false in
 /-- On the `z`-chart the weak transform `I₁` is `V(K_z)`. -/
 theorem comap_weakTransform_chartTwo
     [Smooth ((specIdealSheaf c44).subschemeι ≫ affineSpaceToSpec ℚ 4)]

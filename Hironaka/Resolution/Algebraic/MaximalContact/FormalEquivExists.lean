@@ -173,7 +173,7 @@ theorem exists_formalAutomorphism {d : ℕ} (x₁ x₁' : X.presheaf.stalk p)
   let g : MvPowerSeries (Fin (d + 1)) (ResidueField (X.presheaf.stalk p))
       ≃ₐ[ResidueField (X.presheaf.stalk p)]
         MvPowerSeries (Fin (d + 1)) (ResidueField (X.presheaf.stalk p)) :=
-    AlgEquiv.ofRingEquiv (f := g₀.toRingEquiv) fun a => by
+    AlgEquiv.ofCommutes g₀.toRingEquiv fun a => by
       change g₀ (algebraMap _ _ a) = algebraMap _ _ a
       rw [MvPowerSeries.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]
       exact hg₀C a

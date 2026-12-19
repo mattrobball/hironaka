@@ -115,7 +115,8 @@ theorem blowUp.exists_powIso (m : ℕ) (hm : 1 ≤ m) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hm
   rw [pow_succ']
   have hinv : ((I ^ k).comap (blowUpπ I)).IsInvertible := by
-    rw [comap_pow]; exact Scheme.IdealSheafData.isInvertible_pow (blowUp.isInvertible_comap_π I) k
+    rw [hironaka_comap_pow]; exact Scheme.IdealSheafData.isInvertible_pow
+      (blowUp.isInvertible_comap_π I) k
   have : IsIso (blowUpπ ((I ^ k).comap (blowUpπ I))) := blowUp.isIso_π_of_isInvertible _ hinv
   obtain ⟨e₁, he₁, -⟩ := blowUp.exists_mulIso I (I ^ k)
   set e : blowUp (I * I ^ k) ≅ blowUp I :=
@@ -125,7 +126,7 @@ theorem blowUp.exists_powIso (m : ℕ) (hm : 1 ≤ m) :
     rw [← he₁, Iso.inv_hom_id_assoc]
   refine ⟨e, he, fun ψ hψ => ?_⟩
   have h := blowUp.isInvertible_comap_π (I * I ^ k)
-  rw [comap_mul] at h
+  rw [hironaka_comap_mul] at h
   exact blowUp.hom_ext I (blowUpπ (I * I ^ k)) (IsInvertible.of_mul h).1 ψ e.hom hψ he
 
 end AlgebraicGeometry.Scheme.IdealSheafData

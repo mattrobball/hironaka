@@ -59,7 +59,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.isLocallyNoetherian_of_field [Locall
     IsLocallyNoetherian X := by
   refine isLocallyNoetherian_of_affine_cover (S := fun U : X.affineOpens => U)
     (iSup_affineOpens_eq_top X) fun U => ?_
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   have := f.finiteType_sectionsAlgebra U.2
   exact Algebra.FiniteType.isNoetherianRing k Γ(X, U.1)
 

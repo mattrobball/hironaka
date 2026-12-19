@@ -99,7 +99,7 @@ theorem comap_composite_eq_markedTransformSeq_last_mul_prod :
     have h0 := h ⟨0, Nat.succ_pos _⟩
     change (D.comap (eqToHom (stage_zero rest) ≫ D.blowUpπ)) ^ m ∣
       I.comap (eqToHom (stage_zero rest) ≫ D.blowUpπ) at h0
-    rw [comap_comp, comap_comp, ← comap_pow] at h0
+    rw [comap_comp, comap_comp, ← hironaka_comap_pow] at h0
     have hdvd : D.exceptionalDivisor ^ m ∣ I.comap D.blowUpπ :=
       dvd_of_comap_eqToHom_dvd (stage_zero rest) h0
     have hstep : I.comap D.blowUpπ = D.exceptionalDivisor ^ m * I.markedTransform D m :=
@@ -117,7 +117,7 @@ theorem comap_composite_eq_markedTransformSeq_last_mul_prod :
     have hzero' : (D.exceptionalDivisor.comap (eqToHom (stage_zero rest)) ^ m).comap
         (rest.stageMapBetween (Fin.last _) 0 (Fin.zero_le _)) =
         (D.exceptionalDivisor ^ m).comap rest.composite := by
-      rw [← comap_pow, ← comap_comp, stageMapBetween_zero_comp_eqToHom]
+      rw [← hironaka_comap_pow, ← comap_comp, stageMapBetween_zero_comp_eqToHom]
       rfl
     have hzero : ((cons X D rest).exceptionalAt (0 : Fin (rest.length + 1)) ^ m).comap
         ((cons X D rest).stageMapBetween (Fin.last _) (Fin.succ (0 : Fin (rest.length + 1)))
@@ -133,7 +133,7 @@ theorem comap_composite_eq_markedTransformSeq_last_mul_prod :
       (cons X D rest).markedTransformSeq I m (Fin.last _) *
         ∏ j : Fin (rest.length + 1), ((cons X D rest).exceptionalAt j ^ m).comap
           ((cons X D rest).stageMapBetween (Fin.last _) j.succ (Fin.le_last _))
-    rw [Fin.prod_univ_succ, comap_comp, hstep, comap_mul, ih]
+    rw [Fin.prod_univ_succ, comap_comp, hstep, hironaka_comap_mul, ih]
     refine (mul_left_comm _ _ _).trans ?_
     exact congrArg (fun J : ((cons X D rest).stage (Fin.last _)).IdealSheafData =>
       (cons X D rest).markedTransformSeq I m (Fin.last _) *

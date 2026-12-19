@@ -86,7 +86,7 @@ theorem mem_imageDiff {V : Opens X} {y : C.Y} :
 /-- `f(U ∖ V)` is closed in `Y`: `f(U)` is closed and `f(U ∩ V)` is open in it. -/
 theorem isClosed_imageDiff (V : Opens X) : IsClosed (C.imageDiff V) := by
   have hV : IsOpen {u : X.restrictOpen U | u.1 ∈ V} :=
-    V.isOpen.preimage continuous_subtype_val
+    V.isOpen.preimage continuous_subtypeVal
   obtain ⟨O, hO, hOeq⟩ := (C.isEmbedding.isInducing.isOpen_iff).mp hV
   have heq : C.imageDiff V = Set.range (KLocallyRingedSpace.Hom.toFun C.f) ∩ Oᶜ := by
     ext y
@@ -224,7 +224,7 @@ def restrictLe (V : Opens X) (hV : V ≤ U) : Complexification (X.restrictOpen V
   f := C.restrictLeHom V hV
   isClosed_range := by
     rw [C.range_toFun_restrictLeHom V hV]
-    exact C.isClosed_range.preimage continuous_subtype_val
+    exact C.isClosed_range.preimage continuous_subtypeVal
   isEmbedding := by
     rw [C.toFun_restrictLeHom V hV]
     exact (C.isEmbedding_restrictFun V).comp

@@ -6,13 +6,15 @@ Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 module
 
 public import Hironaka.Scheme.IdealSheaf.Defs
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import Hironaka.Scheme.BlowUp.Transform
 
 /-!
 # Colon ideals of comaximal ideal sheaves
 
-Ideal sheaves with disjoint supports are comaximal (`sup_eq_top_of_disjoint_support`), the product
-of comaximal ideal sheaves is their intersection (`mul_eq_inf_of_sup_eq_top`), and the colon of the
+Ideal sheaves with disjoint supports are comaximal (Tau Ceti's `sup_eq_top_iff_disjoint_support`),
+the product of comaximal ideal sheaves is their intersection (`mul_eq_inf_of_sup_eq_top`), and the
+colon of the
 product by one factor is the other (`colon_mul_left_of_sup_eq_top`: `(I · J) : I = J` when
 `I + J = 𝒪`, since `x · I ⊆ I · J ⊆ J` and `x = x·a + x·b` for `1 = a + b`). Everything is proved
 sectionwise on the affine opens, through `ideal_sup`, `ideal_mul`, `le_def` and the colon
@@ -36,11 +38,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} (I J : X.IdealSheafData)
 
-/-- Ideal sheaves with disjoint supports are comaximal: `supp (I ⊔ J) = supp I ⊓ supp J = ∅`. -/
-theorem sup_eq_top_of_disjoint_support (h : Disjoint I.support J.support) : I ⊔ J = ⊤ := by
-  rw [← support_eq_bot_iff, support_sup]
-  exact disjoint_iff.mp h
-
 /-- On every affine open, comaximal ideal sheaves have comaximal ideals of sections. -/
 theorem ideal_sup_eq_top_of_sup_eq_top (h : I ⊔ J = ⊤) (U : X.affineOpens) :
     I.ideal U ⊔ J.ideal U = ⊤ := by
@@ -49,11 +46,12 @@ theorem ideal_sup_eq_top_of_sup_eq_top (h : I ⊔ J = ⊤) (U : X.affineOpens) :
   exact this
 
 /-- The product of comaximal ideal sheaves is their intersection (Mathlib's
-`Ideal.mul_eq_inf_of_coprime` on every affine open). -/
+`Ideal.mul_eq_inf_of_isCoprime` on every affine open). -/
 theorem mul_eq_inf_of_sup_eq_top (h : I ⊔ J = ⊤) : I * J = I ⊓ J := by
   ext U : 2
   rw [ideal_mul, ideal_inf, Pi.mul_apply, Pi.inf_apply]
-  exact Ideal.mul_eq_inf_of_coprime (ideal_sup_eq_top_of_sup_eq_top I J h U)
+  exact Ideal.mul_eq_inf_of_isCoprime
+    (Ideal.isCoprime_iff_sup_eq.mpr (ideal_sup_eq_top_of_sup_eq_top I J h U))
 
 /-- The colon of the product by the first factor is the second, for comaximal ideal sheaves:
 `(I · J) : I = J`. -/

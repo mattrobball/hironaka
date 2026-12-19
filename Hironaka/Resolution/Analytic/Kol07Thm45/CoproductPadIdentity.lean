@@ -533,7 +533,7 @@ theorem contMDiff_padRestrictMap :
       ((Subtype.val : (D.padAlongData σ).sigmaAmbient.restrict ((D.padAlongData σ).ambImage Wp) →
         (D.padAlongData σ).sigmaAmbient) ∘ D.padRestrictMap σ Wp) p :=
     (((D.isClosedSubmanifold_sigmaPadSlice σ).inclusionMap.contMDiff.comp
-      (D.sigmaPadSliceDiffeomorph σ).contMDiff).comp contMDiff_subtype_val).contMDiffAt
+      (D.sigmaPadSliceDiffeomorph σ).contMDiff).comp contMDiff_subtypeVal).contMDiffAt
   exact (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff
     (P := ContDiffWithinAtProp 𝓘(𝕜, Fin D.n → 𝕜) 𝓘(𝕜, Fin n' → 𝕜) ω) _ univ p).mp hval
 
@@ -566,6 +566,75 @@ theorem restrictOpens_eq_pullback_padRestrictMap :
   exact IdealSheaf.pullback_congr _ _ _ (funext fun _ => rfl)
 
 /-! #### The core: the order isomorphism and the isomorphism of the coproduct local resolutions -/
+
+private theorem hasOnlyNormalCrossingsWith_boundarySeq_top_seqOn {n : ℕ}
+    {M : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} (bed : BEDanFamStar.{u} 𝕜)
+    (hbed : bed.IsEmbeddedDesing) (T : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) M)
+    (hT : DomBEDan 𝕜 T) (U : Opens M) (hU : IsCompact (closure (U : Set M)))
+    (i : Fin (bed.seqOn T hT U hU).toSuccession.length) :
+    ((bed.seqOn T hT U hU).toSuccession.boundarySeq (⊤) i.castSucc).HasOnlyNormalCrossingsWith
+      ((bed.seqOn T hT U hU).toSuccession.center i) := by
+  have h1 := hbed.1 n T hT U hU
+  have h := FiniteSuccession.hasOnlyNormalCrossingsWith_boundarySeq_of_forall_hasSncWith
+    (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (bed.seqOn T hT U hU).toSuccession
+    (HypersurfaceFamily.isSnc_empty (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)))
+    (fun i => h1.2.1 i) (i.1 + 1) i (Nat.lt_succ_self _)
+  rw [HypersurfaceFamily.idealSheaf_empty (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜))] at h
+  exact h
+
+private theorem isIso_homOfPullbackEq_inclusionMap_comp_diffeomorph {n n' s : ℕ}
+    {M_P : AnalyticManifold.{u} 𝕜 (Fin n' → 𝕜)}
+    {M_S : AnalyticManifold.{u} 𝕜 (Fin (n' - s) → 𝕜)}
+    {M_L : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} {S_r : Set M_P}
+    (hS_r : IsClosedSubmanifold (ContinuousLinearEquiv.refl 𝕜 (Fin n' → 𝕜)) S_r s)
+    (G₁ : Diffeomorph 𝓘(𝕜, Fin (n' - s) → 𝕜) 𝓘(𝕜, Fin (n' - s) → 𝕜) M_S hS_r.toAnalyticManifold ω)
+    (G₀ : Diffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin (n' - s) → 𝕜) M_L M_S ω)
+    {J_P : AnalyticManifold.IdealSheaf M_P} {J_S : AnalyticManifold.IdealSheaf M_S}
+    {J_L : AnalyticManifold.IdealSheaf M_L} (hle : hS_r.idealSheaf ≤ J_P)
+    (hideal : J_S = J_P.pullback (⇑hS_r.inclusionMap ∘ ⇑G₁)
+      (hS_r.inclusionMap.contMDiff.comp G₁.contMDiff))
+    (hG₀ideal : J_L = J_S.pullback ⇑G₀ G₀.contMDiff)
+    (hG' : J_L = J_P.pullback (⇑hS_r.inclusionMap ∘ (⇑G₁ ∘ ⇑G₀))
+      (hS_r.inclusionMap.contMDiff.comp (G₁.contMDiff.comp G₀.contMDiff))) :
+    @IsIso (AnalyticSpace.{u} 𝕜) _ _ _
+      (IdealSheaf.homOfPullbackEq (⇑hS_r.inclusionMap ∘ (⇑G₁ ∘ ⇑G₀))
+        (hS_r.inclusionMap.contMDiff.comp (G₁.contMDiff.comp G₀.contMDiff)) hG') := by
+  have hideal' : J_S = (J_P.pullback ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff).pullback
+      ⇑G₁ G₁.contMDiff :=
+    hideal.trans (IdealSheaf.pullback_pullback _ _ _ _ _).symm
+  let m₁ : IdealSheaf.toAnalyticSpace J_L ⟶ IdealSheaf.toAnalyticSpace J_S :=
+    IdealSheaf.homOfPullbackEq ⇑G₀ G₀.contMDiff hG₀ideal
+  let mI : IdealSheaf.toAnalyticSpace
+      (J_P.pullback ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff) ⟶
+      IdealSheaf.toAnalyticSpace J_P :=
+    IdealSheaf.homOfPullbackEq ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff rfl
+  let mG : IdealSheaf.toAnalyticSpace J_S ⟶
+      IdealSheaf.toAnalyticSpace
+        (J_P.pullback ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff) :=
+    IdealSheaf.homOfPullbackEq ⇑G₁ G₁.contMDiff hideal'
+  have hm₁ : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ m₁ :=
+    isIso_homOfPullbackEq_of_diffeomorph G₀ hG₀ideal
+  have hmI : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ mI :=
+    isIso_homOfPullbackEq_inclusionMap hS_r hle rfl
+  have hmG : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ mG :=
+    isIso_homOfPullbackEq_of_diffeomorph G₁ hideal'
+  have hφ : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ ((m₁ ≫ mG) ≫ mI) :=
+    @IsIso.comp_isIso (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _
+      (@IsIso.comp_isIso (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _ hm₁ hmG) hmI
+  have hmid : J_L = (J_P.pullback ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff).pullback
+      (⇑G₁ ∘ ⇑G₀) (G₁.contMDiff.comp G₀.contMDiff) :=
+    hG₀ideal.trans
+      ((congrArg (fun K : AnalyticManifold.IdealSheaf _ => K.pullback ⇑G₀ G₀.contMDiff)
+        hideal').trans (IdealSheaf.pullback_pullback _ _ _ _ _))
+  have hφ'eq : IdealSheaf.homOfPullbackEq (⇑hS_r.inclusionMap ∘ (⇑G₁ ∘ ⇑G₀))
+      (hS_r.inclusionMap.contMDiff.comp (G₁.contMDiff.comp G₀.contMDiff)) hG' =
+      (m₁ ≫ mG) ≫ mI := by
+    have h1 := IdealSheaf.homOfPullbackEq_comp_fun ⇑G₀ G₀.contMDiff ⇑G₁ G₁.contMDiff hG₀ideal
+      hideal' hmid
+    have h2 := IdealSheaf.homOfPullbackEq_comp_fun (⇑G₁ ∘ ⇑G₀) (G₁.contMDiff.comp G₀.contMDiff)
+      ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff hmid rfl hG'
+    exact h2.symm.trans (congrArg (· ≫ mI) h1.symm)
+  exact hφ'eq ▸ hφ
 
 /-- **The padding identity at the coproduct, its data** ([Kol07, 34.4] at the coproduct slice): an
 order isomorphism of the label sets and an isomorphism `ψ` of the coproduct local resolutions
@@ -634,27 +703,9 @@ theorem exists_padIdentityCore :
     exists_closedSubmanifold_last_pushforwardRestrict_boundary hS
       ((D.padAlongData σ).ambImage Wp) _ (D.padAlongData σ).sigmaTriple.I
       (((bed.fam _).fam _ hT').noEmptyCenters _ _) (D.idealSheaf_sigmaPadSlice_le σ) _ hA
-  have h3 : ∀ i : Fin (bed.seqOn (D.padAlongData σ).sigmaTriple
-      (D.padAlongData σ).domBEDan_sigmaTriple ((D.padAlongData σ).ambImage Wp)
-        hUp).toSuccession.length,
-      ((bed.seqOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-        ((D.padAlongData σ).ambImage Wp) hUp).toSuccession.boundarySeq (⊤)
-          i.castSucc).HasOnlyNormalCrossingsWith
-        ((bed.seqOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-          ((D.padAlongData σ).ambImage Wp) hUp).toSuccession.center i) := by
-    intro i
-    have h1 := hbed.1 n' (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-      ((D.padAlongData σ).ambImage Wp) hUp
-    have h :=
-      FiniteSuccession.hasOnlyNormalCrossingsWith_boundarySeq_of_forall_hasSncWith
-        (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n' → 𝕜))
-        (bed.seqOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-          ((D.padAlongData σ).ambImage Wp) hUp).toSuccession
-        (HypersurfaceFamily.isSnc_empty (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n' → 𝕜)))
-        (fun i => h1.2.1 i) (i.1 + 1) i (Nat.lt_succ_self _)
-    rw [HypersurfaceFamily.idealSheaf_empty (ψ := ContinuousLinearEquiv.refl 𝕜 (Fin n' → 𝕜))] at h
-    exact h
-  have hb3 := hbdry h3
+  have hb3 := hbdry (hasOnlyNormalCrossingsWith_boundarySeq_top_seqOn bed hbed
+    (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
+    ((D.padAlongData σ).ambImage Wp) hUp)
   -- third, the cast leg: the slice run is the datum's run transported along `Φ`
   have hn : D.n ≤ n' := by simpa using Fintype.card_le_of_embedding σ
   have hII' : D.sigmaTriple.I = J.pullback ⇑Φ Φ.contMDiff := by
@@ -693,84 +744,22 @@ theorem exists_padIdentityCore :
         ((bed.seqOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
           ((D.padAlongData σ).ambImage Wp) hUp).toSuccession.totalTransformSeq (Fin.last _)).hyp k)
         (OrderIso.apply_symm_apply o₁ j)))
-  -- fifth, the isomorphism `φ := m₂ ∘ m₁` and `ψ := φ⁻¹`
-  have hideal' : (((bed.fam (n' - (n' - D.n))).fam _ hT').seqOn
-        (hS.preimageOpens ((D.padAlongData σ).ambImage Wp))
-        (hS.isCompact_closure_preimageOpens _ hUp)).toSuccession.strictTransformSubspaceSeq
-        (IdealSheaf.restrict J _) (Fin.last _) =
-      ((bed.lastIdealOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-        ((D.padAlongData σ).ambImage Wp) hUp).pullback ⇑hS_r.inclusionMap
-          hS_r.inclusionMap.contMDiff).pullback ⇑G₁ G₁.contMDiff :=
-    hideal.trans (IdealSheaf.pullback_pullback _ _ _ _ _).symm
-  let m₁ : bed.localResolutionOn D.sigmaTriple D.domBEDan_sigmaTriple
-      (D.ambImage (D.padPreimageOpens σ Wp)) hU ⟶
-      IdealSheaf.toAnalyticSpace
-      ((((bed.fam (n' - (n' - D.n))).fam _ hT').seqOn
-          (hS.preimageOpens ((D.padAlongData σ).ambImage Wp))
-          (hS.isCompact_closure_preimageOpens _ hUp)).toSuccession.strictTransformSubspaceSeq
-        (IdealSheaf.restrict J _) (Fin.last _)) :=
-    IdealSheaf.homOfPullbackEq ⇑G₀ G₀.contMDiff hG₀ideal
-  let mI : IdealSheaf.toAnalyticSpace
-      ((bed.lastIdealOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-          ((D.padAlongData σ).ambImage Wp) hUp).pullback ⇑hS_r.inclusionMap
-        hS_r.inclusionMap.contMDiff) ⟶ bed.localResolutionOn (D.padAlongData σ).sigmaTriple
-      (D.padAlongData σ).domBEDan_sigmaTriple ((D.padAlongData σ).ambImage Wp) hUp :=
-    IdealSheaf.homOfPullbackEq ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff rfl
-  let mG : IdealSheaf.toAnalyticSpace
-      ((((bed.fam (n' - (n' - D.n))).fam _ hT').seqOn
-          (hS.preimageOpens ((D.padAlongData σ).ambImage Wp))
-          (hS.isCompact_closure_preimageOpens _ hUp)).toSuccession.strictTransformSubspaceSeq
-        (IdealSheaf.restrict J _) (Fin.last _)) ⟶
-      IdealSheaf.toAnalyticSpace
-      ((bed.lastIdealOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-          ((D.padAlongData σ).ambImage Wp) hUp).pullback ⇑hS_r.inclusionMap
-        hS_r.inclusionMap.contMDiff) :=
-    IdealSheaf.homOfPullbackEq ⇑G₁ G₁.contMDiff hideal'
-  have hm₁ : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ m₁ :=
-    isIso_homOfPullbackEq_of_diffeomorph G₀ hG₀ideal
-  have hmI : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ mI :=
-    isIso_homOfPullbackEq_inclusionMap hS_r hle rfl
-  have hmG : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ mG :=
-    isIso_homOfPullbackEq_of_diffeomorph G₁ hideal'
-  let φ : bed.localResolutionOn D.sigmaTriple D.domBEDan_sigmaTriple (D.ambImage
-      (D.padPreimageOpens σ
-      Wp)) hU ⟶ bed.localResolutionOn (D.padAlongData σ).sigmaTriple
-      (D.padAlongData σ).domBEDan_sigmaTriple ((D.padAlongData σ).ambImage Wp) hUp :=
-    (m₁ ≫ mG) ≫ mI
-  have hφ : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ φ :=
-    @IsIso.comp_isIso (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _
-      (@IsIso.comp_isIso (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _ hm₁ hmG) hmI
-  -- `φ` as ONE `homOfPullbackEq`, along the composite `incl_{S*_r} ∘ (G₁ ∘ G₀)`
+  -- fifth, the isomorphism `φ' = homOfPullbackEq (incl_{S*_r} ∘ (G₁ ∘ G₀))` and `ψ := φ'⁻¹`
   have hG' : bed.lastIdealOn D.sigmaTriple D.domBEDan_sigmaTriple
         (D.ambImage (D.padPreimageOpens σ Wp)) hU =
       (bed.lastIdealOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
         ((D.padAlongData σ).ambImage Wp) hUp).pullback (⇑hS_r.inclusionMap ∘ (⇑G₁ ∘ ⇑G₀))
         (hS_r.inclusionMap.contMDiff.comp (G₁.contMDiff.comp G₀.contMDiff)) :=
     hG₀ideal.trans
-        ((congrArg (fun K : AnalyticManifold.IdealSheaf _ => K.pullback ⇑G₀ G₀.contMDiff)
-      hideal').trans ((IdealSheaf.pullback_pullback _ _ _ _ _).trans
-        (IdealSheaf.pullback_pullback _ _ _ _ _)))
-  have hmid : bed.lastIdealOn D.sigmaTriple D.domBEDan_sigmaTriple
-        (D.ambImage (D.padPreimageOpens σ Wp)) hU =
-      ((bed.lastIdealOn (D.padAlongData σ).sigmaTriple (D.padAlongData σ).domBEDan_sigmaTriple
-        ((D.padAlongData σ).ambImage Wp) hUp).pullback ⇑hS_r.inclusionMap
-          hS_r.inclusionMap.contMDiff).pullback (⇑G₁ ∘ ⇑G₀) (G₁.contMDiff.comp G₀.contMDiff) :=
-    hG₀ideal.trans
-        ((congrArg (fun K : AnalyticManifold.IdealSheaf _ => K.pullback ⇑G₀ G₀.contMDiff)
-      hideal').trans (IdealSheaf.pullback_pullback _ _ _ _ _))
+      ((congrArg (fun K : AnalyticManifold.IdealSheaf _ => K.pullback ⇑G₀ G₀.contMDiff)
+        hideal).trans (IdealSheaf.pullback_pullback _ _ _ _ _))
   let φ' : bed.localResolutionOn D.sigmaTriple D.domBEDan_sigmaTriple (D.ambImage
-      (D.padPreimageOpens σ
-      Wp)) hU ⟶ bed.localResolutionOn (D.padAlongData σ).sigmaTriple
+      (D.padPreimageOpens σ Wp)) hU ⟶ bed.localResolutionOn (D.padAlongData σ).sigmaTriple
       (D.padAlongData σ).domBEDan_sigmaTriple ((D.padAlongData σ).ambImage Wp) hUp :=
     IdealSheaf.homOfPullbackEq (⇑hS_r.inclusionMap ∘ (⇑G₁ ∘ ⇑G₀))
       (hS_r.inclusionMap.contMDiff.comp (G₁.contMDiff.comp G₀.contMDiff)) hG'
-  have hφ'eq : φ' = φ := by
-    have h1 := IdealSheaf.homOfPullbackEq_comp_fun ⇑G₀ G₀.contMDiff ⇑G₁ G₁.contMDiff hG₀ideal
-      hideal' hmid
-    have h2 := IdealSheaf.homOfPullbackEq_comp_fun (⇑G₁ ∘ ⇑G₀) (G₁.contMDiff.comp G₀.contMDiff)
-      ⇑hS_r.inclusionMap hS_r.inclusionMap.contMDiff hmid rfl hG'
-    exact h2.symm.trans (congrArg (· ≫ mI) h1.symm)
-  have hφ' : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ φ' := hφ'eq ▸ hφ
+  have hφ' : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ φ' :=
+    isIso_homOfPullbackEq_inclusionMap_comp_diffeomorph hS_r G₁ G₀ hle hideal hG₀ideal hG'
   -- the members at the ideal level along the ONE map `incl_{S_r} ∘ (G₁ ∘ G₀)`:
   -- `pullback_idealSheaf_inclusionMap_comp_of_hasSncWithProper` (`he`), then the cast helper at
   -- `G₀`; then the generic member transport along `homOfPullbackEq`

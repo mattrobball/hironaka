@@ -307,7 +307,7 @@ theorem localResolution_hom_ext_over {N : Set (X.restrictSet V)} (hN : IsOpen N)
       exact not_not
     rw [hset]
     exact (E₁.dense_preimage_reg_localResolutionToPiece bed hbed W₁ hW₁).preimage
-      (AnalyticSpace.openOf _ _).isOpen.isOpenMap_subtype_val
+      (AnalyticSpace.openOf _ _).isOpen.isOpenMap_subtypeVal
   have key := eqOn_of_comp_eq_of_dense (T := Subtype.val ⁻¹' (X.restrictSet V).singularLocus)
     hinj hdense isOpen_univ
     (AnalyticSpace.KLocallyRingedSpace.Hom.continuous_toFun ψ₁).continuousOn

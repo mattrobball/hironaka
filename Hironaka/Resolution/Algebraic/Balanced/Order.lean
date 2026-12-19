@@ -131,7 +131,7 @@ theorem IsDBalanced.cosupp_restrict {I : X.IdealSheafData} {m : ℕ} (h : I.IsDB
       rw [ord_eq_ord_stalkIdeal, stalkIdeal_comap, stalkIdeal_eq_top_of_ord_eq_zero h0,
         Ideal.map_top, IsLocalRing.ord_top]
     rw [hcomap] at hs
-    have hm0 : m = 0 := by exact_mod_cast le_zero_iff.mp hs
+    have hm0 : m = 0 := by exact_mod_cast nonpos_iff_eq_zero.mp hs
     simp [hm0]
   · exact hm'
 

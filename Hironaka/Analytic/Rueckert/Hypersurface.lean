@@ -413,7 +413,7 @@ theorem convPolyEval_dvd_of_eventually_of_squarefree {d : ℕ} {c : Fin d → Co
       ⟨y, hy, hne⟩ (by rw [hU]; exact fun z hz => hz.1.1.2)
     have hxδ : dist x 0 < δ₁ := by rw [hU] at hxU; exact Metric.mem_ball.mp hxU.1.1
     exact hx0 (hgood' hxδ hDx k)
-  refine Polynomial.ext fun k => ?_
+  refine AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_
   rw [coeff_zero]
   exact Conv.ext_of_evalSeries_eventuallyEq (g := 0) (by
     filter_upwards [hcoeff k] with y hy

@@ -37,9 +37,9 @@ Write `N` for the exceptional order. Since `(I* : Eⁱ)` increases with `i` and 
 for every `i`, everything reduces to the single inequality `(I* : E^(N+1)) ⊆ (I* : E^N)`: it gives
 `(I* : E^(N+i)) = (I* : E^N)` for all `i` by `colon_colon`, hence `Iˢ = (I* : E^N)`.
 
-On an affine chart `U'` of the blow-up over an affine `U` of `X` with `I(U) = (f)` and
-`E(U') = (e)`, `e` a nonzerodivisor (`E` is invertible), the total transform is `(f*)` with
-`f* = π♯ f` (`ideal_comap_of_le`), and the inequality reads: `u e^(N+1) ∈ (f*) ⇒ u e^N ∈ (f*)`.
+On an affine chart `U'` of the blow-up over an affine `U` of `X` with `I(U) = (f)` and `E(U') =
+(e)`, `e` a nonzerodivisor (`E` is invertible), the total transform is `(f*)` with `f* = π♯ f`
+(`hironaka_ideal_comap_of_le`), and the inequality reads: `u e^(N+1) ∈ (f*) ⇒ u e^N ∈ (f*)`.
 
 * If `U'` misses `F`, then `E(U') = Γ(U')`, `e` is a unit and there is nothing to prove.
 * If `U'` meets `F` and the exceptional order is attained (`E^N ∣ I*`, `E^(N+1) ∤ I*`), then
@@ -322,7 +322,8 @@ theorem ideal_comap_le_pow_succ_of_le (U : X.affineOpens) (U' : B.affineOpens)
     (J.comap π).ideal U' ≤ E.ideal U' ^ (N + 1) := by
   set φ := π.appLE U.1 U'.1 hle with hφ
   have hJ' : (J.comap π).ideal U' = Ideal.span {φ.hom f} := by
-    rw [IdealSheafData.ideal_comap_of_le J π U U' hle, hf, Ideal.map_span, Set.image_singleton]
+    rw [IdealSheafData.hironaka_ideal_comap_of_le J π U U' hle, hf, Ideal.map_span,
+      Set.image_singleton]
   rw [hJ', hEe, Ideal.span_singleton_pow, Ideal.span_singleton_le_span_singleton] at hN ⊢
   obtain ⟨g, hg⟩ := hN
   set res : Γ(B, U') →+* Γ(B, V) := (B.presheaf.map (homOfLE hV).op).hom with hres
@@ -405,7 +406,7 @@ theorem weakTransformAlong_eq_strictTransformAlong_of_locally_principal [IsLocal
       (top_le_iff.mp fun b _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨b, hbU' b⟩) fun b => ?_
     set φ := π.appLE (U b).1 (U' b).1 (hle b) with hφ
     have hJ' : (J.comap π).ideal (U' b) = Ideal.span {φ.hom (f b)} := by
-      rw [IdealSheafData.ideal_comap_of_le J π (U b) (U' b) (hle b), hf b, Ideal.map_span,
+      rw [IdealSheafData.hironaka_ideal_comap_of_le J π (U b) (U' b) (hle b), hf b, Ideal.map_span,
         Set.image_singleton]
     -- `E ^ c ∣ J*` gives `e ^ c ∣ π♯ f` on the chart
     have hdvd : ∀ c, E ^ c ∣ J.comap π → e b ^ c ∣ φ.hom (f b) := fun c hc => by

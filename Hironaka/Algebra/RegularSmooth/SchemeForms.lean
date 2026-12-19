@@ -19,7 +19,7 @@ ring statements of this directory into statements about a scheme `X` locally of 
 field `k`, `f : X ⟶ Spec k`. *Regularity* (the last sentence of [Sta, Tag 00TT]): a point `x` of
 the smooth locus of `f` is a regular point, because on an affine open `U ∋ x` with prime `𝔮` of
 `x`, `x ∈ f.smoothLocus` means `Γ(X, U)` is smooth at `𝔮` over `k`
-(`mem_smoothLocus_iff_isSmoothAt`), `Γ(X, U)` is of finite type over `k`, so `Γ(X, U)_𝔮` is
+(`hironaka_mem_smoothLocus_iff_isSmoothAt`), `Γ(X, U)` is of finite type over `k`, so `Γ(X, U)_𝔮` is
 regular (`SmoothImpliesRegular.lean`), and `Γ(X, U)_𝔮 ≅ 𝒪_{X,x}`
 (`isRegularAt_iff_isRegularLocalRing_localization`). *Dimension* ([Sta, Tag 0A21, (10)]): if `f`
 is smooth of relative dimension `n`, every `x` has an affine open `V ∋ x` on which `Γ(X, V)` is
@@ -48,10 +48,10 @@ theorem Scheme.isRegularAt_of_mem_smoothLocus (f : X ⟶ Spec (.of k)) [LocallyO
     {x : X} (hx : x ∈ f.smoothLocus) : X.IsRegularAt x := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  let := f.sectionsAlgebra U
+  let := f.hironaka_sectionsAlgebra U
   have : Algebra.FiniteType k Γ(X, U) := f.finiteType_sectionsAlgebra hU
   have : Algebra.IsSmoothAt k (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=
-    (f.mem_smoothLocus_iff_isSmoothAt hU hxU).mp hx
+    (f.hironaka_mem_smoothLocus_iff_isSmoothAt hU hxU).mp hx
   rw [Scheme.isRegularAt_iff_isRegularLocalRing_localization hU hxU]
   exact Algebra.IsSmoothAt.isRegularLocalRing (k := k) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
 
@@ -62,7 +62,7 @@ base ring `Γ(Spec k, ⊤)` replaced by `k` along `Scheme.ΓSpecIso`). -/
 theorem Scheme.Hom.exists_affineOpen_isStandardSmoothOfRelativeDimension (f : X ⟶ Spec (.of k))
     (n : ℕ) [SmoothOfRelativeDimension n f] (x : X) :
     ∃ (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V),
-      letI := f.sectionsAlgebra V
+      letI := f.hironaka_sectionsAlgebra V
       Algebra.IsStandardSmoothOfRelativeDimension n k Γ(X, V) := by
   obtain ⟨U', hU', V, hV, hxV, e, hstd⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
@@ -74,7 +74,7 @@ theorem Scheme.Hom.exists_affineOpen_isStandardSmoothOfRelativeDimension (f : X 
     exact e hxV
   subst hU'top
   refine ⟨V, hV, hxV, ?_⟩
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   have := (RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := n)).2
     (f.appLE ⊤ V e).hom (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv hstd
   exact this
@@ -90,7 +90,7 @@ theorem Scheme.ringKrullDim_stalk_add_trdeg_residueField_of_smoothOfRelativeDime
         WithBot ℕ∞) = n := by
   let := f.stalkAlgebra x
   obtain ⟨V, hV, hxV, hstd⟩ := f.exists_affineOpen_isStandardSmoothOfRelativeDimension n x
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   let := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
   have := hV.isLocalization_stalk ⟨x, hxV⟩
   have := f.isScalarTower_sectionsAlgebra_stalk V hxV
@@ -110,7 +110,7 @@ theorem Scheme.ringKrullDim_stalk_of_smoothOfRelativeDimension_of_isClosed [Perf
     (hx : IsClosed ({x} : Set X)) :
     ringKrullDim (X.presheaf.stalk x) = n := by
   obtain ⟨V, hV, hxV, hstd⟩ := f.exists_affineOpen_isStandardSmoothOfRelativeDimension n x
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   let := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
   have := hV.isLocalization_stalk ⟨x, hxV⟩
   set 𝔮 := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal

@@ -92,11 +92,12 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-- `I ⊆ D(I)` ([Kol07, (73.2)]). -/
 theorem le_derivative (I : X.IdealSheafData) : I ≤ derivative f I :=
-  le_ofIdeals_iff.mpr fun U => letI := f.sectionsAlgebra U.1; Ideal.le_derivative (I.ideal U)
+  le_ofIdeals_iff.mpr fun U =>
+    letI := f.hironaka_sectionsAlgebra U.1; Ideal.le_derivative (I.ideal U)
 
 /-- `D` is monotone. -/
 theorem derivative_mono {I J : X.IdealSheafData} (h : I ≤ J) : derivative f I ≤ derivative f J :=
-  ofIdeals_mono fun U => letI := f.sectionsAlgebra U.1; Ideal.derivative_mono (h U)
+  ofIdeals_mono fun U => letI := f.hironaka_sectionsAlgebra U.1; Ideal.derivative_mono (h U)
 
 /-- [Kol07, Lemma 74 (1)]: `Dʳ(Dˢ(I)) = D^{r+s}(I)`. -/
 theorem derivativeIter_derivativeIter (r s : ℕ) (I : X.IdealSheafData) :
@@ -140,8 +141,8 @@ variable [LocallyOfFiniteType f]
 `Hironaka/Scheme/IdealSheaf/Derivative/Sheaf.lean`, iterated). -/
 theorem ideal_derivativeIter (r : ℕ) (I : X.IdealSheafData) (U : X.affineOpens) :
     (derivativeIter f r I).ideal U =
-      letI := f.sectionsAlgebra U.1; Ideal.derivativeIter k r (I.ideal U) := by
-  let _ := f.sectionsAlgebra U.1
+      letI := f.hironaka_sectionsAlgebra U.1; Ideal.derivativeIter k r (I.ideal U) := by
+  let _ := f.hironaka_sectionsAlgebra U.1
   induction r with
   | zero => rfl
   | succ r ih => rw [derivativeIter_succ, ideal_derivative, ih, Ideal.derivativeIter_succ]
@@ -150,7 +151,7 @@ theorem ideal_derivativeIter (r : ℕ) (I : X.IdealSheafData) (U : X.affineOpens
 theorem derivative_sup (I J : X.IdealSheafData) :
     derivative f (I ⊔ J) = derivative f I ⊔ derivative f J := by
   ext U : 2
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   simp only [ideal_derivative f, ideal_sup, Pi.sup_apply, Ideal.derivative_sup]
 
 /-- `D(I + J) = D(I) + D(J)` (the sum of ideal sheaves is their supremum). -/
@@ -163,7 +164,7 @@ theorem derivative_mul_le (I J : X.IdealSheafData) :
     derivative f (I * J) ≤ derivative f I * J + I * derivative f J := by
   change derivative f (I * J) ≤ derivative f I * J ⊔ I * derivative f J
   intro U
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   simp only [ideal_derivative f, ideal_sup, ideal_mul, Pi.sup_apply, Pi.mul_apply]
   exact Ideal.derivative_mul_le _ _
 
@@ -173,7 +174,7 @@ theorem derivativeIter_mul_le (r : ℕ) (I J : X.IdealSheafData) :
     derivativeIter f r (I * J) ≤
       ⨆ i ∈ Finset.range (r + 1), derivativeIter f i I * derivativeIter f (r - i) J := by
   intro U
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   have h : (⨆ i ∈ Finset.range (r + 1), derivativeIter f i I * derivativeIter f (r - i) J).ideal U =
       ⨆ i ∈ Finset.range (r + 1),
         Ideal.derivativeIter k i (I.ideal U) * Ideal.derivativeIter k (r - i) (J.ideal U) := by

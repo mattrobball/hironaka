@@ -86,6 +86,147 @@ open _root_.Manifold
 variable {𝕜 : Type} [RCLike 𝕜] {E : Type v} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] {n : ℕ} (ψ : E ≃L[𝕜] (Fin n → 𝕜)) {M : AnalyticManifold.{u} 𝕜 E}
 
+/-- In a local ring, the rescaled block coordinate `At_i` of the chart index is a unit: otherwise
+`e (1 − At_i t) = 0` with a unit factor. -/
+private theorem isUnit_scaled_of_mem_span {R : Type*} [CommRing R] [IsLocalRing R] {n c : ℕ}
+    (σ : Fin c ↪ Fin n) (i : Fin c) {e : R} (he0 : e ≠ 0) (A a : Fin n → R) (At : Fin c → R)
+    (hAt : ∀ k, At k * e = A (σ k)) (hai : A (σ i) = a (σ i))
+    (hak : ∀ k, k ≠ i → A (σ k) = a (σ i) * a (σ k))
+    (heA : e ∈ Ideal.span (Set.range fun k => A (σ k))) : IsUnit (At i) := by
+  classical
+  by_contra hnot
+  have hmi : At i ∈ maximalIdeal _ :=
+    (IsLocalRing.mem_maximalIdeal _).mpr (mem_nonunits_iff.mpr hnot)
+  obtain ⟨r, hr⟩ := Ideal.mem_span_range_iff_exists_fun.mp heA
+  set a' : Fin c → R :=
+    fun k => if k = i then 1 else a (σ k) with ha'
+  have hAa' : ∀ k, A (σ k) = A (σ i) * a' k := fun k => by
+    by_cases hk : k = i
+    · subst hk
+      simp only [a', ite_true, mul_one]
+    · simp only [a', ite_eq_right hk]
+      rw [hak k hk, hai]
+  have hee : e = e * (At i * ∑ k, r k * a' k) := by
+    calc e = ∑ k, r k * A (σ k) := hr.symm
+      _ = ∑ k, r k * (A (σ i) * a' k) := Finset.sum_congr rfl fun k _ => by rw [hAa' k]
+      _ = A (σ i) * ∑ k, r k * a' k := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun k _ => by ring
+      _ = e * (At i * ∑ k, r k * a' k) := by rw [← hAt i]; ring
+  have hunit : IsUnit (1 - At i * ∑ k, r k * a' k) :=
+    IsLocalRing.isUnit_one_sub_self_of_mem_nonunits _
+      ((IsLocalRing.mem_maximalIdeal _).mp (Ideal.mul_mem_right _ _ hmi))
+  apply he0
+  have h0 : e * (1 - At i * ∑ k, r k * a' k) = 0 := by
+    rw [mul_sub, mul_one, ← hee, sub_self]
+  exact hunit.mul_left_eq_zero.mp h0
+
+/-- In a local ring, an element congruent to a unit modulo the maximal ideal is a unit. -/
+private theorem isUnit_of_isUnit_of_sub_mem {R : Type*} [CommRing R] [IsLocalRing R] {x y : R}
+    (hx : IsUnit x) (h : x - y ∈ maximalIdeal R) : IsUnit y := by
+  rw [← IsLocalRing.notMem_maximalIdeal] at hx ⊢
+  intro hy
+  apply hx
+  have := Ideal.add_mem _ h hy
+  rwa [sub_add_cancel] at this
+
+/-- A unit multiple of `e` cannot equal `e` times an element of the maximal ideal, unless
+`e = 0`. -/
+private theorem false_of_scaled_mul {R : Type*} [CommRing R] [IsLocalRing R] {e u v x y z : R}
+    (he0 : e ≠ 0) (hu : IsUnit u) (hx : x ∈ maximalIdeal R) (hue : u * e = y) (hve : v * e = z)
+    (h1 : y = z * x) : False := by
+  have h2 : (u - v * x) * e = 0 := by
+    rw [sub_mul, hue, h1, ← hve]
+    ring
+  have hm : v * x ∈ maximalIdeal R := Ideal.mul_mem_left _ _ hx
+  have hunit : IsUnit (u - v * x) := by
+    rw [← IsLocalRing.notMem_maximalIdeal]
+    intro hmem
+    apply IsLocalRing.notMem_maximalIdeal.mpr hu
+    have := Ideal.add_mem _ hmem hm
+    rwa [sub_add_cancel] at this
+  exact he0 (hunit.mul_right_eq_zero.mp h2)
+
+/-- The coordinate defects `a_j − b_j` lie in the colon ideal `K = P : e`, from the chart
+formulae `A_{σi} = a_i`, `A_{σk} = a_i a_k`, `A_j = a_j` (and the same for `B`, `b`). -/
+private theorem coord_sub_mem_of_scaled {R : Type*} [CommRing R] {n c : ℕ} (σ : Fin c ↪ Fin n)
+    (i : Fin c) (e : R) (P K : Ideal R) (hmemJ₁ : ∀ x, x ∈ K ↔ x * e ∈ P) (hle : P ≤ K)
+    (A B a b : Fin n → R) (At Bt : Fin c → R)
+    (hAt : ∀ k, At k * e = A (σ k)) (hBt : ∀ k, Bt k * e = B (σ k))
+    (hai : A (σ i) = a (σ i)) (hbi : B (σ i) = b (σ i))
+    (hak : ∀ k, k ≠ i → A (σ k) = a (σ i) * a (σ k))
+    (hbk : ∀ k, k ≠ i → B (σ k) = b (σ i) * b (σ k))
+    (haj : ∀ j, (∀ k, σ k ≠ j) → A j = a j) (hbj : ∀ j, (∀ k, σ k ≠ j) → B j = b j)
+    (hAB : ∀ j, A j - B j ∈ P) (hAtBt : ∀ k, At k - Bt k ∈ K) (hu : IsUnit (At i * Bt i)) :
+    ∀ j, a j - b j ∈ K := by
+  have hBtAt : ∀ k, Bt k - At k ∈ K := fun k => by
+    rw [← neg_sub]
+    exact neg_mem_iff.mpr (hAtBt k)
+  intro j
+  rcases exists_eq_or_forall_ne σ j with ⟨k, rfl⟩ | hj
+  · by_cases hk : k = i
+    · subst hk
+      rw [← hai, ← hbi]
+      exact hle (hAB (σ k))
+    · rw [hmemJ₁, ← Ideal.unit_mul_mem_iff_mem _ hu]
+      have e1 : At k * e = At i * e * a (σ k) := by rw [hAt k, hak k hk, ← hai, ← hAt i]
+      have e2 : Bt k * e = Bt i * e * b (σ k) := by rw [hBt k, hbk k hk, ← hbi, ← hBt i]
+      have h1 : At i * Bt i * ((a (σ k) - b (σ k)) * e) =
+          Bt i * ((At k - Bt k) * e) + Bt k * ((Bt i - At i) * e) := by
+        linear_combination (-Bt i) * e1 + At i * e2
+      rw [h1]
+      exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ ((hmemJ₁ _).mp (hAtBt k)))
+        (Ideal.mul_mem_left _ _ ((hmemJ₁ _).mp (hBtAt i)))
+  · rw [← haj j hj, ← hbj j hj]
+    exact hle (hAB j)
+
+omit [FiniteDimensional 𝕜 E] in
+/-- The off-centre case of `agreeOnSubspace_blowUpLift`: at `q` with `π' q ∉ Z`, the blow-down is
+a local isomorphism at `f' q`, so `f' q = g' q` and every germ agrees modulo `π'^*J`. -/
+private theorem agreeOnSubspace_blowUpLift_offCentre {U : AnalyticManifold.{u} 𝕜 E}
+    (f g : AnalyticMap U M) {Y : Set M} {Z : Set U} {c : ℕ} (hY : IsClosedSubmanifold ψ Y c)
+    (hZ : IsClosedSubmanifold ψ Z c) (J : AnalyticManifold.IdealSheaf U)
+    (hfg : AgreeOnSubspace f g J) (f' g' : AnalyticMap (Manifold.blowUp ψ hZ)
+        (Manifold.blowUp ψ hY))
+    (hf' : ∀ q, Manifold.blowUpπ ψ hY (f' q) = f (Manifold.blowUpπ ψ hZ q))
+    (hg' : ∀ q, Manifold.blowUpπ ψ hY (g' q) = g (Manifold.blowUpπ ψ hZ q))
+    (hZY : Z = ⇑f ⁻¹' Y) (J₁ : AnalyticManifold.IdealSheaf (Manifold.blowUp ψ hZ))
+    (q : Manifold.blowUp ψ hZ) (huZ : Manifold.blowUpπ ψ hZ q ∉ Z)
+    (hgu : g (Manifold.blowUpπ ψ hZ q) = f (Manifold.blowUpπ ψ hZ q))
+    (hJ₁q : J₁.stalkIdeal q = Ideal.map (germMap (⇑(Manifold.blowUpπ ψ hZ))
+      (Manifold.blowUpπ ψ hZ).contMDiff q) (J.stalkIdeal (Manifold.blowUpπ ψ hZ q))) :
+    ∃ hpp' : f' q = g' q, ∀ s : (structureSheaf 𝕜 E (Manifold.blowUp ψ hY)).presheaf.stalk (f' q),
+      germMap (⇑f') f'.contMDiff q s - germMap (⇑g') g'.contMDiff q (stalkCast hpp' s) ∈
+        J₁.stalkIdeal q := by
+  set π := Manifold.blowUpπ ψ hY with hπdef
+  set π' := Manifold.blowUpπ ψ hZ with hπ'def
+  have hπ : IsBlowUp ψ Y c ⇑π := isBlowUp_blowUpπ ψ hY
+  have hyY : f (π' q) ∉ Y := fun h => huZ (hZY.symm.subset h)
+  have hp'Y : f' q ∈ ⇑π ⁻¹' Yᶜ := by
+    change π (f' q) ∉ Y
+    rw [hf' q]
+    exact hyY
+  have hp''Y : g' q ∈ ⇑π ⁻¹' Yᶜ := by
+    change π (g' q) ∉ Y
+    rw [hg' q, hgu]
+    exact hyY
+  have hpp' : f' q = g' q :=
+    hπ.bijOn_compl.injOn hp'Y hp''Y (by rw [hf' q, hg' q, hgu])
+  refine ⟨hpp', fun s => ?_⟩
+  have hb : IsLocalDiffeomorphAt 𝓘(𝕜, E) 𝓘(𝕜, E) ω π (f' q) :=
+    hπ.isLocalDiffeomorphOn_compl ⟨f' q, hp'Y⟩
+  obtain ⟨V, hV, t₀, ht₀⟩ := TopCat.Presheaf.exists_germ_eq _ (germMapInv π hb s)
+  have hs : s = germMap (⇑π) π.contMDiff (f' q)
+      ((structureSheaf 𝕜 E M).presheaf.germ V (π (f' q)) hV t₀) := by
+    rw [ht₀]
+    exact (RingHom.congr_fun (germMap_comp_germMapInv π hb) s).symm
+  have hVf : f (π' q) ∈ V := by rw [← hf' q]; exact hV
+  have hVg : g (π' q) ∈ V := by rw [hgu, ← hf' q]; exact hV
+  have hV' : π (g' q) ∈ V := by rw [hg' q]; exact hVg
+  rw [hs, stalkCast_germMap_germ π hpp' hV hV', germMap_germMap_germ f' π π' f hf' q hV hVf,
+    germMap_germMap_germ g' π π' g hg' q hV' hVg, ← map_sub, hJ₁q]
+  exact Ideal.mem_map_of_mem _ (hfg (π' q) V hVf hVg t₀)
+
 /-- **One-step descent of agreement through a blow-up** ([Kol07, Theorem 97, proof];
 [Wlo09, Lemma 5.5.3, proof, (5)]): if `f, g : U → M` agree on `V(J)`, pull the ideal sheaf of the
 closed submanifold `Y` back to the ideal sheaf of one closed submanifold `Z ⊆ V(J)`, and `f', g'`
@@ -217,12 +358,6 @@ theorem agreeOnSubspace_blowUpLift {U : AnalyticManifold.{u} 𝕜 E} (f g : Anal
     have hAtBt : ∀ k, At k - Bt k ∈ J₁.stalkIdeal q := fun k => by
       rw [hmemJ₁, sub_mul, hAt k, hBt k]
       exact hAB (σ k)
-    have hBtAt : ∀ k, Bt k - At k ∈ J₁.stalkIdeal q := fun k => by
-      rw [← neg_sub]
-      exact neg_mem_iff.mpr (hAtBt k)
-    have hevalAtBt : ∀ k, Manifold.eval 𝕜 E _ q (At k) = Manifold.eval 𝕜 E _ q (Bt k) := fun k => by
-      have := hJ₁le (hAtBt k)
-      rwa [mem_maximalIdeal_iff_eval, map_sub, sub_eq_zero] at this
     -- the chart formulae, pulled back by `f'`
     obtain ⟨a, ha⟩ : ∃ a : Fin n → (structureSheaf 𝕜 E (Manifold.blowUp ψ hZ)).presheaf.stalk q,
         ∀ j,
@@ -240,37 +375,9 @@ theorem agreeOnSubspace_blowUpLift {U : AnalyticManifold.{u} 𝕜 E} (f g : Anal
     have haj : ∀ j, (∀ k, σ k ≠ j) → A j = a j := fun j hj => by
       rw [hAf, hΦ.germMap_coord_off hπ.contMDiff hφm hp' hj, ha]
     -- `At_i` is a unit (reducedness of the centre)
-    have hAti : IsUnit (At i) := by
-      by_contra hnot
-      have hmi : At i ∈ maximalIdeal _ :=
-        (IsLocalRing.mem_maximalIdeal _).mpr (mem_nonunits_iff.mpr hnot)
-      obtain ⟨r, hr⟩ := Ideal.mem_span_range_iff_exists_fun.mp heA
-      set a' : Fin c → (structureSheaf 𝕜 E (Manifold.blowUp ψ hZ)).presheaf.stalk q :=
-        fun k => if k = i then 1 else a (σ k) with ha'
-      have hAa' : ∀ k, A (σ k) = A (σ i) * a' k := fun k => by
-        by_cases hk : k = i
-        · subst hk
-          simp only [a', if_true, mul_one]
-        · simp only [a', if_neg hk]
-          rw [hak k hk, hai]
-      have hee : e = e * (At i * ∑ k, r k * a' k) := by
-        calc e = ∑ k, r k * A (σ k) := hr.symm
-          _ = ∑ k, r k * (A (σ i) * a' k) := Finset.sum_congr rfl fun k _ => by rw [hAa' k]
-          _ = A (σ i) * ∑ k, r k * a' k := by
-              rw [Finset.mul_sum]
-              exact Finset.sum_congr rfl fun k _ => by ring
-          _ = e * (At i * ∑ k, r k * a' k) := by rw [← hAt i]; ring
-      have hunit : IsUnit (1 - At i * ∑ k, r k * a' k) :=
-        IsLocalRing.isUnit_one_sub_self_of_mem_nonunits _
-          ((IsLocalRing.mem_maximalIdeal _).mp (Ideal.mul_mem_right _ _ hmi))
-      apply he0
-      have h0 : e * (1 - At i * ∑ k, r k * a' k) = 0 := by
-        rw [mul_sub, mul_one, ← hee, sub_self]
-      exact hunit.mul_left_eq_zero.mp h0
-    have hBti : IsUnit (Bt i) := by
-      rw [← IsLocalRing.notMem_maximalIdeal, mem_maximalIdeal_iff_eval, ← hevalAtBt,
-        ← mem_maximalIdeal_iff_eval, IsLocalRing.notMem_maximalIdeal]
-      exact hAti
+    have hAti : IsUnit (At i) :=
+      isUnit_scaled_of_mem_span σ i he0 A a At hAt hai hak heA
+    have hBti : IsUnit (Bt i) := isUnit_of_isUnit_of_sub_mem hAti (hJ₁le (hAtBt i))
     -- the second lift, read in its own chart `Φ''`
     obtain ⟨b'', hb''⟩ : ∃ b'' : Fin n → (structureSheaf 𝕜 E (Manifold.blowUp ψ hZ)).presheaf.stalk
         q, ∀ j,
@@ -296,18 +403,8 @@ theorem agreeOnSubspace_blowUpLift {U : AnalyticManifold.{u} 𝕜 E} (f g : Anal
         have h1 : B (σ i) = B (σ i'') * b'' (σ i) := by
           rw [hBg'', hBg'', hΦ''.germMap_coord_of_ne hπ.contMDiff hφm hp'' (Ne.symm hii),
             map_mul, hΦ''.germMap_coord_self hπ.contMDiff hφm hp'', hb'']
-        have h2 : (Bt i - Bt i'' * b'' (σ i)) * e = 0 := by
-          rw [sub_mul, hBt i, h1, ← hBt i'']
-          ring
-        have hm : Bt i'' * b'' (σ i) ∈ maximalIdeal _ :=
-          Ideal.mul_mem_left _ _ ((mem_maximalIdeal_iff_eval E _).mpr h0)
-        have hunit : IsUnit (Bt i - Bt i'' * b'' (σ i)) := by
-          rw [← IsLocalRing.notMem_maximalIdeal]
-          intro hmem
-          apply IsLocalRing.notMem_maximalIdeal.mpr hBti
-          have := Ideal.add_mem _ hmem hm
-          rwa [sub_add_cancel] at this
-        exact he0 (hunit.mul_right_eq_zero.mp h2)
+        exact false_of_scaled_mul he0 hBti ((mem_maximalIdeal_iff_eval E _).mpr h0) (hBt i)
+          (hBt i'') h1
     -- the chart formulae, pulled back by `g'` in the chart `Φ`
     obtain ⟨b, hb⟩ : ∃ b : Fin n → (structureSheaf 𝕜 E (Manifold.blowUp ψ hZ)).presheaf.stalk q,
         ∀ j,
@@ -325,24 +422,9 @@ theorem agreeOnSubspace_blowUpLift {U : AnalyticManifold.{u} 𝕜 E} (f g : Anal
     have hbj : ∀ j, (∀ k, σ k ≠ j) → B j = b j := fun j hj => by
       rw [hBg, hΦ.germMap_coord_off hπ.contMDiff hφm hp''Φ hj, hb]
     -- every coordinate defect lies in `M_{1,q}`
-    have hab : ∀ j, a j - b j ∈ J₁.stalkIdeal q := by
-      intro j
-      rcases exists_eq_or_forall_ne σ j with ⟨k, rfl⟩ | hj
-      · by_cases hk : k = i
-        · subst hk
-          rw [← hai, ← hbi]
-          exact hle (hAB (σ k))
-        · rw [hmemJ₁, ← Ideal.unit_mul_mem_iff_mem _ (hAti.mul hBti)]
-          have e1 : At k * e = At i * e * a (σ k) := by rw [hAt k, hak k hk, ← hai, ← hAt i]
-          have e2 : Bt k * e = Bt i * e * b (σ k) := by rw [hBt k, hbk k hk, ← hbi, ← hBt i]
-          have h1 : At i * Bt i * ((a (σ k) - b (σ k)) * e) =
-              Bt i * ((At k - Bt k) * e) + Bt k * ((Bt i - At i) * e) := by
-            linear_combination (-Bt i) * e1 + At i * e2
-          rw [h1]
-          exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ ((hmemJ₁ _).mp (hAtBt k)))
-            (Ideal.mul_mem_left _ _ ((hmemJ₁ _).mp (hBtAt i)))
-      · rw [← haj j hj, ← hbj j hj]
-        exact hle (hAB j)
+    have hab : ∀ j, a j - b j ∈ J₁.stalkIdeal q :=
+      coord_sub_mem_of_scaled σ i e _ _ hmemJ₁ hle A B a b At Bt hAt hBt hai hbi hak hbk haj
+        hbj hAB hAtBt (hAti.mul hBti)
     -- hence `f' q = g' q`
     have hpp' : f' q = g' q := by
       refine Φ.injOn hp' hp''Φ (ψ.injective (funext fun j => ?_))
@@ -362,35 +444,9 @@ theorem agreeOnSubspace_blowUpLift {U : AnalyticManifold.{u} 𝕜 E} (f g : Anal
       (fun j => ?_) s
     rw [RingHom.comp_apply, stalkCast_coord ψ hpp' hΦ.mem_maximalAtlas hp' hp''Φ j, ← ha, ← hb]
     exact hab j
-  · /- Off the exceptional divisor: the blow-down is a local isomorphism at `f' q`. -/
-    have hIF : (hZ.idealSheaf.pullback ⇑π' hπ'.contMDiff).stalkIdeal q = ⊤ :=
-      stalkIdeal_exceptionalIdealSheaf_of_notMem hZ hπ' huZ
-    rw [hIF, Ideal.colon_coe_top] at hJ₁q
-    have hyY : f (π' q) ∉ Y := fun h => huZ (hZY.symm.subset h)
-    have hp'Y : f' q ∈ ⇑π ⁻¹' Yᶜ := by
-      change π (f' q) ∉ Y
-      rw [hf' q]
-      exact hyY
-    have hp''Y : g' q ∈ ⇑π ⁻¹' Yᶜ := by
-      change π (g' q) ∉ Y
-      rw [hg' q, hgu]
-      exact hyY
-    have hpp' : f' q = g' q :=
-      hπ.bijOn_compl.injOn hp'Y hp''Y (by rw [hf' q, hg' q, hgu])
-    refine ⟨hpp', fun s => ?_⟩
-    have hb : IsLocalDiffeomorphAt 𝓘(𝕜, E) 𝓘(𝕜, E) ω π (f' q) :=
-      hπ.isLocalDiffeomorphOn_compl ⟨f' q, hp'Y⟩
-    obtain ⟨V, hV, t₀, ht₀⟩ := TopCat.Presheaf.exists_germ_eq _ (germMapInv π hb s)
-    have hs : s = germMap (⇑π) π.contMDiff (f' q)
-        ((structureSheaf 𝕜 E M).presheaf.germ V (π (f' q)) hV t₀) := by
-      rw [ht₀]
-      exact (RingHom.congr_fun (germMap_comp_germMapInv π hb) s).symm
-    have hVf : f (π' q) ∈ V := by rw [← hf' q]; exact hV
-    have hVg : g (π' q) ∈ V := by rw [hgu, ← hf' q]; exact hV
-    have hV' : π (g' q) ∈ V := by rw [hg' q]; exact hVg
-    rw [hs, stalkCast_germMap_germ π hpp' hV hV', germMap_germMap_germ f' π π' f hf' q hV hVf,
-      germMap_germMap_germ g' π π' g hg' q hV' hVg, ← map_sub, hJ₁q, htot]
-    exact Ideal.mem_map_of_mem _ (hfg (π' q) V hVf hVg t₀)
+  · rw [stalkIdeal_exceptionalIdealSheaf_of_notMem hZ hπ' huZ, Ideal.colon_coe_top, htot] at hJ₁q
+    exact agreeOnSubspace_blowUpLift_offCentre ψ f g hY hZ J hfg f' g' hf' hg' hZY J₁ q huZ hgu
+      hJ₁q
 
 end Hironaka.Manifold
 

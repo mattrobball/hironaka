@@ -56,7 +56,7 @@ theorem natCast_le_ringKrullDim_mvPowerSeries (n : ℕ) :
 /-- `𝔪 = ⟨X₁, …, Xₙ⟧` needs at most `n` generators. -/
 theorem spanFinrank_maximalIdeal_mvPowerSeries_le (n : ℕ) :
     (maximalIdeal (MvPowerSeries (Fin n) K)).spanFinrank ≤ n := by
-  rw [maximalIdeal_eq_span_range_X (Fin n) K]
+  rw [maximalIdeal_eq_span_range_X]
   refine le_trans (Submodule.spanFinrank_span_le_ncard_of_finite (Set.finite_range _)) ?_
   rw [← Set.image_univ]
   exact le_trans (Set.ncard_image_le Set.finite_univ)
@@ -86,7 +86,7 @@ theorem ringKrullDim_mvPowerSeries (n : ℕ) : ringKrullDim (MvPowerSeries (Fin 
 discharged. -/
 noncomputable abbrev RegularCoords.stdMvPowerSeries [CharZero K] (n : ℕ) :
     RegularCoords (MvPowerSeries (Fin n) K) n :=
-  RegularCoords.mvPowerSeries K n (maximalIdeal_eq_span_range_X (Fin n) K)
+  RegularCoords.mvPowerSeries K n (maximalIdeal_eq_span_range_X)
     (ringKrullDim_mvPowerSeries K n).symm
 
 end IsLocalRing

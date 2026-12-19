@@ -193,7 +193,7 @@ theorem realInclusion_apply (p : Kn.{u} ℝ n) :
 
 theorem realInclusion_injective : Function.Injective (realInclusion n) := by
   intro p q h
-  exact ULift.ext p q (funext fun i =>
+  exact ULift.ext (funext fun i =>
     Complex.ofReal_injective (congrFun (congrArg ULift.down h) i))
 
 /-- The inclusion `ℝⁿ ⊆ ℂⁿ` as a map of the underlying spaces of `(ℝⁿ, 𝒜_{ℝⁿ} ⊗_ℝ ℂ)` and
@@ -240,7 +240,7 @@ def realInclusionRestrict (V : Opens (Kn.{u} ℂ n)) : realPreimage n V → V :=
 theorem contMDiff_realInclusionRestrict (V : Opens (Kn.{u} ℂ n)) :
     ContMDiff 𝓘(ℝ, Kn.{u} ℝ n) 𝓘(ℝ, Kn.{u} ℂ n) ω (realInclusionRestrict n V) :=
   (contMDiff_subtypeVal_comp_iff_opens (realInclusionRestrict n V)).mp
-    (by exact (realInclusion n).contMDiff.comp contMDiff_subtype_val)
+    (by exact (realInclusion n).contMDiff.comp contMDiff_subtypeVal)
 
 /-- The real part of a holomorphic function on `V ⊆ ℂⁿ`, restricted to `V ∩ ℝⁿ`, is
 real-analytic. -/

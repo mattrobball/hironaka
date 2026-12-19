@@ -302,6 +302,122 @@ theorem iSup_support_strictTransformSeq_eraseEmpty_pullback_last {X X' : Scheme.
 
 /-! ### The loop along a smooth morphism meeting every component -/
 
+private theorem center_pullback_ne_top_of_centerContains {X X' : Scheme.{u}}
+    [IsLocallyNoetherian X'] [NoetherianSpace X'] (S : BlowUpSequence X) (h : X' ⟶ X)
+    {C : Finset X.IdealSheafData} {C' : Finset X'.IdealSheafData}
+    (hCC' : IsPullbackComponents h C C') {c' : X'.IdealSheafData} (hc' : c' ∈ C') {n : ℕ}
+    (hn : n < (S.pullback h).length) (hhist : ∀ m < n, ¬ CenterContains (S.pullback h) c' m)
+    (hcc : CenterContains (S.pullback h) c' n) :
+    (S.pullback h).center ⟨n, hn⟩ ≠ ⊤ := by
+  intro htop
+  obtain ⟨c, -, η', -, rfl⟩ := (hCC' c').mp hc'
+  have := isReduced_subscheme_vanishingIdeal (X := X') (Closeds.closure {η'})
+  obtain ⟨ζ, hζ, -, -⟩ := exists_isGenericPoint_strictTransformSeq (S.pullback h) _
+    (Hironaka.BMO.isGenericPoint_support_vanishingIdeal_closure η') ⟨n, Nat.lt_succ_of_lt hn⟩
+    (fun m hm₁ hle => hhist m hm₁ ⟨m.2, hle⟩)
+  obtain ⟨hn', hle⟩ := hcc
+  rw [htop, top_le_iff] at hle
+  have hmem := hζ.mem
+  rw [hle, IdealSheafData.support_top] at hmem
+  exact hmem
+
+private theorem isPullbackComponents_remainingAt_eraseEmpty {X X' : Scheme.{u}}
+    [IsLocallyNoetherian X] [IsLocallyNoetherian X'] [NoetherianSpace X']
+    (Q : BlowUpSequence X) (h : X' ⟶ X) [Smooth h]
+    [NoetherianSpace ((Q.pullback h).stage (Fin.last _))]
+    [NoetherianSpace ((Q.pullback h).eraseEmpty.stage (Fin.last _))]
+    (C : Finset X.IdealSheafData) (C' : Finset X'.IdealSheafData)
+    (hC : ∀ c ∈ C, ∃ η : X, c = IdealSheafData.vanishingIdeal (Closeds.closure {η}))
+    (hCC' : IsPullbackComponents h C C') (P : X.IdealSheafData → Prop) [DecidablePred P]
+    (P' : X'.IdealSheafData → Prop) [DecidablePred P']
+    (hP : ∀ c ∈ C, ∀ η' ∈ (c.support.preimage h.continuous).genericPoints,
+      P' (IdealSheafData.vanishingIdeal (Closeds.closure {η'})) ↔ P c)
+    (hhistQ : ∀ c ∈ C, ∀ m : Fin Q.length, ¬ Q.center m ≤ Q.strictTransformSeq c m.castSucc)
+    (hhistQ' : ∀ c' ∈ C', ∀ m : Fin (Q.pullback h).length,
+      ¬ (Q.pullback h).center m ≤ (Q.pullback h).strictTransformSeq c' m.castSucc) :
+    IsPullbackComponents
+      (((Q.pullback h).eraseEmptyLastHom :
+          (Q.pullback h).eraseEmpty.stage (Fin.last _) ⟶ (Q.pullback h).stage (Fin.last _)) ≫
+        (Q.pullbackLastHom h : (Q.pullback h).stage (Fin.last _) ⟶ Q.stage (Fin.last _)))
+      (remainingAt Q (C.filter P))
+      (remainingAt (Q.pullback h).eraseEmpty (C'.filter P')) := by
+  classical
+  let g : (Q.pullback h).stage (Fin.last _) ⟶ Q.stage (Fin.last _) := Q.pullbackLastHom h
+  let e₀ : (Q.pullback h).eraseEmpty.stage (Fin.last _) ⟶ (Q.pullback h).stage (Fin.last _) :=
+    (Q.pullback h).eraseEmptyLastHom
+  have hsm : Smooth g := smooth_pullbackLastHom Q h
+  have hiso : IsIso e₀ := isIso_eraseEmptyLastHom _
+  have hsme : Smooth e₀ := Hironaka.BMO.smooth_eraseEmptyLastHom' _
+  have hg : ∀ J : X.IdealSheafData,
+      (Q.pullback h).strictTransformSeq (J.comap h) (Fin.last _) =
+        (Q.strictTransformSeq J (Fin.last _)).comap g :=
+    fun J => strictTransformSeq_pullback_last Q h J
+  have hR₀ : IsPullbackComponents g (remainingAt Q (C.filter P))
+      (remainingAt (Q.pullback h) (C'.filter P')) :=
+    isPullbackComponents_remainingAt Q h g hg
+      (fun hη' hh hh' => exists_genericPoints_strictTransformSeq_pullback_last Q h hη' hh hh')
+      C C' hC hCC' P P' hP hhistQ hhistQ'
+  have hprimeR : ∀ b ∈ remainingAt (Q.pullback h) (C'.filter P'),
+      ∃ η' : (Q.pullback h).stage (Fin.last _),
+        b = IdealSheafData.vanishingIdeal (Closeds.closure {η'}) := by
+    intro b hb
+    obtain ⟨c, -, η', -, rfl⟩ := (hR₀ b).mp hb
+    exact ⟨η', rfl⟩
+  rw [remainingAt_eraseEmpty]
+  exact isPullbackComponents_comp g e₀ hR₀ (isPullbackComponents_image_comap_of_isIso e₀ hprimeR)
+
+open Classical in
+private theorem exists_mem_support_remainingAt_eraseEmpty_pullback {X X' : Scheme.{u}}
+    [IsLocallyNoetherian X] [IsLocallyNoetherian X'] [NoetherianSpace X']
+    (Q : BlowUpSequence X) (h : X' ⟶ X) [Smooth h]
+    (C : Finset X.IdealSheafData) (C' : Finset X'.IdealSheafData)
+    (hC : ∀ c ∈ C, ∃ η : X, c = IdealSheafData.vanishingIdeal (Closeds.closure {η}))
+    (hmeets : ∀ c ∈ C, ∃ x : X', h x ∈ c.support) (hCC' : IsPullbackComponents h C C')
+    (hhistQ' : ∀ c' ∈ C', ∀ m : Fin (Q.pullback h).length,
+      ¬ (Q.pullback h).center m ≤ (Q.pullback h).strictTransformSeq c' m.castSucc)
+    {G : Finset X.IdealSheafData} (hGC : G ⊆ C) :
+    ∀ c₁ ∈ remainingAt Q G,
+      ∃ y : (Q.pullback h).eraseEmpty.stage (Fin.last _),
+        ((Q.pullback h).eraseEmptyLastHom ≫ Q.pullbackLastHom h) y ∈ c₁.support := by
+  let g : (Q.pullback h).stage (Fin.last _) ⟶ Q.stage (Fin.last _) := Q.pullbackLastHom h
+  let e₀ : (Q.pullback h).eraseEmpty.stage (Fin.last _) ⟶ (Q.pullback h).stage (Fin.last _) :=
+    (Q.pullback h).eraseEmptyLastHom
+  have hiso : IsIso e₀ := isIso_eraseEmptyLastHom _
+  have hg : ∀ J : X.IdealSheafData,
+      (Q.pullback h).strictTransformSeq (J.comap h) (Fin.last _) =
+        (Q.strictTransformSeq J (Fin.last _)).comap g :=
+    fun J => strictTransformSeq_pullback_last Q h J
+  intro c₁ hc₁
+  obtain ⟨c, hcG, rfl⟩ := Finset.mem_image.mp hc₁
+  have hc : c ∈ C := hGC hcG
+  obtain ⟨x, hx⟩ := hmeets c hc
+  obtain ⟨η', hη', -⟩ := Closeds.exists_mem_genericPoints_specializes
+    (c.support.preimage h.continuous) (show x ∈ c.support.preimage h.continuous from hx)
+  have hc' : IdealSheafData.vanishingIdeal (Closeds.closure {η'}) ∈ C' :=
+    (hCC' _).mpr ⟨c, hc, η', hη', rfl⟩
+  have := isReduced_subscheme_vanishingIdeal (X := X') (Closeds.closure {η'})
+  obtain ⟨ζ', hζ', -, -⟩ := exists_isGenericPoint_strictTransformSeq (Q.pullback h) _
+    (Hironaka.BMO.isGenericPoint_support_vanishingIdeal_closure η') (Fin.last _)
+    (fun m _ => hhistQ' _ hc' m)
+  obtain ⟨η, rfl⟩ := hC c hc
+  rw [support_vanishingIdeal_eq] at hη'
+  have hle : (Q.pullback h).strictTransformSeq
+        ((IdealSheafData.vanishingIdeal (Closeds.closure {η})).comap h) (Fin.last _) ≤
+      (Q.pullback h).strictTransformSeq (IdealSheafData.vanishingIdeal (Closeds.closure {η'}))
+        (Fin.last _) :=
+    strictTransformSeq_mono _ (comap_le_of_mem_genericPoints_preimage h hη') _
+  have hmem : ζ' ∈ ((Q.strictTransformSeq (IdealSheafData.vanishingIdeal (Closeds.closure {η}))
+      (Fin.last _)).comap g).support := by
+    rw [← hg]
+    exact IdealSheafData.support_antitone hle hζ'.mem
+  refine ⟨(inv e₀) ζ', ?_⟩
+  have he : e₀ ((inv e₀) ζ') = ζ' := by
+    rw [← Scheme.Hom.comp_apply, IsIso.inv_hom_id]
+    rfl
+  change (e₀ ≫ g) ((inv e₀) ζ') ∈ _
+  rw [Scheme.Hom.comp_apply, he]
+  exact (mem_support_comap_iff_apply _ _ _).mp hmem
+
 open Classical in
 /-- **The loop along a smooth morphism meeting every component** ([Wlo05, Theorem 1.0.2] clause
 (d), [Wlo05, 4.1]; the second bullet of [Kol07, 34.1]): for marked triples of mark `1`, a smooth
@@ -333,22 +449,6 @@ theorem bedAux_eraseEmpty_pullback :
     bmoOneRun_eraseEmpty_pullback T T' hm hm' h hp
   set S := bmoOneRun T hm with hSdef
   have hstop := stopRule_aux S h C C' hC hCC'
-  -- an empty centre absorbs nothing alive: a component not absorbed before `n` whose strict
-  -- transform the centre at `n` contains makes that centre nonempty
-  have hne_top : ∀ c' ∈ C', ∀ (n : ℕ) (hn : n < (S.pullback h).length),
-      (∀ m < n, ¬ CenterContains (S.pullback h) c' m) → CenterContains (S.pullback h) c' n →
-      (S.pullback h).center ⟨n, hn⟩ ≠ ⊤ := by
-    intro c' hc' n hn hhist hcc htop
-    obtain ⟨c, hc, η', hη', rfl⟩ := (hCC' c').mp hc'
-    have := isReduced_subscheme_vanishingIdeal (X := T'.X.left) (Closeds.closure {η'})
-    obtain ⟨ζ, hζ, -, -⟩ := exists_isGenericPoint_strictTransformSeq (S.pullback h) _
-      (Hironaka.BMO.isGenericPoint_support_vanishingIdeal_closure η') ⟨n, Nat.lt_succ_of_lt hn⟩
-      (fun m hm₁ hle => hhist m hm₁ ⟨m.2, hle⟩)
-    obtain ⟨hn', hle⟩ := hcc
-    rw [htop, top_le_iff] at hle
-    have hmem := hζ.mem
-    rw [hle, IdealSheafData.support_top] at hmem
-    exact hmem
   by_cases hex : ∃ n, HasAbsorptionAt T hm C n
   · set n := Nat.find hex with hn
     have hmin : ∀ m < n, ¬ HasAbsorptionAt T hm C m := fun m hm₁ => Nat.find_min hex hm₁
@@ -371,7 +471,8 @@ theorem bedAux_eraseEmpty_pullback :
         {η₀'})) n :=
       (hiff c₀ hc₀ η₀' hη₀').mpr hcc₀
     have hPn : (S.pullback h).center ⟨n, hn_lt⟩ ≠ ⊤ :=
-      hne_top _ hc₀' n hn_lt (fun m hm₁ => hhist' _ hc₀' m hm₁) hcc₀'
+      center_pullback_ne_top_of_centerContains S h hCC' hc₀' hn_lt
+        (fun m hm₁ => hhist' _ hc₀' m hm₁) hcc₀'
     -- the first absorbing stage upstairs is the index of `n` in the erased run
     have hE2 : ∀ c', CenterContains (bmoOneRun T' hm') c' (eraseIdx (S.pullback h) n) ↔
         CenterContains (S.pullback h) c' n := fun c' => by
@@ -460,63 +561,16 @@ theorem bedAux_eraseEmpty_pullback :
             {ζ}) :=
       remainingAt_prime (S.take n) _ (fun c hc => hC c (Finset.mem_filter.mp hc).1)
         (fun c hc => hhistQ c (Finset.mem_filter.mp hc).1)
-    have hR₀ : IsPullbackComponents g
-        (remainingAt (S.take n) (C.filter fun c => ¬ CenterContains S c n))
-        (remainingAt ((S.take n).pullback h)
-          (C'.filter fun c' => ¬ CenterContains (S.pullback h) c' n)) :=
-      isPullbackComponents_remainingAt (S.take n) h g hg
-        (fun hη' hh hh' => exists_genericPoints_strictTransformSeq_pullback_last (S.take n) h hη'
-          hh hh')
-        C C' hC hCC' _ _ (fun c hc η' hη' => not_congr (hiff c hc η' hη')) hhistQ hhistQ'
-    have hprimeR : ∀ b ∈ remainingAt ((S.take n).pullback h)
-        (C'.filter fun c' => ¬ CenterContains (S.pullback h) c' n),
-        ∃ η' : ((S.take n).pullback h).stage (Fin.last _),
-          b = IdealSheafData.vanishingIdeal (Closeds.closure {η'}) := by
-      intro b hb
-      obtain ⟨c, -, η', -, rfl⟩ := (hR₀ b).mp hb
-      exact ⟨η', rfl⟩
     have hR' : IsPullbackComponents (e₀ ≫ g)
         (remainingAt (S.take n) (C.filter fun c => ¬ CenterContains S c n))
         (remainingAt ((S.take n).pullback h).eraseEmpty
-          (C'.filter fun c' => ¬ CenterContains (S.pullback h) c' n)) := by
-      rw [remainingAt_eraseEmpty]
-      exact isPullbackComponents_comp g e₀ hR₀
-        (isPullbackComponents_image_comap_of_isIso e₀ hprimeR)
-    -- the image hypothesis propagates: a component upstairs of a remaining member is alive at the
-    -- end of the round and lies over the strict transform downstairs
+          (C'.filter fun c' => ¬ CenterContains (S.pullback h) c' n)) :=
+      isPullbackComponents_remainingAt_eraseEmpty (S.take n) h C C' hC hCC' _ _
+        (fun c hc η' hη' => not_congr (hiff c hc η' hη')) hhistQ hhistQ'
     have hmeets₁ : ∀ c₁ ∈ remainingAt (S.take n) (C.filter fun c => ¬ CenterContains S c n),
-        ∃ y : ((S.take n).pullback h).eraseEmpty.stage (Fin.last _), (e₀ ≫ g) y ∈ c₁.support := by
-      intro c₁ hc₁
-      obtain ⟨c, hcG, rfl⟩ := Finset.mem_image.mp hc₁
-      obtain ⟨hc, -⟩ := Finset.mem_filter.mp hcG
-      obtain ⟨x, hx⟩ := hmeets c hc
-      obtain ⟨η', hη', -⟩ := Closeds.exists_mem_genericPoints_specializes
-        (c.support.preimage h.continuous) (show x ∈ c.support.preimage h.continuous from hx)
-      have hc' : IdealSheafData.vanishingIdeal (Closeds.closure {η'}) ∈ C' := (hCC' _).mpr ⟨c, hc,
-          η', hη', rfl⟩
-      have := isReduced_subscheme_vanishingIdeal (X := T'.X.left) (Closeds.closure {η'})
-      obtain ⟨ζ', hζ', -, -⟩ := exists_isGenericPoint_strictTransformSeq ((S.take n).pullback h) _
-        (Hironaka.BMO.isGenericPoint_support_vanishingIdeal_closure η') (Fin.last _)
-        (fun m _ => hhistQ' _ hc' m)
-      obtain ⟨η, rfl⟩ := hC c hc
-      rw [support_vanishingIdeal_eq] at hη'
-      have hle : ((S.take n).pullback h).strictTransformSeq
-            ((IdealSheafData.vanishingIdeal (Closeds.closure {η})).comap h) (Fin.last _) ≤
-          ((S.take n).pullback h).strictTransformSeq (IdealSheafData.vanishingIdeal
-              (Closeds.closure {η'}))
-            (Fin.last _) :=
-        strictTransformSeq_mono _ (comap_le_of_mem_genericPoints_preimage h hη') _
-      have hmem : ζ' ∈ (((S.take n).strictTransformSeq (IdealSheafData.vanishingIdeal
-          (Closeds.closure {η}))
-          (Fin.last _)).comap g).support := by
-        rw [← hg]
-        exact IdealSheafData.support_antitone hle hζ'.mem
-      refine ⟨(inv e₀) ζ', ?_⟩
-      have he : e₀ ((inv e₀) ζ') = ζ' := by
-        rw [← Scheme.Hom.comp_apply, IsIso.inv_hom_id]
-        rfl
-      rw [Scheme.Hom.comp_apply, he]
-      exact (mem_support_comap_iff_apply _ _ _).mp hmem
+        ∃ y : ((S.take n).pullback h).eraseEmpty.stage (Fin.last _), (e₀ ≫ g) y ∈ c₁.support :=
+      exists_mem_support_remainingAt_eraseEmpty_pullback (S.take n) h C C' hC hmeets hCC' hhistQ'
+        (Finset.filter_subset _ _)
     have hlt : (remainingComponents T hm C n).card < N := by
       have := card_remainingComponents_lt T hm C hex
       rw [← hn, hcard] at this

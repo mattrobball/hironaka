@@ -70,7 +70,7 @@ theorem markedTransformSeq_mul_comap_mk (S : BlowUpSequence X) (J K : X.IdealShe
     rw [markedTransformSeq_mk_succ (I := J * K), ih, stageMap_mk_succ S j hj']
     change ((S.markedTransformSeq J m ⟨j, _⟩ * K.comap (S.stageMap ⟨j, _⟩)).comap
         (S.step ⟨j, hj'⟩)).colon (S.exceptionalAt ⟨j, hj'⟩ ^ m) = _
-    rw [IdealSheafData.comap_mul, ← IdealSheafData.comap_comp, ← hmul, mul_assoc]
+    rw [IdealSheafData.hironaka_comap_mul, ← IdealSheafData.comap_comp, ← hmul, mul_assoc]
     exact IdealSheafData.colon_pow_eq_of_mul_eq _ (isInvertible_exceptionalAt S ⟨j, hj'⟩) m _ rfl
 
 /-- `markedTransformSeq_mul_comap_mk` at an arbitrary stage index. -/

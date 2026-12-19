@@ -68,7 +68,7 @@ def coordSection (i : Fin n) : (affine K n).toLocallyRingedSpace.presheaf.obj (o
       ((ContinuousLinearMap.proj (R := K) (φ := fun _ : Fin n => K) i).comp
         (ContinuousLinearEquiv.ulift :
           Kn.{u} K n ≃L[K] (Fin n → K)).toContinuousLinearMap).contMDiff
-    exact h.comp contMDiff_subtype_val⟩ :
+    exact h.comp contMDiff_subtypeVal⟩ :
     C^ω⟮𝓘(K, Kn.{u} K n), ((⊤ : Opens (Kn.{u} K n)) : Opens (Kn.{u} K n)); 𝓘(K), K⟯)
 
 end Model

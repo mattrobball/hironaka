@@ -28,7 +28,7 @@ Bierstone and Milman use the same ideals `D_E(I)` for a normal-crossings divisor
   logarithmic.
 * Sheaf level. `IdealSheafData.logDerivative f S I` is packaged, like `derivative` of
   `Hironaka/Scheme/IdealSheaf/Derivative/Sheaf.lean`, through Mathlib's `ofIdeals` from the family
-  `U ↦ D(−log S(U))(I(U))` for the `k`-algebra structures `f.sectionsAlgebra U`;
+  `U ↦ D(−log S(U))(I(U))` for the `k`-algebra structures `f.hironaka_sectionsAlgebra U`;
   `logDerivativeIter` iterates. The compatibility of the family with restriction to basic opens
   is `Hironaka/Scheme/IdealSheaf/Derivative/LogarithmicLocalization.lean`, the identification of the
   stalks `Hironaka/Scheme/IdealSheaf/Derivative/LogarithmicSheaf.lean`; Kollár's three properties
@@ -71,11 +71,11 @@ def preserving (k : Type*) [CommRing k] [Algebra k A] (J : Ideal A) : Submodule 
     where
   carrier := {δ | δ.PreservesIdeal J}
   add_mem' {δ δ'} hδ hδ' a ha := by
-    rw [Derivation.add_apply]
+    rw [_root_.add_apply]
     exact Ideal.add_mem _ (hδ a ha) (hδ' a ha)
-  zero_mem' a _ := by rw [Derivation.zero_apply]; exact Ideal.zero_mem _
+  zero_mem' a _ := by rw [_root_.zero_apply]; exact Ideal.zero_mem _
   smul_mem' c δ hδ a ha := by
-    rw [Derivation.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
     exact Ideal.mul_mem_left _ _ (hδ a ha)
 
 theorem mem_preserving {J : Ideal A} {δ : Derivation k A A} :
@@ -169,9 +169,10 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-- **The logarithmic derivative ideal sheaf** `D(−log S)(I)` on a scheme over `k` ([Kol07, 87]),
 packaged as `derivative` of `Hironaka/Scheme/IdealSheaf/Derivative/Sheaf.lean` is: on each affine
-open `U`, `D(−log S(U))(I(U))` for the `k`-algebra structure `f.sectionsAlgebra U`. -/
+open `U`, `D(−log S(U))(I(U))` for the `k`-algebra structure `f.hironaka_sectionsAlgebra U`. -/
 noncomputable def logDerivative (S I : X.IdealSheafData) : X.IdealSheafData :=
-  ofIdeals fun U => letI := f.sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)
+  ofIdeals fun U =>
+    letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)
 
 /-- `D^r(−log S)(I)`. -/
 noncomputable def logDerivativeIter (S : X.IdealSheafData) (r : ℕ) (I : X.IdealSheafData) :
@@ -190,18 +191,19 @@ variable (S I : X.IdealSheafData)
 `ideal_ofIdeals_le`). -/
 theorem ideal_logDerivative_le (U : X.affineOpens) :
     (logDerivative f S I).ideal U ≤
-      letI := f.sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U) :=
+      letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U) :=
   ideal_ofIdeals_le _ U
 
 theorem le_logDerivative : I ≤ logDerivative f S I :=
-  le_ofIdeals_iff.mpr fun U => letI := f.sectionsAlgebra U.1; Ideal.le_logDerivative _ _
+  le_ofIdeals_iff.mpr fun U => letI := f.hironaka_sectionsAlgebra U.1; Ideal.le_logDerivative _ _
 
 theorem logDerivative_mono {I I' : X.IdealSheafData} (h : I ≤ I') :
     logDerivative f S I ≤ logDerivative f S I' :=
-  ofIdeals_mono fun U => letI := f.sectionsAlgebra U.1; Ideal.logDerivative_mono (h U)
+  ofIdeals_mono fun U => letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative_mono (h U)
 
 /-- `D(−log S)(I) ⊆ D(I)`. -/
 theorem logDerivative_le_derivative : logDerivative f S I ≤ derivative f I :=
-  ofIdeals_mono fun U => letI := f.sectionsAlgebra U.1; Ideal.logDerivative_le_derivative _ _
+  ofIdeals_mono fun U =>
+    letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative_le_derivative _ _
 
 end AlgebraicGeometry.Scheme.IdealSheafData

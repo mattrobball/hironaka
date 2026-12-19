@@ -93,7 +93,7 @@ theorem exists_analytic_root_branch {Φ₂ : (Fin d → ℂ) × ℂ → ℂ} {u�
     change (a.1, Φ₂ a) = (u₀, 0)
     rw [h0, ha]
   have hstrict : HasStrictFDerivAt Φ (D' : (Fin d → ℂ) × ℂ →L[ℂ] (Fin d → ℂ) × ℂ) a :=
-    hcont.hasStrictFDerivAt' hD' hn
+    hcont.hasStrictFDerivAt hD' hn
   have hleft : ∀ᶠ p in 𝓝 a, Ψ (Φ p) = p := hstrict.eventually_left_inverse
   have hright : ∀ᶠ y in 𝓝 (Φ a), Φ (Ψ y) = y := hstrict.eventually_right_inverse
   refine ⟨fun u => (Ψ (u, 0)).2, ?_, ?_, ?_, ?_⟩

@@ -106,7 +106,7 @@ theorem pderivEnd_pow_monomial (i : Fin n) (k : ℕ) (β : Fin n →₀ ℕ) (c 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, pderivEnd_apply, pderiv_monomial, Finsupp.tsub_apply,
+    rw [pow_succ', mul_apply_eq_comp, ih, pderivEnd_apply, pderiv_monomial, Finsupp.tsub_apply,
       Finsupp.single_eq_same, tsub_tsub, ← Finsupp.single_add, Nat.descFactorial_succ]
     congr 1
     push_cast
@@ -120,7 +120,7 @@ theorem pderivPow_monomial (α β : Fin n →₀ ℕ) (c : A) :
   induction α using Finsupp.induction with
   | zero => simp [pderivPow_zero]
   | single_add a b f ha _ ih =>
-    rw [pderivPow_add, Module.End.mul_apply, ih, pderivPow_single, pderivEnd_pow_monomial]
+    rw [pderivPow_add, mul_apply_eq_comp, ih, pderivPow_single, pderivEnd_pow_monomial]
     have hfa : f a = 0 := Finsupp.notMem_support_iff.mp ha
     congr 1
     · rw [tsub_tsub, add_comm]
@@ -221,7 +221,7 @@ theorem taylor_aeval_add (P : MvPolynomial (Fin n) A) (g b : Fin n → S) {d : F
         ((multiFactorial α : ℚ)⁻¹ • aeval g (pderivPow α P)) * ∏ i, b i ^ α i := by
   classical
   have hP : ∀ α, aeval g (pderivPow α P) =
-      ∑ β ∈ P.support, aeval g (pderivPow α (monomial β (coeff β P))) := fun α => by
+      ∑ β ∈ P.support, aeval g (pderivPow α (monomial β (P.coeff β))) := fun α => by
     conv_lhs => rw [P.as_sum]
     rw [map_sum, map_sum]
   simp_rw [hP, Finset.smul_sum, Finset.sum_mul]
@@ -263,15 +263,18 @@ variable {K : Type*} [Field K] {n : ℕ}
 
 /-- `∂ᵢ = pderiv K i` as a `K`-linear endomorphism of `K⟦X⟧`. -/
 noncomputable abbrev pderivEnd' (i : Fin n) : Module.End K (MvPowerSeries (Fin n) K) :=
-  (MvPowerSeries.pderiv K i).toLinearMap
+  (MvPowerSeries.pderiv (R := K) i).toLinearMap
 
 theorem pderivEnd'_apply (i : Fin n) (f : MvPowerSeries (Fin n) K) :
-    pderivEnd' i f = MvPowerSeries.pderiv K i f :=
+    pderivEnd' i f = MvPowerSeries.pderiv (R := K) i f :=
   rfl
 
 theorem pderivEnd'_commute (i j : Fin n) :
     Commute (pderivEnd' (K := K) (n := n) i) (pderivEnd' j) :=
-  LinearMap.ext fun f => MvPowerSeries.pderiv_pderiv_comm i j f
+  LinearMap.ext fun f => by
+    change MvPowerSeries.pderiv i (MvPowerSeries.pderiv j f) =
+      MvPowerSeries.pderiv j (MvPowerSeries.pderiv i f)
+    exact MvPowerSeries.pderiv_pderiv_comm i j f
 
 theorem pderivEnd'_pow_pairwise (α : Fin n →₀ ℕ) :
     ((Finset.univ : Finset (Fin n)) : Set (Fin n)).Pairwise
@@ -310,7 +313,7 @@ theorem pderivEnd'_pow_coe (i : Fin n) (k : ℕ) (P : MvPolynomial (Fin n) K) :
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp]
     exact MvPowerSeries.pderiv_coe _
 
 /-- `∂^α` on `K⟦X⟧` restricts to `∂^α` on polynomials. -/
@@ -320,7 +323,7 @@ theorem pderivPowSeries_coe (α : Fin n →₀ ℕ) (P : MvPolynomial (Fin n) K)
   induction α using Finsupp.induction with
   | zero => simp [pderivPowSeries_zero, pderivPow_zero]
   | single_add a b f _ _ ih =>
-    rw [pderivPowSeries_add, pderivPow_add, Module.End.mul_apply, Module.End.mul_apply, ih,
+    rw [pderivPowSeries_add, pderivPow_add, mul_apply_eq_comp, mul_apply_eq_comp, ih,
       pderivPowSeries_single, pderivPow_single, pderivEnd'_pow_coe]
 
 theorem mem_maximalIdeal_pow_iff_le_order (k : ℕ) (f : MvPowerSeries (Fin n) K) :
@@ -340,7 +343,7 @@ theorem constantCoeff_eq_zero_of_mem_maximalIdeal {f : MvPowerSeries (Fin n) K}
 `RegularCoords.D_maximalIdeal_pow`). -/
 theorem pderiv_mem_maximalIdeal_pow {k : ℕ} {f : MvPowerSeries (Fin n) K}
     (hf : f ∈ maximalIdeal (MvPowerSeries (Fin n) K) ^ (k + 1)) (i : Fin n) :
-    MvPowerSeries.pderiv K i f ∈ maximalIdeal (MvPowerSeries (Fin n) K) ^ k := by
+    MvPowerSeries.pderiv (R := K) i f ∈ maximalIdeal (MvPowerSeries (Fin n) K) ^ k := by
   classical
   rw [mem_maximalIdeal_pow_iff_le_order] at hf ⊢
   refine MvPowerSeries.le_order fun d hd => ?_
@@ -357,7 +360,7 @@ theorem pderivEnd'_pow_mem_maximalIdeal_pow {k : ℕ} {f : MvPowerSeries (Fin n)
   induction b with
   | zero => simpa using hf
   | succ b ih =>
-    rw [pow_succ', Module.End.mul_apply, pderivEnd'_apply]
+    rw [pow_succ', mul_apply_eq_comp, pderivEnd'_apply]
     rcases Nat.eq_zero_or_pos (k - b) with h0 | hpos
     · rw [show k - (b + 1) = 0 by omega, pow_zero]
       simp
@@ -373,7 +376,7 @@ theorem pderivPowSeries_mem_maximalIdeal_pow {k : ℕ} {f : MvPowerSeries (Fin n
   induction α using Finsupp.induction generalizing k with
   | zero => simpa [pderivPowSeries_zero] using hf
   | single_add a b g _ _ ih =>
-    rw [pderivPowSeries_add, Module.End.mul_apply, pderivPowSeries_single, map_add,
+    rw [pderivPowSeries_add, mul_apply_eq_comp, pderivPowSeries_single, map_add,
       Finsupp.degree_single, ← Nat.sub_sub, Nat.sub_right_comm]
     exact pderivEnd'_pow_mem_maximalIdeal_pow (ih hf) a b
 
@@ -390,7 +393,7 @@ theorem sub_truncTotal_mem (f : MvPowerSeries (Fin n) K) (s : ℕ) :
       maximalIdeal (MvPowerSeries (Fin n) K) ^ (s + 1) := by
   rw [mem_maximalIdeal_pow_iff_le_order]
   refine MvPowerSeries.le_order fun d hd => ?_
-  have hc : MvPolynomial.coeff d (truncTotal (s + 1) f) = MvPowerSeries.coeff d f :=
+  have hc : (truncTotal (s + 1) f).coeff d = MvPowerSeries.coeff d f :=
     coeff_truncTotal f (by exact_mod_cast hd)
   rw [map_sub, MvPolynomial.coeff_coe, hc, sub_self]
 

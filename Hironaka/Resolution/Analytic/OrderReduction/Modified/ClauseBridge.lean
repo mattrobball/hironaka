@@ -112,11 +112,11 @@ theorem membersSubset_emptyMember (F : HypersurfaceFamily M) (j : F.ι) :
   by_cases hk : k = j
   · left
     simp only [HypersurfaceFamily.emptyMember]
-    exact if_pos hk
+    exact ite_eq_left hk
   · right
     refine ⟨k, ?_⟩
     simp only [HypersurfaceFamily.emptyMember]
-    exact if_neg hk
+    exact ite_eq_right hk
 
 /-- The sub-family relation is kept by inverse images. -/
 theorem MembersSubset.comap {N : Type u} {F' F : HypersurfaceFamily M} (h : F'.MembersSubset F)
@@ -224,11 +224,11 @@ theorem _root_.Hironaka.Manifold.exists_mem_source_coord_eq_zero_ne {M : Type u}
     exact ψ.apply_symm_apply _
   refine ⟨φ.symm (v ε), ⟨φ.map_target hεt, hW'W hε.2⟩, ?_, ?_⟩
   · rw [hcoord, Pi.add_apply, Pi.smul_apply, hd]
-    simp only [if_neg hk, smul_zero, add_zero]
+    simp only [ite_eq_right hk, smul_zero, add_zero]
     exact h0
   · intro c hcK
     rw [hcoord, Pi.add_apply, Pi.smul_apply, hd]
-    simp only [if_pos hcK, smul_eq_mul, mul_one, hK c hcK, zero_add]
+    simp only [ite_eq_left hcK, smul_eq_mul, mul_one, hK c hcK, zero_add]
     exact hε0'
 
 /-- Two members through `x` of a family with simple normal crossings that agree near `x` are the
@@ -275,7 +275,7 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.of_membersSubset
     F'.IsSmoothTransversalIdealAt ψ J x := by
   obtain ⟨c, φ, σ, cidx, hφ, hJ, hne⟩ := h
   have hex : ∀ j' : {j' // x ∈ F'.hyp j'}, ∃ j, F'.hyp j'.1 = F.hyp j := fun j' =>
-    (hsub j'.1).resolve_left (Set.nonempty_iff_ne_empty.mp ⟨x, j'.2⟩)
+    (hsub j'.1).resolve_left (Set.ne_empty_iff_nonempty.mpr ⟨x, j'.2⟩)
   let e : {j' // x ∈ F'.hyp j'} → {j // x ∈ F.hyp j} := fun j' =>
     ⟨Classical.choose (hex j'), by rw [← Classical.choose_spec (hex j')]; exact j'.2⟩
   have he : ∀ j', F'.hyp j'.1 = F.hyp (e j').1 := fun j' => Classical.choose_spec (hex j')

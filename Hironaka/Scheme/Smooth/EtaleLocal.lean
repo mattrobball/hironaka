@@ -79,7 +79,7 @@ theorem free_kaehlerDifferential_stalk :
     Module.Free (X.presheaf.stalk x) Ω[X.presheaf.stalk x⁄k] ∧
       Module.finrank (X.presheaf.stalk x) Ω[X.presheaf.stalk x⁄k] = n := by
   obtain ⟨U, hU, hxU, hstd⟩ := f.exists_affineOpen_isStandardSmoothOfRelativeDimension n x
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU

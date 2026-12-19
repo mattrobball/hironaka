@@ -117,6 +117,24 @@ theorem mem_zeroSet_modelGensFinset_iff (z : localModel ℂ n G f) (y' : Fin n �
   · rintro h _ ⟨j, rfl⟩
     exact h j
 
+/-- Near `0`, where the series `h` does not vanish at `x'`, it does not vanish near `x'`. -/
+private lemma eventually_eventually_evalSeries_ne_zero (h : Analytic.Conv ℂ n) :
+    ∀ᶠ x' in 𝓝 (0 : Fin n → ℂ), evalSeries (h : MvPowerSeries (Fin n) ℂ) x' ≠ 0 →
+      ∀ᶠ y in 𝓝 x', evalSeries (h : MvPowerSeries (Fin n) ℂ) y ≠ 0 := by
+  obtain ⟨ρh, hρh⟩ := h.2
+  have hpoly : ∀ᶠ x' in 𝓝 (0 : Fin n → ℂ), x' ∈ polydisc ℂ ρh :=
+    (isOpen_polydisc ρh).mem_nhds fun k => by simpa using ρh.pos k
+  filter_upwards [hpoly] with x' hx' hne
+  exact ((analyticOnNhd_evalSeries hρh x' hx').continuousAt).eventually_ne hne
+
+/-- The translate `p + L⁻¹ x'` tends to `p` as `x'` tends to `0`. -/
+private lemma tendsto_ulift_add_symm (p : Kn.{u} ℂ n) (L : (Fin n → ℂ) ≃L[ℂ] (Fin n → ℂ)) :
+    Tendsto (fun x' : Fin n → ℂ => (ULift.up (p.down + L.symm x') : Kn.{u} ℂ n)) (𝓝 0) (𝓝 p) := by
+  have hc : Continuous fun x' : Fin n → ℂ => (ULift.up (p.down + L.symm x') : Kn.{u} ℂ n) :=
+    (ContinuousLinearEquiv.ulift : Kn.{u} ℂ n ≃L[ℂ] (Fin n → ℂ)).symm.continuous.comp
+      (continuous_const.add L.symm.continuous)
+  exact hc.tendsto' 0 p (ULift.ext (by simp))
+
 /-- The core of [Fre17, II 5.13] on a local model over `ℂ`, in the form the component clauses use:
 at a point `z` of a model whose ideals are radical on an open `W ∋ z`, every nonzero minimal prime
 `P` of `(f)_z` comes with a normalizing linear change of coordinates `L`, a generating system `S`
@@ -238,23 +256,11 @@ theorem eventually_regular_pt_of_minimalPrime
     rw [hSI_def, hy1, mem_zeroSet_modelGensFinset_iff]
     exact hy2
   -- (iv) continuity of `h₀'` off its zero set
-  obtain ⟨ρh, hρh⟩ := h₀'.2
-  have hiv : ∀ᶠ x' in 𝓝 (0 : Fin n → ℂ), evalSeries (h₀' : MvPowerSeries (Fin n) ℂ) x' ≠ 0 →
-      ∀ᶠ y in 𝓝 x', evalSeries (h₀' : MvPowerSeries (Fin n) ℂ) y ≠ 0 := by
-    have hpoly : ∀ᶠ x' in 𝓝 (0 : Fin n → ℂ), x' ∈ polydisc ℂ ρh :=
-      (isOpen_polydisc ρh).mem_nhds fun k => by simpa using ρh.pos k
-    filter_upwards [hpoly] with x' hx' hne
-    exact ((analyticOnNhd_evalSeries hρh x' hx').continuousAt).eventually_ne hne
+  have hiv := eventually_eventually_evalSeries_ne_zero h₀'
   -- (v) the model point over `L.symm x'` and the two neighbourhoods
   have hmodel := (tendsto_clequiv_zero L.symm).eventually (eventually_exists_localModel_pt G f z)
   obtain ⟨OW, hOW, hOWsub⟩ := exists_mem_nhds_of_mem_opens_localModel G f hzW
-  have hpt : Tendsto (fun x' : Fin n → ℂ => (ULift.up (z.1.1.down + L.symm x') : Kn.{u} ℂ n))
-      (𝓝 0) (𝓝 z.1.1) := by
-    have hc : Continuous fun x' : Fin n → ℂ =>
-        (ULift.up (z.1.1.down + L.symm x') : Kn.{u} ℂ n) :=
-      (ContinuousLinearEquiv.ulift : Kn.{u} ℂ n ≃L[ℂ] (Fin n → ℂ)).symm.continuous.comp
-        (continuous_const.add L.symm.continuous)
-    exact hc.tendsto' 0 z.1.1 (ULift.ext _ _ (by simp))
+  have hpt := tendsto_ulift_add_symm z.1.1 L
   have hOW' := hpt.eventually hOW
   have hSle := eventually_mem_zeroSet_of_span_le hI'P'
   have hmulg := evalSeries_conv_mul_eventually (convEmbed ℂ e c) h₀'
@@ -407,13 +413,7 @@ theorem exists_regular_pt_of_hyps
   have : (Ideal.comap (substEquiv L) P).IsPrime := Ideal.comap_isPrime (substEquiv L) P
   have hfreq := frequently_mem_zeroSet_and_ne_zero hS hg
   obtain ⟨ON, hON, hONsub⟩ := exists_mem_nhds_of_mem_nhds_localModel_restrict G f hzW hN
-  have hpt : Tendsto (fun x' : Fin n → ℂ => (ULift.up (z.1.1.down + L.symm x') : Kn.{u} ℂ n))
-      (𝓝 0) (𝓝 z.1.1) := by
-    have hc : Continuous fun x' : Fin n → ℂ =>
-        (ULift.up (z.1.1.down + L.symm x') : Kn.{u} ℂ n) :=
-      (ContinuousLinearEquiv.ulift : Kn.{u} ℂ n ≃L[ℂ] (Fin n → ℂ)).symm.continuous.comp
-        (continuous_const.add L.symm.continuous)
-    exact hc.tendsto' 0 z.1.1 (ULift.ext _ _ (by simp))
+  have hpt := tendsto_ulift_add_symm z.1.1 L
   obtain ⟨x', ⟨hev', hONx⟩, hxS, hgx⟩ :=
     ((hev.and (hpt.eventually hON)).and_frequently hfreq).exists
   obtain ⟨z', hz', hz'W, hreg⟩ := hev' hxS hgx
@@ -476,7 +476,7 @@ theorem dense_reg_of_isReduced_of_hyps (X : AnalyticSpace.{u} ℂ) (hX : X.IsRed
     rw [h2] at h1
     exact h1
   have hcont : Continuous fun z : (localModel ℂ n G f).restrictOpen W => (ψ.symm z).1 :=
-    continuous_subtype_val.comp ψ.symm.continuous
+    continuous_subtypeVal.comp ψ.symm.continuous
   have hwx : (ψ.symm w).1 = x := by
     change (ψ.symm (ψ ⟨x, hxU⟩)).1 = x
     exact congrArg (fun a => a.1) (ψ.symm_apply_apply ⟨x, hxU⟩)

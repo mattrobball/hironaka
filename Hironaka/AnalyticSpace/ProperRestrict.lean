@@ -75,9 +75,9 @@ def nestedSubtypeSwap (p q : A → Prop) :
   left_inv _ := rfl
   right_inv _ := rfl
   continuous_toFun :=
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _).subtype_mk _
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
   continuous_invFun :=
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _).subtype_mk _
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
 
 /-- ([Wlo09, §4]: the properness of `des_V` is checked over the members of the cover `{V_i}` of
 `V`.) **A continuous map proper over each member of an open family `V i` of the target is proper
@@ -90,7 +90,7 @@ theorem isProperMap_restrictPreimage_of_cover {Y X : Type*} [TopologicalSpace Y]
     (hV : ∀ i, IsOpen (V i)) (h : ∀ i, IsProperMap ((V i).restrictPreimage f)) (U : Set X)
     (hUV : U ⊆ ⋃ i, V i) : IsProperMap (U.restrictPreimage f) := by
   refine isProperMap_of_restrictPreimage_cover (U.restrictPreimage f) hf.restrictPreimage
-    (fun i => (Subtype.val : U → X) ⁻¹' V i) (fun i => (hV i).preimage continuous_subtype_val)
+    (fun i => (Subtype.val : U → X) ⁻¹' V i) (fun i => (hV i).preimage continuous_subtypeVal)
     ?_ fun i => ?_
   · refine eq_univ_of_forall fun u => mem_iUnion.mpr ?_
     obtain ⟨i, hi⟩ := mem_iUnion.mp (hUV u.2)

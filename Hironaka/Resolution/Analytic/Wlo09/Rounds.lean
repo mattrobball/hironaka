@@ -219,7 +219,7 @@ theorem chain_closure_subset_of_lt {Ω : ℕ → Opens X} {D : ℕ}
 
 /-- The trace of an open `V` of `X` on the open submanifold `X.restrict O`. -/
 def traceOn (O V : Opens X) : Opens (X.restrict O) :=
-  ⟨Subtype.val ⁻¹' (V : Set X), V.isOpen.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' (V : Set X), V.isOpen.preimage continuous_subtypeVal⟩
 
 end Chain
 
@@ -290,7 +290,7 @@ variable {X : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} {O : Opens X}
 under the composite blow-down (Włodarczyk's `Ũ = prin⁻¹(U)`, [Wlo09, Theorem 2.0.3 (1)]). -/
 def liftOpens (V : Opens X) : Opens (L.stage (Fin.last _)) :=
   ⟨L.toSuccession.stageMap (Fin.last _) ⁻¹' (Subtype.val ⁻¹' (V : Set X)),
-    (V.isOpen.preimage continuous_subtype_val).preimage
+    (V.isOpen.preimage continuous_subtypeVal).preimage
       (L.toSuccession.stageMap (Fin.last _)).contMDiff.continuous⟩
 
 /-- The lift of `V` as a set: the preimage of `V` under the composite blow-down. -/
@@ -315,7 +315,7 @@ theorem closure_liftOpens_subset {V W : Opens X} (hVW : closure (V : Set X) ⊆ 
   rw [coe_liftOpens, coe_liftOpens]
   refine ((L.toSuccession.stageMap (Fin.last _)).contMDiff.continuous.closure_preimage_subset
     _).trans (Set.preimage_mono ?_)
-  exact (continuous_subtype_val.closure_preimage_subset _).trans (Set.preimage_mono hVW)
+  exact (continuous_subtypeVal.closure_preimage_subset _).trans (Set.preimage_mono hVW)
 
 /-- The last-stage lift of a map into `V ⊆ O` lands in the lift of `V`
 (`range_pullbackLiftLast_subset`). -/
@@ -479,7 +479,7 @@ theorem isCompact_closure_trace (k : ℕ) (hk : k < c.D) :
 
 theorem closure_trace_subset (k : ℕ) (hk : k + 1 < c.D) :
     closure (c.trace k : Set (M.restrict (c.W c.D))) ⊆ c.trace (k + 1) :=
-  (continuous_subtype_val.closure_preimage_subset _).trans
+  (continuous_subtypeVal.closure_preimage_subset _).trans
     (Set.preimage_mono (c.closure_subset k (Nat.lt_of_succ_lt hk)))
 
 theorem le_outerOpen : U ≤ c.W c.D := c.le_zero.trans (c.le_outer 0 (Nat.zero_le _))

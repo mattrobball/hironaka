@@ -414,7 +414,7 @@ theorem cosupport_comap_last_resolveSeqOn_subset_boundary (U : Opens M)
   rw [hx']
   have hs0 : s = ∅ := by
     by_contra hne
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hne
     exact hxs (Set.mem_iUnion.mpr ⟨j, hs j hj⟩)
   rw [hs0, Finset.prod_empty]
   exact Ideal.one_eq_top

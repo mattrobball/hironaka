@@ -122,7 +122,7 @@ theorem BMO.MonomialStep3Fam.seqOn_eq_nil {m : ℕ} (st3 : MonomialStep3Fam.{u} 
   | cons hY rest =>
     exfalso
     obtain ⟨hYne, -⟩ := (AnalyticManifold.BlowUpSequence.noEmptyCenters_cons_iff hY rest).mp hne
-    obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr hYne
+    obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp hYne
     have hmem : y ∈
         ((AnalyticManifold.BlowUpSequence.cons hY rest).toSuccession.center ⟨0,
             Nat.succ_pos _⟩).support := by

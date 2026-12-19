@@ -247,7 +247,7 @@ theorem noEmptyCenters_pullback_of_subset_range : ∀ {M N : AnalyticManifold.{u
     obtain ⟨hne, hrest⟩ := (noEmptyCenters_cons_iff hY rest).mp hL
     refine ⟨fun h0 => ?_, noEmptyCenters_pullback_of_subset_range rest _ _ hrest
       fun i hi hi' => hsub (i + 1) (Nat.succ_lt_succ hi) (Nat.succ_lt_succ hi')⟩
-    obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hyr : y ∈ Set.range h := hsub 0 (Nat.succ_pos _) (Nat.succ_pos _) (by
       change y ∈ hY.idealSheaf.support
       rw [hY.cosupport_idealSheaf]

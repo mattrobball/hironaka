@@ -127,7 +127,7 @@ definition so that the statements about it carry a constant, not an anonymous co
 rewrite motives stay type-correct). -/
 def restrictSetPieceOpens (X : AnalyticSpace.{u} K) (S : Set X) {T : Set X} (hT : IsOpen T) :
     Opens (X.toKLocallyRingedSpace.restrictOpen (openOf X S)) :=
-  ⟨Subtype.val ⁻¹' T, hT.preimage continuous_subtype_val⟩
+  ⟨Subtype.val ⁻¹' T, hT.preimage continuous_subtypeVal⟩
 
 /-- Membership in the piece over `T`. -/
 theorem mem_restrictSetPieceOpens (X : AnalyticSpace.{u} K) (S : Set X) {T : Set X} (hT : IsOpen T)

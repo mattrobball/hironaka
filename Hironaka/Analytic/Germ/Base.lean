@@ -70,10 +70,10 @@ theorem natEquivFin1_apply (d : ℕ) : natEquivFin1 d = Finsupp.single 0 d := rf
 theorem ennreal_tsum_eq_tsum_sum_degreeSet (g : (Fin n →₀ ℕ) → ℝ≥0∞) :
     ∑' ν, g ν = ∑' d : ℕ, ∑ ν ∈ degreeSet n d, g ν := by
   classical
-  rw [← (Equiv.sigmaFiberEquiv fun ν : Fin n →₀ ℕ => ν.degree).tsum_eq, ENNReal.tsum_sigma']
+  rw [← (Equiv.sigmaFiberEquiv fun ν : Fin n →₀ ℕ => ν.degree).tsum_eq, tsum_sigma']
   refine tsum_congr fun d => ?_
   have : Fintype {ν : Fin n →₀ ℕ // ν.degree = d} :=
-    Fintype.ofFinset (degreeSet n d) fun _ => mem_degreeSet
+    Fintype.subtype (degreeSet n d) fun _ => mem_degreeSet
   rw [tsum_fintype, Finset.sum_subtype (degreeSet n d) (fun _ => mem_degreeSet) g]
   rfl
 
@@ -100,14 +100,14 @@ theorem embDomain_swapEmb_apply_zero (k : Fin (n + 1)) (ν : Fin (n + 1) →₀ 
   have h : (0 : Fin (n + 1)) = swapEmb k k := by rw [swapEmb_apply, Equiv.swap_apply_right]
   conv_lhs => rw [h]
   rw [Finsupp.embDomain_eq_mapDomain]
-  exact Finsupp.mapDomain_apply (swapEmb k).injective ν k
+  exact Finsupp.mapDomain_apply_of_injective (swapEmb k).injective ν k
 
 theorem embDomain_swapEmb_apply_k (k : Fin (n + 1)) (ν : Fin (n + 1) →₀ ℕ) :
     Finsupp.embDomain (swapEmb k) ν k = ν 0 := by
   have h : k = swapEmb k 0 := by rw [swapEmb_apply, Equiv.swap_apply_left]
   conv_lhs => rw [h]
   rw [Finsupp.embDomain_eq_mapDomain]
-  exact Finsupp.mapDomain_apply (swapEmb k).injective ν 0
+  exact Finsupp.mapDomain_apply_of_injective (swapEmb k).injective ν 0
 
 /-! ### Splitting an exponent along a set of coordinates -/
 
@@ -190,7 +190,7 @@ theorem monomialEval_eq_inv_mul (ρ : Radius n) (β γ : Fin n →₀ ℕ) :
 theorem ennreal_tsum_split (g : (Fin n →₀ ℕ) → ℝ≥0∞) :
     ∑' ν, g ν = ∑' β : {β : Fin n →₀ ℕ // partT I β = 0},
       ∑' γ : {γ : Fin n →₀ ℕ // partI I γ = 0}, g (β.1 + γ.1) := by
-  rw [← (splitEquiv I).tsum_eq, ENNReal.tsum_prod']
+  rw [← (splitEquiv I).tsum_eq, tsum_prod']
   rfl
 
 end Series

@@ -361,7 +361,7 @@ theorem realizeAux_pullback_eraseEmpty (L : List (Finset (Finset ℕ))) :
           hV'₁ ⟨n₁, hn₁n, hsm₁'⟩ hchain₁
         -- assemble
         rw [MonomialState.chainRunE_cons_of_ne_empty _ _ _ _
-          (Finset.nonempty_iff_ne_empty.mp hne')]
+          (Finset.ne_empty_iff_nonempty.mpr hne')]
         change BlowUpSequence.cons Y (Φ'.centerOf S')
           (realizeAux (Φ'.blowUpPieces S' m) m
             (MonomialState.chainRunE

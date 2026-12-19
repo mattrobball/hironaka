@@ -137,7 +137,7 @@ theorem Im_colon_sq_le : (Im k).colon (Em k ^ 2) ≤ (Im k).colon (Em k) := by
     rw [specIdealSheaf_pow]
     exact isInvertible_pow hE1 2
   rw [comap_colon_of_isOpenImmersion _ _ (isInvertible_pow (Em_isInvertible k) 2),
-    comap_colon_of_isOpenImmersion _ _ (Em_isInvertible k), comap_pow, Im_comap_chart,
+    comap_colon_of_isOpenImmersion _ _ (Em_isInvertible k), hironaka_comap_pow, Im_comap_chart,
     Em_comap_chart, ← specIdealSheaf_pow, specIdealSheaf_colon _ _ hE2,
     specIdealSheaf_colon _ _ hE1, specIdealSheaf_le_iff]
   exact colon_map_le k j
@@ -192,7 +192,7 @@ theorem coordinateSubspace_comap_eq :
   have hZ : (Zs k).comap (blowUpπ (Zs k)) = (Em k).comap e.hom := by
     rw [← he]
     exact comap_comp _ _ _
-  rw [strictTransformAlong, hY, hZ, ← comap_saturate_of_isIso, ← comap_mul]
+  rw [strictTransformAlong, hY, hZ, ← comap_saturate_of_isIso, ← hironaka_comap_mul]
   exact congrArg (fun I : (M k).IdealSheafData => I.comap e.hom) (Im_eq_Em_mul_strictTransform k)
 
 theorem point_eq_coordinateSubspace : point k = Zs k := by

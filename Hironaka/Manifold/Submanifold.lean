@@ -64,13 +64,13 @@ def projCompl (σ : Fin c ↪ Fin n) (y : Fin n → 𝕜) : Fin (n - c) → 𝕜
 /-- The embedded vector vanishes on the range of `σ`. -/
 theorem embedCompl_apply_range (σ : Fin c ↪ Fin n) (w : Fin (n - c) → 𝕜) (i : Fin c) :
     embedCompl σ w (σ i) = 0 := by
-  simp only [embedCompl, dif_pos (Set.mem_range_self i)]
+  simp only [embedCompl, dite_eq_left (Set.mem_range_self i)]
 
 /-- Projecting the embedding of `w` gives back `w`. -/
 theorem projCompl_embedCompl (σ : Fin c ↪ Fin n) (w : Fin (n - c) → 𝕜) :
     projCompl σ (embedCompl σ w) = w := by
   funext k
-  simp only [projCompl, embedCompl, dif_neg ((complEquiv σ).symm k).2]
+  simp only [projCompl, embedCompl, dite_eq_right ((complEquiv σ).symm k).2]
   change w (complEquiv σ ((complEquiv σ).symm k)) = w k
   rw [Equiv.apply_symm_apply]
 
@@ -80,16 +80,16 @@ theorem embedCompl_projCompl (σ : Fin c ↪ Fin n) {y : Fin n → 𝕜} (hy : �
   funext j
   by_cases h : j ∈ Set.range σ
   · obtain ⟨i, rfl⟩ := h
-    simp only [embedCompl, dif_pos (Set.mem_range_self i), hy i]
-  · simp only [embedCompl, dif_neg h, projCompl]
+    simp only [embedCompl, dite_eq_left (Set.mem_range_self i), hy i]
+  · simp only [embedCompl, dite_eq_right h, projCompl]
     rw [Equiv.symm_apply_apply]
 
 /-- The embedding `embedCompl σ` is continuous. -/
 theorem continuous_embedCompl (σ : Fin c ↪ Fin n) : Continuous (embedCompl (𝕜 := 𝕜) σ) := by
   refine continuous_pi fun j => ?_
   by_cases h : j ∈ Set.range σ
-  · simp only [embedCompl, dif_pos h]; exact continuous_const
-  · simp only [embedCompl, dif_neg h]; exact continuous_apply _
+  · simp only [embedCompl, dite_eq_left h]; exact continuous_const
+  · simp only [embedCompl, dite_eq_right h]; exact continuous_apply _
 
 /-- The projection `projCompl σ` is continuous. -/
 theorem continuous_projCompl (σ : Fin c ↪ Fin n) : Continuous (projCompl (𝕜 := 𝕜) σ) :=
@@ -134,7 +134,7 @@ def IsAdaptedChart.symmAux (h : IsAdaptedChart ψ Y φ σ) {a : M} (ha : a ∈ Y
 theorem IsAdaptedChart.coe_symmAux (h : IsAdaptedChart ψ Y φ σ) {a : M} (ha : a ∈ Y)
     {w : Fin (n - c) → 𝕜} (hw : ψ.symm (embedCompl σ w) ∈ φ.target) :
     (h.symmAux ha w : M) = φ.symm (ψ.symm (embedCompl σ w)) := by
-  simp only [IsAdaptedChart.symmAux, dif_pos hw]
+  simp only [IsAdaptedChart.symmAux, dite_eq_left hw]
 
 /-- The induced chart maps its source into its target. -/
 theorem IsAdaptedChart.mem_target_of_mem_source (h : IsAdaptedChart ψ Y φ σ) {x : Y}
@@ -160,17 +160,17 @@ def IsAdaptedChart.chartOn (h : IsAdaptedChart ψ Y φ σ) {a : M} (ha : a ∈ Y
       embedCompl_projCompl σ ((h.2 x hx).mp x.2), ψ.symm_apply_apply, φ.left_inv hx]
   right_inv' w hw := by
     rw [h.coe_symmAux ha hw, φ.right_inv hw, ψ.apply_symm_apply, projCompl_embedCompl]
-  open_source := φ.open_source.preimage continuous_subtype_val
+  open_source := φ.open_source.preimage continuous_subtypeVal
   open_target := φ.open_target.preimage (ψ.symm.continuous.comp (continuous_embedCompl σ))
   continuousOn_toFun := ((continuous_projCompl σ).comp ψ.continuous).comp_continuousOn
-    (φ.continuousOn.comp continuous_subtype_val.continuousOn fun _ hx => hx)
+    (φ.continuousOn.comp continuous_subtypeVal.continuousOn fun _ hx => hx)
   continuousOn_invFun := by
     rw [continuousOn_iff_continuous_domRestrict]
     refine continuous_induced_rng.mpr ?_
     have h1 : Continuous fun w : {w : Fin (n - c) → 𝕜 | ψ.symm (embedCompl σ w) ∈ φ.target} =>
         φ.symm (ψ.symm (embedCompl σ w)) :=
       φ.continuousOn_symm.comp_continuous
-        (ψ.symm.continuous.comp ((continuous_embedCompl σ).comp continuous_subtype_val))
+        (ψ.symm.continuous.comp ((continuous_embedCompl σ).comp continuous_subtypeVal))
         fun w => w.2
     exact h1.congr fun w => (h.coe_symmAux ha w.2).symm
 

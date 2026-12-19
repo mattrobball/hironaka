@@ -28,7 +28,7 @@ the type of its points.
   `IsManifold` instances on `Opens`; Hausdorff and second countable as a subspace), with the
   analytic inclusion `M.inclusion U`.
 * The disjoint union of a countable family of opens `Gᵢ ⊆ Kⁿ` is an analytic manifold
-  `sigmaOpens G` modelled on `Kⁿ` (`ChartedSpace.sigma`, `IsManifold.sigma`).
+  `sigmaOpens G` modelled on `Kⁿ` (`ChartedSpace.hironakaSigma`, `IsManifold.hironakaSigma`).
 
 The definitions are stated over any nontrivially normed field; the blowing-up, the monoidal
 transformations and the boundary predicates built on them are stated over `𝕜 ∈ {ℝ, ℂ}` (`RCLike`,
@@ -100,10 +100,10 @@ def restrict (M : AnalyticManifold.{u} 𝕜 E) (U : Opens M) :
   carrier := U
 
 /-- The inclusion `U → M` of an open subset as an analytic map (Mathlib's
-`contMDiff_subtype_val`). -/
+`contMDiff_subtypeVal`). -/
 def inclusion (M : AnalyticManifold.{u} 𝕜 E) (U : Opens M) :
     AnalyticMap (M.restrict U) M :=
-  ⟨Subtype.val, contMDiff_subtype_val⟩
+  ⟨Subtype.val, contMDiff_subtypeVal⟩
 
 end
 
@@ -114,9 +114,10 @@ section SigmaOpens
 variable {K : Type} [RCLike K] {n : ℕ}
 
 /-- The disjoint union `A := ⊔ᵢ Gᵢ` of a countable family of open subsets `Gᵢ ⊆ Kⁿ` as an analytic
-manifold modelled on `Kⁿ` (the ambient `X' = ⊔ Uᵢ` of the proof of [Kol07, Proposition 37]): the
-`Σ`-type with the charts of the summands (`ChartedSpace.sigma`, `IsManifold.sigma`), Hausdorff as
-a disjoint union of Hausdorff spaces and second countable for a countable index. -/
+  manifold modelled on `Kⁿ` (the ambient `X' = ⊔ Uᵢ` of the proof of [Kol07, Proposition 37]): the
+  `Σ`-type with the charts of the summands (`ChartedSpace.hironakaSigma`,
+  `IsManifold.hironakaSigma`),
+  Hausdorff as a disjoint union of Hausdorff spaces and second countable for a countable index. -/
 noncomputable def sigmaOpens {ι : Type u} [Countable ι]
     (G : ι → TopologicalSpace.Opens (Fin n → K)) : AnalyticManifold.{u} K (Fin n → K) where
   carrier := Σ i, ↥(G i)

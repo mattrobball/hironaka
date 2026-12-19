@@ -47,8 +47,8 @@ theorem convNorm_rescale (ρ : Fin m → ℝ≥0) (f : MvPowerSeries (Fin m) K) 
     ConvNorm (fun _ => 1) (rescale ρ f) = ConvNorm ρ f := by
   unfold ConvNorm
   refine tsum_congr fun ν => ?_
-  rw [coeff_rescale, monomialEval_one, ENNReal.coe_one, mul_one, enorm_mul, enorm_eq_nnnorm,
-    enorm_eq_nnnorm, nnnorm_coe_monomialEval]
+  rw [coeff_rescale, monomialEval_one, ENNReal.coe_one, mul_one, eNorm_mul, eNorm_eq_nnNorm,
+    eNorm_eq_nnNorm, nnnorm_coe_monomialEval]
 
 /-- The real weight `ρ^ν` in `K` is the product of the coerced entries. -/
 theorem coe_monomialEval_eq_prod (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) :

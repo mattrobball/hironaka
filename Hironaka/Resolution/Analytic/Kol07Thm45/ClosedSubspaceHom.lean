@@ -295,8 +295,8 @@ theorem isIso_homOfPullbackEq_inclusionMap {J : AnalyticManifold.IdealSheaf M}
         left_inv := fun z => Subtype.ext (Subtype.ext rfl)
         right_inv := fun x => Subtype.ext rfl
         continuous_toFun :=
-          (hS.inclusionMap.contMDiff.continuous.comp continuous_subtype_val).subtype_mk _
-        continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
+          (hS.inclusionMap.contMDiff.continuous.comp continuous_subtypeVal).subtype_mk _
+        continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _ }
     have hbase : (F.base : (J.pullback ⇑hS.inclusionMap hS.inclusionMap.contMDiff).support →
         J.support) = e := funext fun _ => Subtype.ext rfl
     have hemb : Topology.IsOpenEmbedding (F.base :

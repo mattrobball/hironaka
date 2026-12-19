@@ -84,16 +84,16 @@ theorem embedCompl_single (j : Fin (n - c)) :
     embedCompl σ (Pi.single j (1 : 𝕜)) = Pi.single ((complEquiv σ).symm j).1 1 := by
   funext i
   by_cases h : i ∈ Set.range σ
-  · rw [embedCompl, dif_pos h, Pi.single_apply, if_neg]
+  · rw [embedCompl, dite_eq_left h, Pi.single_apply, ite_eq_right]
     rintro rfl
     exact ((complEquiv σ).symm j).2 h
-  · rw [embedCompl, dif_neg h]
+  · rw [embedCompl, dite_eq_right h]
     by_cases hk : complEquiv σ ⟨i, h⟩ = j
     · have hi : i = ((complEquiv σ).symm j).1 := by rw [← hk, Equiv.symm_apply_apply]
-      rw [Pi.single_apply, if_pos hk, Pi.single_apply, if_pos hi]
+      rw [Pi.single_apply, ite_eq_left hk, Pi.single_apply, ite_eq_left hi]
     · have hi : i ≠ ((complEquiv σ).symm j).1 := fun hi =>
         hk ((Equiv.eq_symm_apply (complEquiv σ)).mp (Subtype.ext hi))
-      rw [Pi.single_apply, if_neg hk, Pi.single_apply, if_neg hi]
+      rw [Pi.single_apply, ite_eq_right hk, Pi.single_apply, ite_eq_right hi]
 
 end Compl
 
@@ -262,9 +262,10 @@ omit [IsManifold 𝓘(𝕜, E) ω M] in
 /-- The stalk of the ideal sheaf of `S` at `p`, in the adapted chart at `p`: `(x_h)`. -/
 theorem stalkIdeal_idealSheaf_inclusionMap :
     hS.idealSheaf.stalkIdeal (hS.inclusionMap p) =
-      Ideal.span {coord E ψ (hS.adaptedChartAt (hS.subOf p)) (hS.isAdaptedChart_adaptedChartAt
+      Ideal.span (singleton <| coord E ψ (hS.adaptedChartAt (hS.subOf p))
+        (hS.isAdaptedChart_adaptedChartAt
         (hS.subOf p)).1
-        (inclusionMap_mem_source_adaptedChartAt hS p) (hS.adaptedIdx (hS.subOf p) 0)} := by
+        (inclusionMap_mem_source_adaptedChartAt hS p) (hS.adaptedIdx (hS.subOf p) 0)) := by
   rw [hS.isIdealSheafOf_idealSheaf.2 _ _ (hS.isAdaptedChart_adaptedChartAt (hS.subOf p))
     (hS.inclusionMap p)
     (inclusionMap_mem_source_adaptedChartAt hS p) (inclusionMap_mem hS p), Set.range_unique]
@@ -310,7 +311,7 @@ theorem map_germMap_logDerivative_eq_derivative
     · obtain ⟨i, u, hu, rfl⟩ := Set.mem_iUnion.mp ht
       by_cases hi : i = hS.adaptedIdx (hS.subOf p) 0
       · subst hi
-        rw [logCoordDerivStalk_self, Derivation.smul_apply, smul_eq_mul, map_mul,
+        rw [logCoordDerivStalk_self, _root_.smul_apply, smul_eq_mul, map_mul,
           germMap_inclusionMap_coord_adaptedIdx, zero_mul]
         exact Ideal.zero_mem _
       · have hi' : i ∉ Set.range (hS.adaptedIdx (hS.subOf p)) := fun ⟨k, hk⟩ =>

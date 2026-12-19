@@ -43,7 +43,7 @@ variable {K : Type*} [RCLike K] {m : ℕ}
 theorem norm_monomialEval_le {x : Fin m → K} {ρ : Fin m → ℝ≥0} (hx : ∀ k, ‖x k‖ ≤ ρ k)
     (ν : Fin m →₀ ℕ) : ‖monomialEval x ν‖ ≤ monomialEval ρ ν := by
   rw [coe_monomialEval, monomialEval, Finsupp.prod, Finsupp.prod, norm_prod]
-  refine Finset.prod_le_prod (fun k _ => norm_nonneg _) fun k _ => ?_
+  refine Finset.prod_le_prod₀ (fun k _ => norm_nonneg _) fun k _ => ?_
   rw [norm_pow]
   exact pow_le_pow_left₀ (norm_nonneg _) (hx k) _
 
@@ -61,7 +61,7 @@ theorem summable_weighted {ρ : Radius m} {f : MvPowerSeries (Fin m) K} (hf : Co
   have h := NNReal.summable_coe.mpr (ENNReal.tsum_coe_ne_top_iff_summable.mp hf)
   convert h using 1
   funext ν
-  rw [NNReal.coe_mul, coe_nnnorm]
+  rw [NNReal.coe_mul, coe_nnNorm]
 
 /-- On the closed polydisc `‖x_k‖ ≤ ρ_k` the series converges absolutely (its terms are dominated
 by `‖a_ν‖ ρ^ν`, uniformly in `x`). -/
@@ -102,7 +102,7 @@ theorem norm_monoMap_le (n : ℕ) (k : Fin n → Fin m) : ‖monoMap K n k‖ �
   calc ‖ContinuousMultilinearMap.mkPiAlgebraFin K n K‖
         * ∏ i, ‖(ContinuousLinearMap.proj (k i) : (Fin m → K) →L[K] K)‖
       ≤ 1 * ∏ i : Fin n, (1 : ℝ) :=
-        mul_le_mul h1 (Finset.prod_le_prod (fun i _ => norm_nonneg _) fun i _ => h2 i)
+        mul_le_mul h1 (Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => h2 i)
           (Finset.prod_nonneg fun i _ => norm_nonneg _) zero_le_one
     _ = 1 := by simp
 
@@ -117,7 +117,7 @@ noncomputable def monoMapExp (n : ℕ) (ν : Fin m →₀ ℕ) :
 theorem monoMapExp_apply_diag {n : ℕ} {ν : Fin m →₀ ℕ} (h : ν.degree = n) (x : Fin m → K) :
     monoMapExp K n ν (fun _ => x) = monomialEval x ν := by
   have hl : (expList ν).length = n := (length_expList ν).trans h
-  rw [monoMapExp, dif_pos hl, monoMap_apply, ← prod_map_expList, ← List.prod_ofFn]
+  rw [monoMapExp, dite_eq_left hl, monoMap_apply, ← prod_map_expList, ← List.prod_ofFn]
   congr 1
   subst hl
   change List.ofFn (x ∘ (expList ν).get) = _
@@ -175,7 +175,7 @@ theorem hasFPowerSeriesOnBall_evalSeries {ρ : Radius m} {f : MvPowerSeries (Fin
   hasSum := by
     intro y hy
     have hy' : ‖y‖ < r := by
-      rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm] at hy
+      rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm] at hy
       exact_mod_cast hy
     have hyρ : ∀ k, ‖y k‖ ≤ ρ k := fun k =>
       (norm_le_pi_norm y k).trans (hy'.le.trans (hr k))
@@ -189,7 +189,7 @@ theorem analyticOnNhd_evalSeries_ball {ρ : Radius m} {f : MvPowerSeries (Fin m)
     (hf : ConvNorm ρ f ≠ ⊤) {r : ℝ≥0} (hr0 : 0 < r) (hr : ∀ k, r ≤ ρ k) :
     AnalyticOnNhd K (evalSeries f) (Metric.ball 0 r) := fun y hy =>
   (hasFPowerSeriesOnBall_evalSeries hf hr0 hr).analyticAt_of_mem (by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm]
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm]
     exact_mod_cast (mem_ball_zero_iff.mp hy))
 
 /-- The iterated derivatives at `0` are the coefficients up to factorials:
@@ -210,9 +210,9 @@ theorem evalSeries_monomial (ν : Fin m →₀ ℕ) (a : K) (x : Fin m → K) :
   classical
   unfold evalSeries
   rw [tsum_eq_single ν]
-  · rw [coeff_monomial, if_pos rfl]
+  · rw [coeff_monomial, ite_eq_left rfl]
   · intro μ hμ
-    rw [coeff_monomial, if_neg hμ, zero_mul]
+    rw [coeff_monomial, ite_eq_right hμ, zero_mul]
 
 /-- The sum of `x_k^n` is `x_k^n`. -/
 theorem evalSeries_X_pow (k : Fin m) (n : ℕ) (x : Fin m → K) :
@@ -223,7 +223,7 @@ theorem evalSeries_X_pow (k : Fin m) (n : ℕ) (x : Fin m → K) :
 theorem convNorm_X_pow_ne_top (ρ : Fin m → ℝ≥0) (k : Fin m) (n : ℕ) :
     ConvNorm ρ (X k ^ n : MvPowerSeries (Fin m) K) ≠ ⊤ := by
   rw [X_pow_eq, convNorm_monomial]
-  exact ENNReal.mul_ne_top enorm_ne_top ENNReal.coe_ne_top
+  exact ENNReal.mul_ne_top eNorm_ne_top ENNReal.coe_ne_top
 
 end Analytic
 

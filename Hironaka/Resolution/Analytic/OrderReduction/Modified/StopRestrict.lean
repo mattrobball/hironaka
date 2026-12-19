@@ -251,6 +251,129 @@ theorem HypersurfaceFamily.IsSncChartAt.frequently_notMem_of_notMem_range {H : S
 
 /-! ### The predicate descends to a hypersurface of maximal contact and lifts back -/
 
+/-- Exchanging one generator `z i₀` of a finitely generated ideal for a combination
+`u = Σ bᵢ zᵢ` whose coefficient `b i₀` is a unit does not change the ideal. -/
+private theorem span_range_eq_of_isUnit_coeff {R : Type*} [CommRing R] {c : ℕ}
+    (z v b : Fin c → R) (u : R) (i₀ : Fin c) (hu : u = ∑ i, b i * z i) (hb : IsUnit (b i₀))
+    (hv₀ : v i₀ = u) (hv : ∀ i, i ≠ i₀ → v i = z i) :
+    Ideal.span (Set.range z) = Ideal.span (Set.range v) := by
+  have hsum := hu
+  rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i₀)] at hsum
+  refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
+  · rintro _ ⟨i, rfl⟩
+    change z i ∈ Ideal.span (Set.range v)
+    by_cases hi : i = i₀
+    · subst hi
+      rw [← Ideal.unit_mul_mem_iff_mem _ hb]
+      have : b i * z i = u - ∑ k ∈ Finset.univ.erase i, b k * z k := by
+        rw [hsum]
+        abel
+      rw [this, ← hv₀]
+      refine Ideal.sub_mem _ (Ideal.subset_span ⟨i, rfl⟩) (Ideal.sum_mem _ fun k hk => ?_)
+      rw [← hv k (Finset.ne_of_mem_erase hk)]
+      exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
+    · rw [← hv i hi]
+      exact Ideal.subset_span ⟨i, rfl⟩
+  · rintro _ ⟨i, rfl⟩
+    change v i ∈ Ideal.span (Set.range z)
+    by_cases hi : i = i₀
+    · subst hi
+      rw [hv₀, hu]
+      exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
+    · rw [hv i hi]
+      exact Ideal.subset_span ⟨i, rfl⟩
+
+/-- An identity `s = Σ aᵢ tᵢ` of sections on an open `W` is an identity of germs at every point
+of `W` where all of them are defined. -/
+private theorem germ_eq_sum_of_forall_eq_sum {U V W : Opens M} {c : ℕ}
+    (s : (structureSheaf 𝕜 E M).presheaf.obj (op U))
+    (t : Fin c → (structureSheaf 𝕜 E M).presheaf.obj (op V))
+    (a : Fin c → (structureSheaf 𝕜 E M).presheaf.obj (op W))
+    (hWeq : ∀ x ∈ W, extendSection 𝕜 E s x =
+      ∑ i, extendSection 𝕜 E (a i) x * extendSection 𝕜 E (t i) x)
+    {x : M} (hxU : x ∈ U) (hxV : x ∈ V) (hxW : x ∈ W) :
+    (structureSheaf 𝕜 E M).presheaf.germ U x hxU s = ∑ i,
+      (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i) *
+        (structureSheaf 𝕜 E M).presheaf.germ V x hxV (t i) := by
+  apply stalkToGerm_injective 𝓘(𝕜, E) ω M x
+  have hcs : ∀ (g : Fin c → M → 𝕜),
+      (↑(∑ i, g i) : (𝓝 x).Germ 𝕜) = ∑ i, (↑(g i) : (𝓝 x).Germ 𝕜) :=
+    fun g => map_sum (Filter.Germ.coeRingHom (𝓝 x)) g Finset.univ
+  have hR : stalkToGerm 𝓘(𝕜, E) ω M x (∑ i, (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i) *
+      (structureSheaf 𝕜 E M).presheaf.germ V x hxV (t i)) =
+      ↑(∑ i, extendSection 𝕜 E (a i) * extendSection 𝕜 E (t i)) := by
+    rw [map_sum, hcs]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_mul, stalkToGerm_structureSheaf_germ, stalkToGerm_structureSheaf_germ,
+      Filter.Germ.coe_mul]
+  rw [hR, stalkToGerm_structureSheaf_germ]
+  refine Filter.Germ.coe_eq.mpr ?_
+  filter_upwards [W.2.mem_nhds hxW] with z hz
+  rw [Finset.sum_apply]
+  exact hWeq z hz
+
+/-- The restricted ideal in the induced chart: if `J` is spanned on the source of a chart `e`
+adapted to `H = {z_{k₀} = 0}` by the coordinates `z_{g i}` with `g i₀ = k₀` and the other `g i` off
+the block, then `J|_H` is spanned on the source of the induced chart by the restrictions of the
+coordinates `z_{g i}`, `i ≠ i₀`. -/
+private theorem stalkIdeal_pullback_eq_span_chartOn {H : Set M} (hH : IsClosedSubmanifold ψ H 1)
+    {J : AnalyticManifold.IdealSheaf M} {y : M} (hy : y ∈ H) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) ω M) {k₀ : Fin n}
+    (he_ad : IsAdaptedChart ψ H e (singleEmb k₀)) (hE2 : ∀ x ∈ e.source, x ∈ H ↔ ψ (e x) k₀ = 0)
+    {c : ℕ} (i₀ : Fin (c + 1)) (g : Fin (c + 1) → Fin n) (hg₀ : g i₀ = k₀)
+    (hnot : ∀ i, g (i₀.succAbove i) ∉ Set.range (singleEmb k₀)) (σ' : Fin c ↪ Fin (n - 1))
+    (hσ' : ∀ i, σ' i = complEquiv (singleEmb k₀) ⟨g (i₀.succAbove i), hnot i⟩)
+    (hE5 : ∀ x (hx : x ∈ e.source),
+      J.stalkIdeal x = Ideal.span (Set.range fun i => coord E ψ e he hx (g i)))
+    (p : hH.toAnalyticManifold) (hp : p ∈ (he_ad.chartOn hy).source) :
+    letI := hH.chartedSpace
+    (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff).stalkIdeal p =
+      Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
+        (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) (he_ad.chartOn hy)
+        (he_ad.chartOn_mem_maximalAtlas' hH hy) hp (σ' i)) := by
+  let _i := hH.chartedSpace
+  obtain ⟨x, hxH⟩ := p
+  have hx' : x ∈ e.source := hp
+  set p : hH.toAnalyticManifold := ((⟨x, hxH⟩ : H) : hH.toAnalyticManifold) with hpdef
+  refine (IdealSheaf.stalkIdeal_pullback (φ := ⇑hH.inclusionMap)
+    (hφ := hH.inclusionMap.contMDiff) J p).trans ?_
+  rw [hH.germMap_inclusionMap p]
+  change Ideal.map (hH.restrictStalk p) (J.stalkIdeal x) = _
+  rw [hE5 x hx']
+  refine (Ideal.map_span (hH.restrictStalk p) _).trans ?_
+  refine (congrArg Ideal.span (Set.range_comp _ _).symm).trans ?_
+  have hzero : hH.restrictStalk p (coord E ψ e he hx' k₀) = 0 := by
+    have h0 := hH.restrictStalk_coord_sub ⟨x, hxH⟩ he_ad hx' 0
+    dsimp only at h0
+    rw [singleEmb_apply, eval_coord, (hE2 x hx').mp hxH, map_zero, sub_zero] at h0
+    exact h0
+  have hrest : ∀ i : Fin c,
+      hH.restrictStalk p (coord E ψ e he hx' (g (i₀.succAbove i))) =
+      coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜))
+        (he_ad.chartOn hy) (he_ad.chartOn_mem_maximalAtlas' hH hy) hp (σ' i) := by
+    intro i
+    have h1 := hH.restrictStalk_coord_eq_coord_chartOn ψ ⟨x, hxH⟩ he_ad hx'
+      ⟨g (i₀.succAbove i), hnot i⟩
+    dsimp only at h1
+    rw [hσ' i]
+    refine h1.trans ?_
+    exact coord_eq_coord_of_eventuallyEq (Fin (n - 1) → 𝕜)
+      (he_ad.chartOn_mem_maximalAtlas' hH hxH) hx' (he_ad.chartOn_mem_maximalAtlas' hH hy) hp
+      (Filter.Eventually.of_forall fun _ => rfl)
+  refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
+  · rintro _ ⟨i, rfl⟩
+    by_cases hi : i = i₀
+    · subst hi
+      change hH.restrictStalk p (coord E ψ e he hx' (g i)) ∈ _
+      rw [hg₀, hzero]
+      exact Ideal.zero_mem _
+    · obtain ⟨i', rfl⟩ := Fin.exists_succAbove_eq hi
+      change hH.restrictStalk p (coord E ψ e he hx' (g (i₀.succAbove i'))) ∈ _
+      rw [hrest i']
+      exact Ideal.subset_span ⟨i', rfl⟩
+  · rintro _ ⟨i, rfl⟩
+    exact Ideal.subset_span ⟨i₀.succAbove i, hrest i⟩
+
 /-- **The descent of the predicate** ([Wlo05, Theorem 4.7.1, proof]; [Wlo09, Theorem 7.4.1]): for
 `H` a smooth hypersurface of maximal contact at the mark `1` (`𝓘_H ≤ J` at `y`), a point `y ∈ H` of
 the cosupport of `J`, and the predicate for `(F, J)` at `y`, the predicate holds on the bundled `H`
@@ -306,25 +429,11 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
     (V := ⟨φ.source, φ.open_source⟩) hyH hyφ (chartSection E ψ φH hφH1 (τ 0))
     (fun i => chartSection E ψ φ hφ1 (σ i)) huJ
   -- the germ form of that identity at every point of `W`
-  have hcs : ∀ (x : M) (g : Fin (c + 1) → M → 𝕜),
-      (↑(∑ i, g i) : (𝓝 x).Germ 𝕜) = ∑ i, (↑(g i) : (𝓝 x).Germ 𝕜) :=
-    fun x g => map_sum (Filter.Germ.coeRingHom (𝓝 x)) g Finset.univ
   have hgermW : ∀ x (hxW : x ∈ W) (hxH : x ∈ φH.source) (hxφ : x ∈ φ.source),
       coord E ψ φH hφH1 hxH (τ 0) = ∑ i, (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i) *
-        coord E ψ φ hφ1 hxφ (σ i) := by
-    intro x hxW hxH hxφ
-    apply stalkToGerm_injective 𝓘(𝕜, E) ω M x
-    have hR : stalkToGerm 𝓘(𝕜, E) ω M x (∑ i, (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i) *
-        coord E ψ φ hφ1 hxφ (σ i)) =
-        ↑(∑ i, extendSection 𝕜 E (a i) * extendSection 𝕜 E (chartSection E ψ φ hφ1 (σ i))) := by
-      rw [map_sum, hcs]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [map_mul, stalkToGerm_structureSheaf_germ, stalkToGerm_coord hφ1 hxφ, Filter.Germ.coe_mul]
-    rw [hR, stalkToGerm_coord hφH1 hxH]
-    refine Filter.Germ.coe_eq.mpr ?_
-    filter_upwards [W.2.mem_nhds hxW] with z hz
-    rw [Finset.sum_apply]
-    exact hWeq z hz
+        coord E ψ φ hφ1 hxφ (σ i) := fun x hxW hxH hxφ =>
+    germ_eq_sum_of_forall_eq_sum (U := ⟨φH.source, φH.open_source⟩)
+      (V := ⟨φ.source, φ.open_source⟩) _ _ a hWeq hxH hxφ hxW
   -- the linear part of `u` in the chart `φ`, and a nonzero coefficient `a i₀ (y)`
   have hlin : linearPart E ψ φ hφ1 hyφ (coord E ψ φH hφH1 hyH (τ 0)) =
       ∑ i, extendSection 𝕜 E (a i) y • (Pi.single (σ i) 1 : Fin n → 𝕜) := by
@@ -372,13 +481,13 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
     intro x hx k
     rw [extendSection_of_mem 𝕜 E _ hx]
     by_cases hk : k = σ i₀
-    · rw [if_pos hk]
+    · rw [ite_eq_left hk]
       change (f k) ⟨x, hx⟩ = _
-      simp only [f, if_pos hk]
+      simp only [f, ite_eq_left hk]
       rfl
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       change (f k) ⟨x, hx⟩ = _
-      simp only [f, if_neg hk]
+      simp only [f, ite_eq_right hk]
       change ψ (φ x) k + -ψ (φ y) k = _
       ring
   have hf0 : ∀ k, f k ⟨y, hyU₀⟩ = 0 := by
@@ -395,11 +504,11 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
       else coord E ψ φ hφ1 hyφ k + const 𝕜 E M y (-ψ (φ y) k) := by
     intro k
     by_cases hk : k = σ i₀
-    · rw [if_pos hk]
-      simp only [f, if_pos hk]
+    · rw [ite_eq_left hk]
+      simp only [f, ite_eq_left hk]
       exact (structureSheaf 𝕜 E M).presheaf.germ_res_apply _ y hyU₀ _
-    · rw [if_neg hk]
-      simp only [f, if_neg hk]
+    · rw [ite_eq_right hk]
+      simp only [f, ite_eq_right hk]
       rw [map_add, (structureSheaf 𝕜 E M).presheaf.germ_res_apply _ y hyU₀,
         (structureSheaf 𝕜 E M).presheaf.germ_res_apply _ y hyU₀]
       rfl
@@ -414,9 +523,9 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
       rw [hgerm k]
       by_cases hk : k = σ i₀
       · subst hk
-        rw [if_pos rfl, Function.update_self]
-      · rw [if_neg hk, Function.update_of_ne hk, map_add, linearPart_const, add_zero,
-          linearPart_coord_eq_single, if_neg (fun h => hk h.1), add_zero]
+        rw [ite_eq_left rfl, Function.update_self]
+      · rw [ite_eq_right hk, Function.update_of_ne hk, map_add, linearPart_const, add_zero,
+          linearPart_coord_eq_single, ite_eq_right (fun h => hk h.1), add_zero]
     rw [h1]
     exact linearIndependent_update_tilt (σ i₀) (σ i₀) _ (hv ▸ hi₀) (fun h => absurd rfl h)
   -- the chart `e` with the coordinates `f` (`exists_chart_of_linearIndependent_linearPart`)
@@ -428,13 +537,13 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
   have hE1 : ∀ (j : {j // y ∈ F.hyp j}), ∀ x ∈ e.source,
       x ∈ F.hyp j.1 ↔ ψ (e x) (σe (cidx j)) = 0 := by
     intro j x hx
-    rw [← hecoord x hx, hfval x (hesub hx), if_neg (hne j i₀),
+    rw [← hecoord x hx, hfval x (hesub hx), ite_eq_right (hne j i₀),
       (hφ.2.2.1 j y hyφ).mp j.2, sub_zero]
     exact hφ.2.2.1 j x (heφ x hx)
   -- (E2) `H` is the coordinate hyperplane `σe (σ i₀)` of `e`
   have hE2 : ∀ x ∈ e.source, x ∈ H ↔ ψ (e x) (σe (σ i₀)) = 0 := by
     intro x hx
-    rw [← hecoord x hx, hfval x (hesub hx), if_pos rfl, hφH.2 x (heH x hx)]
+    rw [← hecoord x hx, hfval x (hesub hx), ite_eq_left rfl, hφH.2 x (heH x hx)]
     exact ⟨fun h => h 0, fun h i => by rw [Subsingleton.elim i 0]; exact h⟩
   -- (E3) the coordinate germs of `e`: `σe (σ i)`, `i ≠ i₀`, is `z_{σ i}`; `σe (σ i₀)` is `u`
   have hE3 : ∀ x (hx : x ∈ e.source) i, i ≠ i₀ →
@@ -442,55 +551,26 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
     intro x hx i hi
     refine coord_eq_coord_of_eventuallyEq E he hx hφ1 (heφ x hx) ?_
     filter_upwards [e.open_source.mem_nhds hx] with z hz
-    rw [← hecoord z hz, hfval z (hesub hz), if_neg (σ.injective.ne hi), hz0 i, sub_zero]
+    rw [← hecoord z hz, hfval z (hesub hz), ite_eq_right (σ.injective.ne hi), hz0 i, sub_zero]
   have hE4 : ∀ x (hx : x ∈ e.source),
       coord E ψ e he hx (σe (σ i₀)) = coord E ψ φH hφH1 (heH x hx) (τ 0) := by
     intro x hx
     refine coord_eq_coord_of_eventuallyEq E he hx hφH1 (heH x hx) ?_
     filter_upwards [e.open_source.mem_nhds hx] with z hz
-    rw [← hecoord z hz, hfval z (hesub hz), if_pos rfl]
+    rw [← hecoord z hz, hfval z (hesub hz), ite_eq_left rfl]
   -- (E5) `J` on the source of `e` is spanned by the coordinates `σe (σ i)`
   have hE5 : ∀ x (hx : x ∈ e.source),
       J.stalkIdeal x = Ideal.span (Set.range fun i => coord E ψ e he hx (σe (σ i))) := by
     intro x hx
-    have hxφ := heφ x hx
-    have hxH := heH x hx
     have hxW := hU₀W x (hesub hx)
     have hunit : IsUnit ((structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i₀)) := by
       rw [contMDiffSheafCommRing.isUnit_stalk_iff 𝓘(𝕜, E) ω M _]
       change eval 𝕜 E M x _ ≠ 0
       rw [eval_germ' W hxW]
       exact hU₀a x (hesub hx)
-    have hsum := hgermW x hxW hxH hxφ
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i₀)] at hsum
-    rw [hJ x hxφ]
-    refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
-    · rintro _ ⟨i, rfl⟩
-      change coord E ψ φ hφ1 hxφ (σ i) ∈
-        Ideal.span (Set.range fun i => coord E ψ e he hx (σe (σ i)))
-      by_cases hi : i = i₀
-      · subst hi
-        rw [← Ideal.unit_mul_mem_iff_mem _ hunit]
-        have : (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a i) * coord E ψ φ hφ1 hxφ (σ i) =
-            coord E ψ φH hφH1 hxH (τ 0) - ∑ k ∈ Finset.univ.erase i,
-              (structureSheaf 𝕜 E M).presheaf.germ W x hxW (a k) * coord E ψ φ hφ1 hxφ (σ k) := by
-          rw [hsum]
-          abel
-        rw [this, ← hE4 x hx]
-        refine Ideal.sub_mem _ (Ideal.subset_span ⟨i, rfl⟩) (Ideal.sum_mem _ fun k hk => ?_)
-        rw [← hE3 x hx k (Finset.ne_of_mem_erase hk)]
-        exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
-      · rw [← hE3 x hx i hi]
-        exact Ideal.subset_span ⟨i, rfl⟩
-    · rintro _ ⟨i, rfl⟩
-      change coord E ψ e he hx (σe (σ i)) ∈
-        Ideal.span (Set.range fun i => coord E ψ φ hφ1 hxφ (σ i))
-      by_cases hi : i = i₀
-      · subst hi
-        rw [hE4 x hx, hgermW x hxW hxH hxφ]
-        exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
-      · rw [hE3 x hx i hi]
-        exact Ideal.subset_span ⟨i, rfl⟩
+    rw [hJ x (heφ x hx)]
+    exact span_range_eq_of_isUnit_coeff _ _ _ _ i₀ (hgermW x hxW (heH x hx) (heφ x hx)) hunit
+      (hE4 x hx) fun i hi => hE3 x hx i hi
   -- the chart `e` is adapted to `H` and an snc chart of `F` at `y`
   have he_ad : IsAdaptedChart ψ H e (singleEmb (σe (σ i₀))) := isAdaptedChart_singleIdx he hE2
   have hc_e : F.IsSncChartAt ψ e y fun j => σe (cidx j) :=
@@ -510,52 +590,13 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact_of
       intro i j hij
       have := congrArg Subtype.val ((complEquiv (singleEmb (σe (σ i₀)))).injective hij)
       exact Fin.succAbove_right_injective (σ.injective (σe.injective this))⟩
-  refine ⟨c, he_ad.chartOn hy, σ', _, hsnc, fun p hp => ?_, fun j i => ?_⟩
-  · -- the restricted ideal at `p = ⟨x, hxH⟩ ∈ H`
-    obtain ⟨x, hxH⟩ := p
-    have hx' : x ∈ e.source := hp
-    set p : hH.toAnalyticManifold := ((⟨x, hxH⟩ : H) : hH.toAnalyticManifold) with hpdef
-    refine (IdealSheaf.stalkIdeal_pullback (φ := ⇑hH.inclusionMap)
-      (hφ := hH.inclusionMap.contMDiff) J p).trans ?_
-    rw [hH.germMap_inclusionMap p]
-    change Ideal.map (hH.restrictStalk p) (J.stalkIdeal x) = _
-    rw [hE5 x hx']
-    refine (Ideal.map_span (hH.restrictStalk p) _).trans ?_
-    refine (congrArg Ideal.span (Set.range_comp _ _).symm).trans ?_
-    have hzero : hH.restrictStalk p (coord E ψ e he hx' (σe (σ i₀))) = 0 := by
-      have h0 := hH.restrictStalk_coord_sub ⟨x, hxH⟩ he_ad hx' 0
-      dsimp only at h0
-      rw [singleEmb_apply, eval_coord, (hE2 x hx').mp hxH, map_zero, sub_zero] at h0
-      exact h0
-    have hrest : ∀ i : Fin c,
-        hH.restrictStalk p (coord E ψ e he hx' (σe (σ (i₀.succAbove i)))) =
-        coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜))
-          (he_ad.chartOn hy) (he_ad.chartOn_mem_maximalAtlas' hH hy) hp (σ' i) := by
-      intro i
-      have h1 := hH.restrictStalk_coord_eq_coord_chartOn ψ ⟨x, hxH⟩ he_ad hx'
-        ⟨σe (σ (i₀.succAbove i)), hnotσ i⟩
-      dsimp only at h1
-      refine h1.trans ?_
-      exact coord_eq_coord_of_eventuallyEq (Fin (n - 1) → 𝕜)
-        (he_ad.chartOn_mem_maximalAtlas' hH hxH) hx' (he_ad.chartOn_mem_maximalAtlas' hH hy) hp
-        (Filter.Eventually.of_forall fun _ => rfl)
-    refine le_antisymm (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_)
-    · rintro _ ⟨i, rfl⟩
-      by_cases hi : i = i₀
-      · subst hi
-        change hH.restrictStalk p (coord E ψ e he hx' (σe (σ i))) ∈ _
-        rw [hzero]
-        exact Ideal.zero_mem _
-      · obtain ⟨i', rfl⟩ := Fin.exists_succAbove_eq hi
-        change hH.restrictStalk p (coord E ψ e he hx' (σe (σ (i₀.succAbove i')))) ∈ _
-        rw [hrest i']
-        exact Ideal.subset_span ⟨i', rfl⟩
-    · rintro _ ⟨i, rfl⟩
-      exact Ideal.subset_span ⟨i₀.succAbove i, hrest i⟩
-  · -- transversality on `H`
-    intro hij
-    have := congrArg Subtype.val ((complEquiv (singleEmb (σe (σ i₀)))).injective hij)
-    exact hne ⟨j.1, j.2⟩ (i₀.succAbove i) (σe.injective this)
+  refine ⟨c, he_ad.chartOn hy, σ', _, hsnc, fun p hp =>
+    stalkIdeal_pullback_eq_span_chartOn ψ hH hy he he_ad hE2 i₀ (fun i => σe (σ i)) rfl hnotσ σ'
+      (fun _ => rfl) hE5 p hp, fun j i => ?_⟩
+  -- transversality on `H`
+  intro hij
+  have := congrArg Subtype.val ((complEquiv (singleEmb (σe (σ i₀)))).injective hij)
+  exact hne ⟨j.1, j.2⟩ (i₀.succAbove i) (σe.injective this)
 
 /-- **The descent of the predicate** ([Wlo05, Theorem 4.7.1, proof]; [Wlo09, Theorem 7.4.1]): for
 `H` a smooth hypersurface of maximal contact at the mark `1` (`𝓘_H ≤ J`), a point `y ∈ H` of the
@@ -572,6 +613,312 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.restrict_maximalContact {H
       (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff)
       ((⟨y, hy⟩ : H) : hH.toAnalyticManifold) :=
   restrict_maximalContact_of_stalkIdeal_le ψ hH (IdealSheaf.le_def.mp hle y) hy hJy h
+
+/-- The projection off the block kills the basis vectors of the block. -/
+private theorem projCompl_single_of_mem {c : ℕ} {τ : Fin c ↪ Fin n} {i : Fin n}
+    (hi : i ∈ Set.range τ) : projCompl τ (Pi.single i (1 : 𝕜)) = 0 := by
+  funext k
+  simp only [projCompl, Pi.zero_apply, Pi.single_apply]
+  rw [ite_eq_right]
+  rintro rfl
+  exact ((complEquiv τ).symm k).2 hi
+
+/-- The projection off the block carries a basis vector off the block to the basis vector of its
+index. -/
+private theorem projCompl_single_of_notMem {c : ℕ} {τ : Fin c ↪ Fin n} {i : Fin n}
+    (hi : i ∉ Set.range τ) :
+    projCompl τ (Pi.single i (1 : 𝕜)) = Pi.single (complEquiv τ ⟨i, hi⟩) 1 := by
+  funext k
+  simp only [projCompl, Pi.single_apply]
+  congr 1
+  apply propext
+  constructor
+  · intro h
+    rw [← (complEquiv τ).apply_symm_apply k]
+    congr 1
+    exact Subtype.ext h
+  · rintro rfl
+    rw [Equiv.symm_apply_apply]
+
+/-- Independence of the new linear parts: `n` vectors among which are `e_{τ 0}` and the embedded
+vectors of a spanning family of `Fin (n - 1) → 𝕜` are linearly independent. -/
+private theorem linearIndependent_of_eq_single_of_eq_embedCompl {τ : Fin 1 ↪ Fin n}
+    (LP : Fin n → (Fin n → 𝕜)) {Lχ : Fin (n - 1) → (Fin (n - 1) → 𝕜)}
+    (hLχ_span : Submodule.span 𝕜 (Set.range Lχ) = ⊤) {kk : Fin (n - 1) → Fin n}
+    (hLPτ : LP (τ 0) = Pi.single (τ 0) 1) (hLPkk : ∀ m, LP (kk m) = embedCompl τ (Lχ m)) :
+    LinearIndependent 𝕜 LP := by
+  classical
+  refine linearIndependent_of_top_le_span_of_card_eq_finrank ?_
+    (by rw [Fintype.card_fin, Module.finrank_fin_fun])
+  rw [← (Pi.basisFun 𝕜 (Fin n)).span_eq, Submodule.span_le]
+  rintro _ ⟨k, rfl⟩
+  rw [Pi.basisFun_apply]
+  by_cases hk : k ∈ Set.range τ
+  · obtain ⟨i, rfl⟩ := hk
+    rw [Subsingleton.elim i 0, ← hLPτ]
+    exact Submodule.subset_span ⟨τ 0, rfl⟩
+  · have hk' : (Pi.single k (1 : 𝕜) : Fin n → 𝕜) =
+        embedComplₗ τ (Pi.single (complEquiv τ ⟨k, hk⟩) 1) := by
+      change _ = embedCompl τ (Pi.single (complEquiv τ ⟨k, hk⟩) 1)
+      rw [embedCompl_single, Equiv.symm_apply_apply]
+    rw [hk']
+    have hmem : (Pi.single (complEquiv τ ⟨k, hk⟩) (1 : 𝕜) : Fin (n - 1) → 𝕜) ∈
+        Submodule.span 𝕜 (Set.range Lχ) := by
+      rw [hLχ_span]
+      exact Submodule.mem_top
+    have := Submodule.mem_map_of_mem (f := embedComplₗ τ) hmem
+    rw [Submodule.map_span] at this
+    refine Submodule.span_mono ?_ this
+    rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
+    exact ⟨kk m, hLPkk m⟩
+
+/-- The coordinates `σ'` of a chart of `H` whose germs span `J|_H` on its source vanish at `y`
+when the stalk `J_y` is proper. -/
+private theorem coord_eq_zero_of_stalkIdeal_ne_top {H : Set M} (hH : IsClosedSubmanifold ψ H 1)
+    {F : HypersurfaceFamily M} {J : AnalyticManifold.IdealSheaf M} {y : M} (hy : y ∈ H)
+    (hJy : J.stalkIdeal y ≠ ⊤)
+    {c' : ℕ} {φH : OpenPartialHomeomorph hH.toAnalyticManifold (Fin (n - 1) → 𝕜)}
+    {σ' : Fin c' ↪ Fin (n - 1)} {cidx' : _}
+    (hφH : (hH.traceFamily F).IsSncChartAt (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH
+      ((⟨y, hy⟩ : H) : hH.toAnalyticManifold) cidx')
+    (hJH : ∀ a (ha : a ∈ φH.source),
+      (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff).stalkIdeal a =
+        Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
+          (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH.1 ha (σ' i))) (i : Fin c') :
+    φH ⟨y, hy⟩ (σ' i) = 0 := by
+  let _i := hH.chartedSpace
+  set p₀ : H := ⟨y, hy⟩ with hp₀
+  have hrefl : ∀ w : Fin (n - 1) → 𝕜, (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) w = w :=
+    fun _ => rfl
+  have hφH1 := hφH.1
+  have hyφH : p₀ ∈ φH.source := hφH.2.1
+  by_contra hne0
+  have hunit : IsUnit (coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜))
+      φH hφH1 hyφH (σ' i)) := by
+    refine isUnit_coord_of_ne_zero φH hφH1 hyφH ?_
+    rw [hrefl]
+    exact hne0
+  have htop : (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff).stalkIdeal p₀ = ⊤ :=
+    Ideal.eq_top_of_isUnit_mem _ ((hJH p₀ hyφH).symm ▸ Ideal.subset_span ⟨i, rfl⟩) hunit
+  have htop' := (IdealSheaf.stalkIdeal_pullback (φ := ⇑hH.inclusionMap)
+    (hφ := hH.inclusionMap.contMDiff) J p₀).symm.trans htop
+  rw [Ideal.eq_top_iff_one, Ideal.mem_map_iff_of_surjective _
+    (hH.germMap_inclusionMap_surjective p₀)] at htop'
+  obtain ⟨s, hs, hs1⟩ := htop'
+  refine hJy (Ideal.eq_top_of_isUnit_mem _ hs ?_)
+  have : IsLocalHom (germMap ⇑hH.inclusionMap hH.inclusionMap.contMDiff p₀) :=
+    isLocalHom_germMap (φ := ⇑hH.inclusionMap) (hφ := hH.inclusionMap.contMDiff) p₀
+  exact isUnit_of_map_unit (germMap ⇑hH.inclusionMap hH.inclusionMap.contMDiff p₀) s
+    (hs1 ▸ isUnit_one)
+
+/-- The lift, second half: from the cylinder coordinates `f` on `U₀` (the equation `u` of `H` at
+`τ 0` and the cylinder extensions `w_m` at `kk m`), with independent linear parts at `y`, the chart
+they define (restricted to `N`) witnesses the predicate for `(F, J)` at `y`. -/
+private theorem isSmoothTransversalIdealAt_of_cylinderCoords {H : Set M}
+    (hH : IsClosedSubmanifold ψ H 1) {F : HypersurfaceFamily M}
+    {J : AnalyticManifold.IdealSheaf M} {y : M} (hy : y ∈ H) (hJy : J.stalkIdeal y ≠ ⊤)
+    (hle : ∀ᶠ x in 𝓝 y, hH.idealSheaf.stalkIdeal x ≤ J.stalkIdeal x)
+    {c' : ℕ} {φH : OpenPartialHomeomorph hH.toAnalyticManifold (Fin (n - 1) → 𝕜)}
+    {σ' : Fin c' ↪ Fin (n - 1)} {cidx' : _}
+    (hφH : (hH.traceFamily F).IsSncChartAt (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH
+      ((⟨y, hy⟩ : H) : hH.toAnalyticManifold) cidx')
+    (hJH : ∀ a (ha : a ∈ φH.source),
+      (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff).stalkIdeal a =
+        Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
+          (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH.1 ha (σ' i)))
+    (hne' : ∀ j i, cidx' j ≠ σ' i)
+    {φa : OpenPartialHomeomorph M E} {τ : Fin 1 ↪ Fin n} {cidxa : {j // y ∈ F.hyp j} → Fin n}
+    (hφa : IsAdaptedChart ψ H φa τ) (hca : F.IsSncChartAt ψ φa y cidxa)
+    (hcaτ : ∀ j, cidxa j ∉ Set.range τ)
+    {kk : Fin (n - 1) → Fin n} (hkk0 : ∀ m, kk m ≠ τ 0) (hkk_inj : Function.Injective kk)
+    {r : M → H} {U₀ : Opens M} (hyU₀ : y ∈ U₀)
+    (hU₀φ : ∀ x ∈ U₀, x ∈ φa.source) (hU₀r : ∀ x ∈ U₀, r x ∈ φH.source)
+    (hrH : ∀ x ∈ U₀, x ∈ H → (r x : M) = x) (hrφ : ∀ x ∈ U₀, (r x : M) ∈ φa.source)
+    (hrcoord : ∀ x ∈ U₀, ψ (φa (r x)) = embedCompl τ (projCompl τ (ψ (φa x))))
+    (f : Fin n → (structureSheaf 𝕜 E M).presheaf.obj (op U₀)) (hf0 : ∀ k, f k ⟨y, hyU₀⟩ = 0)
+    (husec : ∀ x ∈ U₀, extendSection 𝕜 E (f (τ 0)) x = ψ (φa x) (τ 0))
+    (hwsec : ∀ m, ∀ x ∈ U₀, extendSection 𝕜 E (f (kk m)) x = φH (r x) m - φH ⟨y, hy⟩ m)
+    {Lχ : Fin (n - 1) → (Fin (n - 1) → 𝕜)} (hLχ_span : Submodule.span 𝕜 (Set.range Lχ) = ⊤)
+    (hLPτ : linearPart E ψ φa hφa.1 hca.2.1
+      ((structureSheaf 𝕜 E M).presheaf.germ U₀ y hyU₀ (f (τ 0))) = Pi.single (τ 0) 1)
+    (hLPkk : ∀ m, linearPart E ψ φa hφa.1 hca.2.1
+      ((structureSheaf 𝕜 E M).presheaf.germ U₀ y hyU₀ (f (kk m))) = embedCompl τ (Lχ m)) :
+    F.IsSmoothTransversalIdealAt ψ J y := by
+  classical
+  let _i := hH.chartedSpace
+  let p₀ : H := ⟨y, hy⟩
+  have hrefl : ∀ w : Fin (n - 1) → 𝕜, (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) w = w :=
+    fun _ => rfl
+  have hφH1 := hφH.1
+  have hyφH : p₀ ∈ φH.source := hφH.2.1
+  have hφa1 : φa ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) ω M := hφa.1
+  have hyφa : y ∈ φa.source := hca.2.1
+  -- the open neighbourhood of `y` on which `𝓘_H ≤ J` holds stalkwise
+  obtain ⟨N, hNle, hNopen, hyN⟩ : ∃ N : Set M,
+      (∀ x ∈ N, hH.idealSheaf.stalkIdeal x ≤ J.stalkIdeal x) ∧ IsOpen N ∧ y ∈ N := by
+    obtain ⟨v, hv, hvle⟩ := Filter.eventually_iff_exists_mem.mp hle
+    obtain ⟨N, hNv, hNopen, hyN⟩ := mem_nhds_iff.mp hv
+    exact ⟨N, fun x hx => hvle x (hNv hx), hNopen, hyN⟩
+  have hind := linearIndependent_of_eq_single_of_eq_embedCompl (fun k => linearPart E ψ φa hφa1
+    hyφa ((structureSheaf 𝕜 E M).presheaf.germ U₀ y hyU₀ (f k))) hLχ_span (kk := kk) hLPτ hLPkk
+  -- the ambient chart `e` with the coordinates `f` (`exists_chart_of_linearIndependent_linearPart`)
+  obtain ⟨e, σe, he, hye, hesub, hecoord⟩ :=
+    exists_chart_of_linearIndependent_linearPart ψ hyU₀ f hf0 hφa1 hyφa hind
+  -- the chart restricted to the neighbourhood `N` on which `𝓘_H ≤ J` holds stalkwise
+  obtain ⟨e, he, hye, hesub, hecoord, hesN⟩ : ∃ e' : OpenPartialHomeomorph M E,
+      e' ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) ω M ∧ y ∈ e'.source ∧ e'.source ⊆ (U₀ : Set M) ∧
+        (∀ x ∈ e'.source, ∀ i, extendSection 𝕜 E (f i) x = ψ (e' x) (σe i)) ∧ e'.source ⊆ N := by
+    refine ⟨e.restrOpen N hNopen, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [OpenPartialHomeomorph.restrOpen_eq_restr]
+      exact restr_mem_maximalAtlas _ he hNopen
+    · rw [OpenPartialHomeomorph.restrOpen_source]
+      exact ⟨hye, hyN⟩
+    · rw [OpenPartialHomeomorph.restrOpen_source]
+      exact fun x hx => hesub hx.1
+    · rw [OpenPartialHomeomorph.restrOpen_source]
+      exact fun x hx i => hecoord x hx.1 i
+    · rw [OpenPartialHomeomorph.restrOpen_source]
+      exact fun x hx => hx.2
+  have heU₀ : ∀ x ∈ e.source, x ∈ U₀ := fun x hx => hesub hx
+  -- (G1) the coordinate `σe (τ 0)` of `e` is `u`; (G2) `σe (kk m)` is the cylinder coordinate
+  have hG1 : ∀ x ∈ e.source, ψ (e x) (σe (τ 0)) = ψ (φa x) (τ 0) := fun x hx => by
+    rw [← hecoord x hx, husec x (heU₀ x hx)]
+  have hG2 : ∀ x ∈ e.source, ∀ m, ψ (e x) (σe (kk m)) = φH (r x) m - φH p₀ m := fun x hx m => by
+    rw [← hecoord x hx, hwsec m x (heU₀ x hx)]
+  -- (G3) `H` is the coordinate hyperplane `σe (τ 0)` of `e`
+  have hG3 : ∀ x ∈ e.source, x ∈ H ↔ ψ (e x) (σe (τ 0)) = 0 := fun x hx => by
+    rw [hG1 x hx, hφa.2 x (hU₀φ x (heU₀ x hx))]
+    exact ⟨fun h => h 0, fun h i => by rw [Subsingleton.elim i 0]; exact h⟩
+  have he_ad : IsAdaptedChart ψ H e (singleEmb (σe (τ 0))) := isAdaptedChart_singleIdx he hG3
+  -- (G4) the members through `y` are the coordinate hyperplanes `σe (kk (cidx' j))`
+  have hG4 : ∀ (j : {j // y ∈ F.hyp j}), ∀ x ∈ e.source,
+      x ∈ F.hyp j.1 ↔ ψ (e x) (σe (kk (cidx' ⟨j.1, j.2⟩))) = 0 := by
+    intro j x hx
+    have hxU := heU₀ x hx
+    have hxD := hxU
+    have hp₀j := (hφH.2.2.1 ⟨j.1, j.2⟩ p₀ hyφH).mp j.2
+    rw [hrefl] at hp₀j
+    have hrxj := hφH.2.2.1 ⟨j.1, j.2⟩ (r x) (hU₀r x hxU)
+    rw [hrefl] at hrxj
+    rw [hG2 x hx, hp₀j, sub_zero, ← hrxj]
+    change x ∈ F.hyp j.1 ↔ (r x : M) ∈ F.hyp j.1
+    rw [hca.2.2.1 j x (hU₀φ x hxU), hca.2.2.1 j (r x) (hrφ x hxD), hrcoord x hxD]
+    simp only [embedCompl, dite_eq_right (hcaτ j), projCompl, Equiv.symm_apply_apply]
+  have hcidx_inj : Function.Injective fun j : {j // y ∈ F.hyp j} =>
+      σe (kk (cidx' ⟨j.1, j.2⟩)) := by
+    intro j j' h
+    dsimp only at h
+    exact Subtype.ext (congrArg Subtype.val (hφH.2.2.2 (hkk_inj (σe.injective h))))
+  have hc_e : F.IsSncChartAt ψ e y fun j => σe (kk (cidx' ⟨j.1, j.2⟩)) :=
+    ⟨he, hye, fun j x hx => hG4 j x hx, hcidx_inj⟩
+  -- (G5) the `H`-coordinates `σ'` vanish at `y` (the restricted stalk at `y` is proper)
+  have hσ'0 : ∀ i, φH p₀ (σ' i) = 0 := coord_eq_zero_of_stalkIdeal_ne_top ψ hH hy hJy hφH hJH
+  -- (G6) the restriction to `H` of the cylinder coordinate germs
+  have hG6 : ∀ x (hxH : x ∈ H) (hx : x ∈ e.source) (hxr : (⟨x, hxH⟩ : H) ∈ φH.source) m,
+      φH p₀ m = 0 →
+      hH.restrictStalk ⟨x, hxH⟩ (coord E ψ e he hx (σe (kk m))) =
+        coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hxr m := by
+    intro x hxH hx hxr m hm
+    refine stalkToGerm_injective _ _ _ _ ?_
+    -- the two `ChartedSpace` paths on `H` meet here: `Eq.trans` (default transparency), not `rw`
+    refine Eq.trans ?_ (stalkToGerm_coord hφH1 hxr m).symm
+    rw [hH.stalkToGerm_restrictStalk, stalkToGerm_coord he hx, germRestrict_coe]
+    refine Filter.Germ.coe_eq.mpr ?_
+    filter_upwards [(φH.open_source.inter (e.open_source.preimage continuous_subtypeVal)).mem_nhds
+      ⟨hxr, hx⟩] with q hq
+    have hqe : (q : M) ∈ e.source := hq.2
+    have hqH : q ∈ φH.source := hq.1
+    change extendSection 𝕜 E (chartSection E ψ e he (σe (kk m))) (q : M) =
+      extendSection 𝕜 (Fin (n - 1) → 𝕜) (chartSection (Fin (n - 1) → 𝕜)
+        (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 m) q
+    rw [extendSection_of_mem 𝕜 E _ hqe]
+    refine Eq.trans ?_ (extendSection_of_mem 𝕜 (Fin (n - 1) → 𝕜) (chartSection (Fin (n - 1) → 𝕜)
+      (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 m) hqH).symm
+    change ψ (e q) (σe (kk m)) = φH q m
+    rw [hG2 q hqe m, hm, sub_zero]
+    exact congrArg (fun z : H => φH z m) (Subtype.ext (hrH q (heU₀ q hqe) q.2))
+  -- the `c' + 1` coordinates of `J`: `u` and the cylinder coordinates `σ'`
+  set σnew : Fin (c' + 1) ↪ Fin n :=
+    ⟨Fin.cons (σe (τ 0)) fun i => σe (kk (σ' i)), Fin.cons_injective_of_injective
+      (by rintro ⟨i, hi⟩; exact hkk0 (σ' i) (σe.injective hi))
+      (σe.injective.comp (hkk_inj.comp σ'.injective))⟩ with hσnew
+  have hrange : ∀ x (hx : x ∈ e.source),
+      Set.range (fun i => coord E ψ e he hx (σnew i)) =
+        insert (coord E ψ e he hx (σe (τ 0)))
+          (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i)))) := by
+    intro x hx
+    change Set.range ((fun k => coord E ψ e he hx k) ∘
+      Fin.cons (σe (τ 0)) fun i => σe (kk (σ' i))) = _
+    rw [Set.range_comp, Fin.range_cons, Set.image_insert_eq, ← Set.range_comp]
+    rfl
+  have hideal : ∀ x (hx : x ∈ e.source),
+      J.stalkIdeal x = Ideal.span (Set.range fun i => coord E ψ e he hx (σnew i)) := by
+    intro x hx
+    have hxU := heU₀ x hx
+    have hxD := hxU
+    rw [hrange x hx, Ideal.span_insert]
+    by_cases hxH : x ∈ H
+    · have hqr : r x = ⟨x, hxH⟩ := Subtype.ext (hrH x hxD hxH)
+      have hqφH : (⟨x, hxH⟩ : H) ∈ φH.source := by
+        rw [← hqr]
+        exact hU₀r x hxU
+      set q : hH.toAnalyticManifold := ((⟨x, hxH⟩ : H) : hH.toAnalyticManifold) with hqdef
+      have hker : RingHom.ker (hH.restrictStalk q) =
+          Ideal.span {coord E ψ e he hx (σe (τ 0))} := by
+        have := hH.ker_restrictStalk_eq_span hxH he_ad hx
+        rw [Set.range_unique] at this
+        exact this
+      have hkerJ : RingHom.ker (hH.restrictStalk q) ≤ J.stalkIdeal x := by
+        have := hH.stalkIdeal_idealSheaf_of_mem hxH
+        change hH.idealSheaf.stalkIdeal x = RingHom.ker (hH.restrictStalk q) at this
+        rw [← this]
+        exact hNle x (hesN hx)
+      have hmapJ : Ideal.map (hH.restrictStalk q) (J.stalkIdeal x) =
+          Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
+            (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hqφH (σ' i)) := by
+        have := hJH q hqφH
+        rw [IdealSheaf.stalkIdeal_pullback, hH.germMap_inclusionMap q] at this
+        exact this
+      have hmapI : Ideal.map (hH.restrictStalk q)
+          (Ideal.span (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i))))) =
+          Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
+            (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hqφH (σ' i)) := by
+        refine (Ideal.map_span _ _).trans ?_
+        refine (congrArg Ideal.span (Set.range_comp _ _).symm).trans ?_
+        refine congrArg Ideal.span (congrArg Set.range (funext fun i => ?_))
+        change hH.restrictStalk q (coord E ψ e he hx (σe (kk (σ' i)))) = _
+        exact hG6 x hxH hx hqφH (σ' i) (hσ'0 i)
+      have hsurj := hH.restrictStalk_surjective q
+      have h1 := Ideal.comap_map_of_surjective _ hsurj (J.stalkIdeal x)
+      have h2 := Ideal.comap_map_of_surjective _ hsurj
+        (Ideal.span (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i)))))
+      rw [hmapJ, ← RingHom.ker_eq_comap_bot, sup_eq_left.mpr hkerJ] at h1
+      rw [hmapI, ← RingHom.ker_eq_comap_bot, hker] at h2
+      rw [← h1, h2, sup_comm]
+    · have hJtop : J.stalkIdeal x = ⊤ := by
+        refine top_le_iff.mp ?_
+        rw [← hH.stalkIdeal_idealSheaf_of_notMem hxH]
+        exact hNle x (hesN hx)
+      rw [hJtop]
+      symm
+      refine Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _)) ?_
+      refine isUnit_coord_of_ne_zero e he hx ?_
+      rw [hG1 x hx]
+      intro h0
+      exact hxH ((hφa.2 x (hU₀φ x hxU)).mpr fun i => by rw [Subsingleton.elim i 0]; exact h0)
+  -- assembly
+  refine ⟨c' + 1, e, σnew, _, hc_e, fun x hx => hideal x hx, fun j i => ?_⟩
+  refine Fin.cases ?_ (fun i' => ?_) i
+  · rw [hσnew]
+    change σe (kk (cidx' ⟨j.1, j.2⟩)) ≠
+      (Fin.cons (σe (τ 0)) (fun i => σe (kk (σ' i))) : Fin (c' + 1) → Fin n) 0
+    rw [Fin.cons_zero]
+    exact fun h => hkk0 _ (σe.injective h)
+  · rw [hσnew]
+    change σe (kk (cidx' ⟨j.1, j.2⟩)) ≠
+      (Fin.cons (σe (τ 0)) (fun i => σe (kk (σ' i))) : Fin (c' + 1) → Fin n) i'.succ
+    rw [Fin.cons_succ]
+    exact fun h => hne' ⟨j.1, j.2⟩ i' (hkk_inj (σe.injective h))
 
 /-- **The lift of the predicate** ([Wlo05, Theorem 4.7.1, proof]: "since `u ∈ σ^c(I)` it follows
 that `σ^c(I) = I_{Ỹ₁}`"; [Wlo09, Theorem 7.4.1]): for `H` of maximal contact at the mark `1`
@@ -602,16 +949,8 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.of_restrict_maximalContact
   classical
   let _i := hH.chartedSpace
   have : FiniteDimensional 𝕜 E := ψ.symm.toLinearEquiv.finiteDimensional
-  -- the open neighbourhood of `y` on which `𝓘_H ≤ J` holds stalkwise
-  obtain ⟨N, hNle, hNopen, hyN⟩ : ∃ N : Set M,
-      (∀ x ∈ N, hH.idealSheaf.stalkIdeal x ≤ J.stalkIdeal x) ∧ IsOpen N ∧ y ∈ N := by
-    obtain ⟨v, hv, hvle⟩ := Filter.eventually_iff_exists_mem.mp hle
-    obtain ⟨N, hNv, hNopen, hyN⟩ := mem_nhds_iff.mp hv
-    exact ⟨N, fun x hx => hvle x (hNv hx), hNopen, hyN⟩
   set p₀ : H := ⟨y, hy⟩ with hp₀
   obtain ⟨c', φH, σ', cidx', hφH, hJH, hne'⟩ := h
-  have hrefl : ∀ w : Fin (n - 1) → 𝕜, (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) w = w :=
-    fun _ => rfl
   have hφH1 : φH ∈ IsManifold.maximalAtlas 𝓘(𝕜, Fin (n - 1) → 𝕜) ω H := hφH.1
   have hyφH : p₀ ∈ φH.source := hφH.2.1
   -- the ambient chart adapted to `H` and snc for `F` at `y`
@@ -700,9 +1039,9 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.of_restrict_maximalContact
     exact (complEquiv τ).apply_symm_apply m
   let f : Fin n → (structureSheaf 𝕜 E M).presheaf.obj (op U₀) := fun k =>
     if hk : k ∈ Set.range τ then usec else wsec (complEquiv τ ⟨k, hk⟩)
-  have hfτ : f (τ 0) = usec := dif_pos (Set.mem_range_self 0)
+  have hfτ : f (τ 0) = usec := dite_eq_left (Set.mem_range_self 0)
   have hfkk : ∀ m, f (kk m) = wsec m := fun m => by
-    rw [show f (kk m) = wsec (complEquiv τ ⟨kk m, hkkτ m⟩) from dif_neg (hkkτ m), hmkk m]
+    rw [show f (kk m) = wsec (complEquiv τ ⟨kk m, hkkτ m⟩) from dite_eq_right (hkkτ m), hmkk m]
   -- the values of the sections
   have husec : ∀ x (hx : x ∈ U₀), extendSection 𝕜 E usec x = ψ (φa x) (τ 0) := fun x hx => by
     rw [extendSection_of_mem 𝕜 E _ hx]
@@ -720,7 +1059,7 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.of_restrict_maximalContact
       rw [extendSection_of_mem 𝕜 E _ hyU₀] at this
       rw [this]
       exact hu0
-    · simp only [f, dif_neg hk]
+    · simp only [f, dite_eq_right hk]
       have := hwsec (complEquiv τ ⟨k, hk⟩) y hyU₀
       rw [extendSection_of_mem 𝕜 E _ hyU₀] at this
       rw [this, hry, sub_self]
@@ -788,247 +1127,21 @@ theorem HypersurfaceFamily.IsSmoothTransversalIdealAt.of_restrict_maximalContact
       ContinuousLinearMap.comp_apply, hP, ψ.apply_symm_apply]
     -- `projCompl τ (Pi.single i 1)` is `0` at `τ 0` and the basis vector `complEquiv τ i` else
     by_cases hi : i ∈ Set.range τ
-    · have h0 : projCompl τ (Pi.single i (1 : 𝕜)) = 0 := by
-        funext k
-        simp only [projCompl, Pi.zero_apply, Pi.single_apply]
-        rw [if_neg]
-        rintro rfl
-        exact ((complEquiv τ).symm k).2 hi
-      rw [h0, map_zero]
+    · rw [projCompl_single_of_mem hi, map_zero]
       obtain ⟨j, rfl⟩ := hi
       exact (embedCompl_apply_range τ _ j).symm
-    · have h1 : projCompl τ (Pi.single i (1 : 𝕜)) = Pi.single (complEquiv τ ⟨i, hi⟩) 1 := by
-        funext k
-        simp only [projCompl, Pi.single_apply]
-        congr 1
-        apply propext
-        constructor
-        · intro h
-          rw [← (complEquiv τ).apply_symm_apply k]
-          congr 1
-          exact Subtype.ext h
-        · rintro rfl
-          rw [Equiv.symm_apply_apply]
-      rw [h1]
-      change _ = embedCompl τ (Lχ m) i
-      simp only [embedCompl, dif_neg hi, hLχ]
+    · rw [projCompl_single_of_notMem hi]
+      simp only [embedCompl, dite_eq_right hi, hLχ]
       -- `χ` carries `hH.chartedSpace`, the coordinate germ of `φH` the bundled manifold's instance:
       -- defeq at default transparency only, hence `erw`
       erw [linearPart_apply, ← eval_coordDerivStalk, eval_coordDerivStalk_germ]
       rfl
-  -- the linear parts of the `n` sections and their independence
-  set LP : Fin n → (Fin n → 𝕜) := fun k =>
-    linearPart E ψ φa hφa1 hyφa ((structureSheaf 𝕜 E M).presheaf.germ U₀ y hyU₀ (f k)) with hLPdef
-  have hLPτ : LP (τ 0) = Pi.single (τ 0) 1 := by
-    rw [hLPdef]
-    dsimp only
-    rw [hfτ, hgu, linearPart_coord_eq_single]
-  have hLPkk : ∀ m, LP (kk m) = embedCompl τ (Lχ m) := fun m => by
-    rw [hLPdef]
-    dsimp only
-    rw [hfkk m]
-    exact hLP m
-  have hind : LinearIndependent 𝕜 LP := by
-    refine linearIndependent_of_top_le_span_of_card_eq_finrank ?_
-      (by rw [Fintype.card_fin, Module.finrank_fin_fun])
-    rw [← (Pi.basisFun 𝕜 (Fin n)).span_eq, Submodule.span_le]
-    rintro _ ⟨k, rfl⟩
-    rw [Pi.basisFun_apply]
-    by_cases hk : k ∈ Set.range τ
-    · obtain ⟨i, rfl⟩ := hk
-      rw [Subsingleton.elim i 0, ← hLPτ]
-      exact Submodule.subset_span ⟨τ 0, rfl⟩
-    · have hk' : (Pi.single k (1 : 𝕜) : Fin n → 𝕜) =
-          embedComplₗ τ (Pi.single (complEquiv τ ⟨k, hk⟩) 1) := by
-        change _ = embedCompl τ (Pi.single (complEquiv τ ⟨k, hk⟩) 1)
-        rw [embedCompl_single, Equiv.symm_apply_apply]
-      rw [hk']
-      have hmem : (Pi.single (complEquiv τ ⟨k, hk⟩) (1 : 𝕜) : Fin (n - 1) → 𝕜) ∈
-          Submodule.span 𝕜 (Set.range Lχ) := by
-        rw [hLχ_span]
-        exact Submodule.mem_top
-      have := Submodule.mem_map_of_mem (f := embedComplₗ τ) hmem
-      rw [Submodule.map_span] at this
-      refine Submodule.span_mono ?_ this
-      rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
-      exact ⟨kk m, hLPkk m⟩
-  -- the ambient chart `e` with the coordinates `f` (`exists_chart_of_linearIndependent_linearPart`)
-  obtain ⟨e, σe, he, hye, hesub, hecoord⟩ :=
-    exists_chart_of_linearIndependent_linearPart ψ hyU₀ f hf0 hφa1 hyφa hind
-  -- the chart restricted to the neighbourhood `N` on which `𝓘_H ≤ J` holds stalkwise
-  obtain ⟨e, he, hye, hesub, hecoord, hesN⟩ : ∃ e' : OpenPartialHomeomorph M E,
-      e' ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) ω M ∧ y ∈ e'.source ∧ e'.source ⊆ (U₀ : Set M) ∧
-        (∀ x ∈ e'.source, ∀ i, extendSection 𝕜 E (f i) x = ψ (e' x) (σe i)) ∧ e'.source ⊆ N := by
-    refine ⟨e.restrOpen N hNopen, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [OpenPartialHomeomorph.restrOpen_eq_restr]
-      exact restr_mem_maximalAtlas _ he hNopen
-    · rw [OpenPartialHomeomorph.restrOpen_source]
-      exact ⟨hye, hyN⟩
-    · rw [OpenPartialHomeomorph.restrOpen_source]
-      exact fun x hx => hesub hx.1
-    · rw [OpenPartialHomeomorph.restrOpen_source]
-      exact fun x hx i => hecoord x hx.1 i
-    · rw [OpenPartialHomeomorph.restrOpen_source]
-      exact fun x hx => hx.2
-  have heU₀ : ∀ x ∈ e.source, x ∈ U₀ := fun x hx => hesub hx
-  -- (G1) the coordinate `σe (τ 0)` of `e` is `u`; (G2) `σe (kk m)` is the cylinder coordinate
-  have hG1 : ∀ x ∈ e.source, ψ (e x) (σe (τ 0)) = ψ (φa x) (τ 0) := fun x hx => by
-    rw [← hecoord x hx, hfτ, husec x (heU₀ x hx)]
-  have hG2 : ∀ x ∈ e.source, ∀ m, ψ (e x) (σe (kk m)) = φH (r x) m - φH p₀ m := fun x hx m => by
-    rw [← hecoord x hx, hfkk m, hwsec m x (heU₀ x hx)]
-  -- (G3) `H` is the coordinate hyperplane `σe (τ 0)` of `e`
-  have hG3 : ∀ x ∈ e.source, x ∈ H ↔ ψ (e x) (σe (τ 0)) = 0 := fun x hx => by
-    rw [hG1 x hx, hφa.2 x (hU₀φ x (heU₀ x hx))]
-    exact ⟨fun h => h 0, fun h i => by rw [Subsingleton.elim i 0]; exact h⟩
-  have he_ad : IsAdaptedChart ψ H e (singleEmb (σe (τ 0))) := isAdaptedChart_singleIdx he hG3
-  -- (G4) the members through `y` are the coordinate hyperplanes `σe (kk (cidx' j))`
-  have hG4 : ∀ (j : {j // y ∈ F.hyp j}), ∀ x ∈ e.source,
-      x ∈ F.hyp j.1 ↔ ψ (e x) (σe (kk (cidx' ⟨j.1, j.2⟩))) = 0 := by
-    intro j x hx
-    have hxU := heU₀ x hx
-    have hxD := hU₀D x hxU
-    have hp₀j := (hφH.2.2.1 ⟨j.1, j.2⟩ p₀ hyφH).mp j.2
-    rw [hrefl] at hp₀j
-    have hrxj := hφH.2.2.1 ⟨j.1, j.2⟩ (r x) (hU₀r x hxU)
-    rw [hrefl] at hrxj
-    rw [hG2 x hx, hp₀j, sub_zero, ← hrxj]
-    change x ∈ F.hyp j.1 ↔ (r x : M) ∈ F.hyp j.1
-    rw [hca.2.2.1 j x (hU₀φ x hxU), hca.2.2.1 j (r x) (hrφ x hxD), hrcoord x hxD]
-    simp only [embedCompl, dif_neg (hcaτ j), projCompl, Equiv.symm_apply_apply]
-  have hcidx_inj : Function.Injective fun j : {j // y ∈ F.hyp j} =>
-      σe (kk (cidx' ⟨j.1, j.2⟩)) := by
-    intro j j' h
-    dsimp only at h
-    exact Subtype.ext (congrArg Subtype.val (hφH.2.2.2 (hkk_inj (σe.injective h))))
-  have hc_e : F.IsSncChartAt ψ e y fun j => σe (kk (cidx' ⟨j.1, j.2⟩)) :=
-    ⟨he, hye, fun j x hx => hG4 j x hx, hcidx_inj⟩
-  -- (G5) the `H`-coordinates `σ'` vanish at `y` (the restricted stalk at `y` is proper)
-  have hσ'0 : ∀ i, φH p₀ (σ' i) = 0 := by
-    intro i
-    by_contra hne0
-    have hunit : IsUnit (coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜))
-        φH hφH1 hyφH (σ' i)) := by
-      refine isUnit_coord_of_ne_zero φH hφH1 hyφH ?_
-      rw [hrefl]
-      exact hne0
-    have htop : (J.pullback ⇑hH.inclusionMap hH.inclusionMap.contMDiff).stalkIdeal p₀ = ⊤ :=
-      Ideal.eq_top_of_isUnit_mem _ ((hJH p₀ hyφH).symm ▸ Ideal.subset_span ⟨i, rfl⟩) hunit
-    have htop' := (IdealSheaf.stalkIdeal_pullback (φ := ⇑hH.inclusionMap)
-      (hφ := hH.inclusionMap.contMDiff) J p₀).symm.trans htop
-    rw [Ideal.eq_top_iff_one, Ideal.mem_map_iff_of_surjective _
-      (hH.germMap_inclusionMap_surjective p₀)] at htop'
-    obtain ⟨s, hs, hs1⟩ := htop'
-    refine hJy (Ideal.eq_top_of_isUnit_mem _ hs ?_)
-    have : IsLocalHom (germMap ⇑hH.inclusionMap hH.inclusionMap.contMDiff p₀) :=
-      isLocalHom_germMap (φ := ⇑hH.inclusionMap) (hφ := hH.inclusionMap.contMDiff) p₀
-    exact isUnit_of_map_unit (germMap ⇑hH.inclusionMap hH.inclusionMap.contMDiff p₀) s
-      (hs1 ▸ isUnit_one)
-  -- (G6) the restriction to `H` of the cylinder coordinate germs
-  have hG6 : ∀ x (hxH : x ∈ H) (hx : x ∈ e.source) (hxr : (⟨x, hxH⟩ : H) ∈ φH.source) m,
-      φH p₀ m = 0 →
-      hH.restrictStalk ⟨x, hxH⟩ (coord E ψ e he hx (σe (kk m))) =
-        coord (Fin (n - 1) → 𝕜) (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hxr m := by
-    intro x hxH hx hxr m hm
-    refine stalkToGerm_injective _ _ _ _ ?_
-    -- the two `ChartedSpace` paths on `H` meet here: `Eq.trans` (default transparency), not `rw`
-    refine Eq.trans ?_ (stalkToGerm_coord hφH1 hxr m).symm
-    rw [hH.stalkToGerm_restrictStalk, stalkToGerm_coord he hx, germRestrict_coe]
-    refine Filter.Germ.coe_eq.mpr ?_
-    filter_upwards [(φH.open_source.inter (e.open_source.preimage continuous_subtype_val)).mem_nhds
-      ⟨hxr, hx⟩] with q hq
-    have hqe : (q : M) ∈ e.source := hq.2
-    have hqH : q ∈ φH.source := hq.1
-    change extendSection 𝕜 E (chartSection E ψ e he (σe (kk m))) (q : M) =
-      extendSection 𝕜 (Fin (n - 1) → 𝕜) (chartSection (Fin (n - 1) → 𝕜)
-        (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 m) q
-    rw [extendSection_of_mem 𝕜 E _ hqe]
-    refine Eq.trans ?_ (extendSection_of_mem 𝕜 (Fin (n - 1) → 𝕜) (chartSection (Fin (n - 1) → 𝕜)
-      (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 m) hqH).symm
-    change ψ (e q) (σe (kk m)) = φH q m
-    rw [hG2 q hqe m, hm, sub_zero]
-    exact congrArg (fun z : H => φH z m) (Subtype.ext (hrH q (hU₀D q (heU₀ q hqe)) q.2))
-  -- the `c' + 1` coordinates of `J`: `u` and the cylinder coordinates `σ'`
-  set σnew : Fin (c' + 1) ↪ Fin n :=
-    ⟨Fin.cons (σe (τ 0)) fun i => σe (kk (σ' i)), Fin.cons_injective_of_injective
-      (by rintro ⟨i, hi⟩; exact hkk0 (σ' i) (σe.injective hi))
-      (σe.injective.comp (hkk_inj.comp σ'.injective))⟩ with hσnew
-  have hrange : ∀ x (hx : x ∈ e.source),
-      Set.range (fun i => coord E ψ e he hx (σnew i)) =
-        insert (coord E ψ e he hx (σe (τ 0)))
-          (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i)))) := by
-    intro x hx
-    change Set.range ((fun k => coord E ψ e he hx k) ∘
-      Fin.cons (σe (τ 0)) fun i => σe (kk (σ' i))) = _
-    rw [Set.range_comp, Fin.range_cons, Set.image_insert_eq, ← Set.range_comp]
-    rfl
-  have hideal : ∀ x (hx : x ∈ e.source),
-      J.stalkIdeal x = Ideal.span (Set.range fun i => coord E ψ e he hx (σnew i)) := by
-    intro x hx
-    have hxU := heU₀ x hx
-    have hxD := hU₀D x hxU
-    rw [hrange x hx, Ideal.span_insert]
-    by_cases hxH : x ∈ H
-    · have hqr : r x = ⟨x, hxH⟩ := Subtype.ext (hrH x hxD hxH)
-      have hqφH : (⟨x, hxH⟩ : H) ∈ φH.source := by
-        rw [← hqr]
-        exact hU₀r x hxU
-      set q : hH.toAnalyticManifold := ((⟨x, hxH⟩ : H) : hH.toAnalyticManifold) with hqdef
-      have hker : RingHom.ker (hH.restrictStalk q) =
-          Ideal.span {coord E ψ e he hx (σe (τ 0))} := by
-        have := hH.ker_restrictStalk_eq_span hxH he_ad hx
-        rw [Set.range_unique] at this
-        exact this
-      have hkerJ : RingHom.ker (hH.restrictStalk q) ≤ J.stalkIdeal x := by
-        have := hH.stalkIdeal_idealSheaf_of_mem hxH
-        change hH.idealSheaf.stalkIdeal x = RingHom.ker (hH.restrictStalk q) at this
-        rw [← this]
-        exact hNle x (hesN hx)
-      have hmapJ : Ideal.map (hH.restrictStalk q) (J.stalkIdeal x) =
-          Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
-            (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hqφH (σ' i)) := by
-        have := hJH q hqφH
-        rw [IdealSheaf.stalkIdeal_pullback, hH.germMap_inclusionMap q] at this
-        exact this
-      have hmapI : Ideal.map (hH.restrictStalk q)
-          (Ideal.span (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i))))) =
-          Ideal.span (Set.range fun i => coord (Fin (n - 1) → 𝕜)
-            (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) φH hφH1 hqφH (σ' i)) := by
-        refine (Ideal.map_span _ _).trans ?_
-        refine (congrArg Ideal.span (Set.range_comp _ _).symm).trans ?_
-        refine congrArg Ideal.span (congrArg Set.range (funext fun i => ?_))
-        change hH.restrictStalk q (coord E ψ e he hx (σe (kk (σ' i)))) = _
-        exact hG6 x hxH hx hqφH (σ' i) (hσ'0 i)
-      have hsurj := hH.restrictStalk_surjective q
-      have h1 := Ideal.comap_map_of_surjective _ hsurj (J.stalkIdeal x)
-      have h2 := Ideal.comap_map_of_surjective _ hsurj
-        (Ideal.span (Set.range fun i => coord E ψ e he hx (σe (kk (σ' i)))))
-      rw [hmapJ, ← RingHom.ker_eq_comap_bot, sup_eq_left.mpr hkerJ] at h1
-      rw [hmapI, ← RingHom.ker_eq_comap_bot, hker] at h2
-      rw [← h1, h2, sup_comm]
-    · have hJtop : J.stalkIdeal x = ⊤ := by
-        refine top_le_iff.mp ?_
-        rw [← hH.stalkIdeal_idealSheaf_of_notMem hxH]
-        exact hNle x (hesN hx)
-      rw [hJtop]
-      symm
-      refine Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_sup_left (Ideal.mem_span_singleton_self _)) ?_
-      refine isUnit_coord_of_ne_zero e he hx ?_
-      rw [hG1 x hx]
-      intro h0
-      exact hxH ((hφa.2 x (hU₀φ x hxU)).mpr fun i => by rw [Subsingleton.elim i 0]; exact h0)
-  -- assembly
-  refine ⟨c' + 1, e, σnew, _, hc_e, fun x hx => hideal x hx, fun j i => ?_⟩
-  refine Fin.cases ?_ (fun i' => ?_) i
-  · rw [hσnew]
-    change σe (kk (cidx' ⟨j.1, j.2⟩)) ≠
-      (Fin.cons (σe (τ 0)) (fun i => σe (kk (σ' i))) : Fin (c' + 1) → Fin n) 0
-    rw [Fin.cons_zero]
-    exact fun h => hkk0 _ (σe.injective h)
-  · rw [hσnew]
-    change σe (kk (cidx' ⟨j.1, j.2⟩)) ≠
-      (Fin.cons (σe (τ 0)) (fun i => σe (kk (σ' i))) : Fin (c' + 1) → Fin n) i'.succ
-    rw [Fin.cons_succ]
-    exact fun h => hne' ⟨j.1, j.2⟩ i' (hkk_inj (σe.injective h))
+  -- the second half: the chart of the new coordinates witnesses the predicate
+  exact isSmoothTransversalIdealAt_of_cylinderCoords ψ hH hy hJy hle hφH hJH hne' hφa hca hcaτ
+    hkk0 hkk_inj hyU₀ hU₀φ hU₀r (fun x hx => hrH x (hU₀D x hx))
+    (fun x hx => hrφ x (hU₀D x hx)) (fun x hx => hrcoord x (hU₀D x hx)) f hf0
+    (fun x hx => by rw [hfτ]; exact husec x hx) (fun m x hx => by rw [hfkk m]; exact hwsec m x hx)
+    hLχ_span (by rw [hfτ, hgu, linearPart_coord_eq_single]) fun m => by rw [hfkk m]; exact hLP m
 
 /-- **The lift of the predicate** ([Wlo05, Theorem 4.7.1, proof]; [Wlo09, Theorem 7.4.1]): for `H`
 of maximal contact at the mark `1` (`𝓘_H ≤ J`) with `F ∪ H` of simple normal crossings and the

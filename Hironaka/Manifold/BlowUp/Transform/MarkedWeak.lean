@@ -76,8 +76,9 @@ theorem _root_.Ideal.eq_bot_of_colon_pow_eq {u : R} (hu : u ∈ maximalIdeal R) 
     Submodule.colon_span] at hcol
   rw [Ideal.span_singleton_pow] at hle
   have hC : J.colon {u ^ k} = ⊥ := by
-    refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) _
-      (IsNoetherian.noetherian _) ?_ (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+    refine Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) _
+      (IsNoetherian.noetherian _) ?_
+      (Ideal.jacobson_bot (R := R) ▸ (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
     intro x hx
     have hx' : x ∈ J.colon {u ^ m} := by rw [hcol]; exact hx
     rw [Submodule.mem_colon_singleton, smul_eq_mul] at hx hx'

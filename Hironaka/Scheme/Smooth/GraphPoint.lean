@@ -102,10 +102,10 @@ theorem specResidueFieldToOpens_apply {p : X} (hpU : p ∈ U.1) (s : Spec (X.res
 /-- The composite `Spec κ(p) ⟶ U ⟶ 𝔸ⁿ_k` is `Spec` of `k[t] → κ(p)`, `t_i ↦ v_i(p)`. -/
 theorem specResidueFieldToOpens_toAffineSpace {p : X} (hpU : p ∈ U.1) (v : Fin n → Γ(X, U.1)) :
     specResidueFieldToOpens (U := U) hpU ≫ toAffineSpace f U.1 v =
-      Spec.map (letI := f.sectionsAlgebra U.1
+      Spec.map (letI := f.hironaka_sectionsAlgebra U.1
         CommRingCat.ofHom (MvPolynomial.aeval (R := k) v).toRingHom ≫
           X.presheaf.germ U.1 p hpU ≫ X.residue p) := by
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   change Spec.map (X.residue p) ≫ U.1.fromSpecStalkOfMem p hpU ≫ (U.1.toSpecΓ ≫
     Spec.map (CommRingCat.ofHom (MvPolynomial.aeval (R := k) v).toRingHom)) = _
   rw [← Category.assoc (U.1.fromSpecStalkOfMem p hpU), Scheme.Opens.fromSpecStalkOfMem_toSpecΓ,
@@ -119,7 +119,7 @@ theorem specResidueFieldToOpens_toAffineSpace_eq {p : X} (hpU : p ∈ U.1)
     (hv' : ∀ i, X.presheaf.germ U.1 p hpU (v' i) ∈ maximalIdeal (X.presheaf.stalk p)) :
     specResidueFieldToOpens (U := U) hpU ≫ toAffineSpace f U.1 v =
       specResidueFieldToOpens (U := U) hpU ≫ toAffineSpace f U.1 v' := by
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   rw [specResidueFieldToOpens_toAffineSpace, specResidueFieldToOpens_toAffineSpace]
   congr 1
   ext1

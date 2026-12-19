@@ -114,7 +114,7 @@ include f in
 /-- For `f` locally of finite type, `Γ(X, U)` is Noetherian on every affine `U`, so every ideal of
 sections is finitely generated. -/
 theorem ideal_fg (U : X.affineOpens) : (S.ideal U).FG := by
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   have : Algebra.FiniteType k Γ(X, U.1) := f.finiteType_sectionsAlgebra U.2
   have : IsNoetherianRing Γ(X, U.1) := Algebra.FiniteType.isNoetherianRing k Γ(X, U.1)
   exact IsNoetherian.noetherian _
@@ -122,12 +122,12 @@ theorem ideal_fg (U : X.affineOpens) : (S.ideal U).FG := by
 /-- The family `U ↦ D(−log S(U))(I(U))` is compatible with restriction to basic opens (Mathlib's
 `isLocalization_basicOpen`, `map_ideal_basicOpen`, and `Ideal.logDerivative_map`). -/
 theorem map_logDerivative_ideal_basicOpen (U : X.affineOpens) (s : Γ(X, U)) :
-    (letI := f.sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)).map
+    (letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)).map
         (X.presheaf.map (homOfLE <| X.basicOpen_le s).op).hom =
-      letI := f.sectionsAlgebra (X.affineBasicOpen s).1
+      letI := f.hironaka_sectionsAlgebra (X.affineBasicOpen s).1
       Ideal.logDerivative k (S.ideal (X.affineBasicOpen s)) (I.ideal (X.affineBasicOpen s)) := by
-  let _ := f.sectionsAlgebra U.1
-  let _ := f.sectionsAlgebra (X.basicOpen s)
+  let _ := f.hironaka_sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra (X.basicOpen s)
   have hloc : IsLocalization.Away s Γ(X, X.basicOpen s) := U.2.isLocalization_basicOpen s
   have hST : IsScalarTower k Γ(X, U.1) Γ(X, X.basicOpen s) := by
     have h := isScalarTower_sectionsAlgebra_restrict f (X.basicOpen_le s)
@@ -141,10 +141,11 @@ theorem map_logDerivative_ideal_basicOpen (U : X.affineOpens) (s : Γ(X, U)) :
 `(D(−log S)(I))(U) = D(−log S(U))(I(U))` on every affine open. -/
 theorem ideal_logDerivative (U : X.affineOpens) :
     (logDerivative f S I).ideal U =
-      letI := f.sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U) := by
+      letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U) := by
   refine le_antisymm (ideal_logDerivative_le f S I U) ?_
   let J : X.IdealSheafData :=
-    { ideal := fun U => letI := f.sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)
+    { ideal := fun U =>
+        letI := f.hironaka_sectionsAlgebra U.1; Ideal.logDerivative k (S.ideal U) (I.ideal U)
       map_ideal_basicOpen := fun U s => map_logDerivative_ideal_basicOpen f S I U s }
   have hJ : J ≤ logDerivative f S I := le_ofIdeals_iff.mpr le_rfl
   exact hJ U
@@ -156,7 +157,7 @@ theorem stalkIdeal_logDerivative (x : X) :
       letI := f.stalkAlgebra x
       Ideal.logDerivative k (S.stalkIdeal x) (I.stalkIdeal x) := by
   obtain ⟨U, hxU⟩ := exists_affineOpens_mem x
-  let _ := f.sectionsAlgebra U.1
+  let _ := f.hironaka_sectionsAlgebra U.1
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have hloc := U.2.isLocalization_stalk ⟨x, hxU⟩

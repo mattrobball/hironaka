@@ -289,6 +289,141 @@ local macro "𝐌'" : term => `(FiniteSuccession.stage (BlowUpSequence.toSuccess
 local macro "𝐌₁" : term => `(FiniteSuccession.stage (BlowUpSequence.toSuccession 𝐋₁) (Fin.last _))
 local macro "𝐌₂" : term => `(FiniteSuccession.stage (BlowUpSequence.toSuccession 𝐋₂) (Fin.last _))
 
+/-- The diagram chase of the `A₁`-side of the shear compatibility, for abstract morphisms of
+analytic spaces. -/
+private theorem shear_chase₁
+    {oI oA oU oL oY oW oJ oSU oSM oSM' oSW oSJ : AnalyticSpace.{u} 𝕜}
+    {ιI₁ : oI ⟶ oA} {ρ₁ : oU ⟶ oI} {l₁ : oL ⟶ oU} {m₁ : oY ⟶ oL} {ρW₁ : oW ⟶ oI}
+    {ρ' : oJ ⟶ oW} {l' : oY ⟶ oJ} {SpU₁ : oSU ⟶ oA} {ιU₁ : oU ⟶ oSU} {Spσ₁ : oSM ⟶ oSU}
+    {ιY₁ : oL ⟶ oSM} {SpG₁ : oSM' ⟶ oSM} {ιY' : oY ⟶ oSM'} {Spι₁ : oSW ⟶ oA}
+    {Spi' : oSJ ⟶ oSW} {Spσ' : oSM' ⟶ oSJ} {ιU' : oJ ⟶ oSJ} {ιW₁ : oW ⟶ oSW}
+    (q1r : ιI₁ ⊚ ρ₁ = SpU₁ ⊚ ιU₁) (q2r : ιU₁ ⊚ l₁ = Spσ₁ ⊚ ιY₁) (q3r : ιY₁ ⊚ m₁ = SpG₁ ⊚ ιY')
+    (s1 : SpU₁ ⊚ (Spσ₁ ⊚ SpG₁) = Spι₁ ⊚ (Spi' ⊚ Spσ')) (q4r : ιU' ⊚ l' = Spσ' ⊚ ιY')
+    (q5r : ιW₁ ⊚ ρ' = Spi' ⊚ ιU') (q6r : ιI₁ ⊚ ρW₁ = Spι₁ ⊚ ιW₁) :
+    ιI₁ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁)) = ιI₁ ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) := by
+  have assoc' : ∀ {A B C D : AnalyticSpace.{u} 𝕜} (a : C ⟶ D) (b : B ⟶ C) (c : A ⟶ B),
+      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c :=
+    fun _ _ _ => Category.assoc _ _ _
+  calc ιI₁ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))
+      = (ιI₁ ⊚ ρ₁) ⊚ (l₁ ⊚ m₁) := assoc' _ _ _
+    _ = (SpU₁ ⊚ ιU₁) ⊚ (l₁ ⊚ m₁) := congrArg (fun k => k ⊚ (l₁ ⊚ m₁)) q1r
+    _ = SpU₁ ⊚ (ιU₁ ⊚ (l₁ ⊚ m₁)) := (assoc' _ _ _).symm
+    _ = SpU₁ ⊚ ((ιU₁ ⊚ l₁) ⊚ m₁) := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _)
+    _ = SpU₁ ⊚ ((Spσ₁ ⊚ ιY₁) ⊚ m₁) := congrArg (fun k => SpU₁ ⊚ (k ⊚ m₁)) q2r
+    _ = SpU₁ ⊚ (Spσ₁ ⊚ (ιY₁ ⊚ m₁)) := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _).symm
+    _ = SpU₁ ⊚ (Spσ₁ ⊚ (SpG₁ ⊚ ιY')) := congrArg (fun k => SpU₁ ⊚ (Spσ₁ ⊚ k)) q3r
+    _ = SpU₁ ⊚ ((Spσ₁ ⊚ SpG₁) ⊚ ιY') := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _)
+    _ = (SpU₁ ⊚ (Spσ₁ ⊚ SpG₁)) ⊚ ιY' := assoc' _ _ _
+    _ = (Spι₁ ⊚ (Spi' ⊚ Spσ')) ⊚ ιY' := congrArg (fun k => k ⊚ ιY') s1
+    _ = Spι₁ ⊚ ((Spi' ⊚ Spσ') ⊚ ιY') := (assoc' _ _ _).symm
+    _ = Spι₁ ⊚ (Spi' ⊚ (Spσ' ⊚ ιY')) := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _).symm
+    _ = Spι₁ ⊚ (Spi' ⊚ (ιU' ⊚ l')) := congrArg (fun k => Spι₁ ⊚ (Spi' ⊚ k)) q4r.symm
+    _ = Spι₁ ⊚ ((Spi' ⊚ ιU') ⊚ l') := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _)
+    _ = Spι₁ ⊚ ((ιW₁ ⊚ ρ') ⊚ l') := congrArg (fun k => Spι₁ ⊚ (k ⊚ l')) q5r.symm
+    _ = Spι₁ ⊚ (ιW₁ ⊚ (ρ' ⊚ l')) := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _).symm
+    _ = (Spι₁ ⊚ ιW₁) ⊚ (ρ' ⊚ l') := assoc' _ _ _
+    _ = (ιI₁ ⊚ ρW₁) ⊚ (ρ' ⊚ l') := congrArg (fun k => k ⊚ (ρ' ⊚ l')) q6r.symm
+    _ = ιI₁ ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) := (assoc' _ _ _).symm
+
+/-- The diagram chase of the `A₂`-side of the shear compatibility, for abstract morphisms of
+analytic spaces. -/
+private theorem shear_chase₂
+    {oI oA oU oL oY oW oW₂ oJ oSU oSM oSM' oSW oSW₂ oSJ : AnalyticSpace.{u} 𝕜}
+    {ιI₂ : oI ⟶ oA} {ρ₂ : oU ⟶ oI} {l₂ : oL ⟶ oU} {m₂ : oY ⟶ oL} {ρW₂ : oW₂ ⟶ oI}
+    {mg : oW ⟶ oW₂} {ρ' : oJ ⟶ oW} {l' : oY ⟶ oJ} {SpU₂ : oSU ⟶ oA} {ιU₂ : oU ⟶ oSU}
+    {Spσ₂ : oSM ⟶ oSU} {ιY₂ : oL ⟶ oSM} {SpG₂ : oSM' ⟶ oSM} {ιY' : oY ⟶ oSM'}
+    {Spι₂ : oSW₂ ⟶ oA} {Spg : oSW ⟶ oSW₂} {Spi' : oSJ ⟶ oSW} {Spσ' : oSM' ⟶ oSJ}
+    {ιU' : oJ ⟶ oSJ} {ιW₁ : oW ⟶ oSW} {ιW₂ : oW₂ ⟶ oSW₂}
+    (q1r' : ιI₂ ⊚ ρ₂ = SpU₂ ⊚ ιU₂) (q2r' : ιU₂ ⊚ l₂ = Spσ₂ ⊚ ιY₂)
+    (q3r' : ιY₂ ⊚ m₂ = SpG₂ ⊚ ιY') (s2 : SpU₂ ⊚ (Spσ₂ ⊚ SpG₂) = Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ Spσ')))
+    (q4r : ιU' ⊚ l' = Spσ' ⊚ ιY') (q5r : ιW₁ ⊚ ρ' = Spi' ⊚ ιU') (q7r : ιW₂ ⊚ mg = Spg ⊚ ιW₁)
+    (q6r' : ιI₂ ⊚ ρW₂ = Spι₂ ⊚ ιW₂) :
+    ιI₂ ⊚ (ρ₂ ⊚ (l₂ ⊚ m₂)) = ιI₂ ⊚ (ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l'))) := by
+  have assoc' : ∀ {A B C D : AnalyticSpace.{u} 𝕜} (a : C ⟶ D) (b : B ⟶ C) (c : A ⟶ B),
+      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c :=
+    fun _ _ _ => Category.assoc _ _ _
+  calc ιI₂ ⊚ (ρ₂ ⊚ (l₂ ⊚ m₂))
+      = (ιI₂ ⊚ ρ₂) ⊚ (l₂ ⊚ m₂) := assoc' _ _ _
+    _ = (SpU₂ ⊚ ιU₂) ⊚ (l₂ ⊚ m₂) := congrArg (fun k => k ⊚ (l₂ ⊚ m₂)) q1r'
+    _ = SpU₂ ⊚ (ιU₂ ⊚ (l₂ ⊚ m₂)) := (assoc' _ _ _).symm
+    _ = SpU₂ ⊚ ((ιU₂ ⊚ l₂) ⊚ m₂) := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _)
+    _ = SpU₂ ⊚ ((Spσ₂ ⊚ ιY₂) ⊚ m₂) := congrArg (fun k => SpU₂ ⊚ (k ⊚ m₂)) q2r'
+    _ = SpU₂ ⊚ (Spσ₂ ⊚ (ιY₂ ⊚ m₂)) := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _).symm
+    _ = SpU₂ ⊚ (Spσ₂ ⊚ (SpG₂ ⊚ ιY')) := congrArg (fun k => SpU₂ ⊚ (Spσ₂ ⊚ k)) q3r'
+    _ = SpU₂ ⊚ ((Spσ₂ ⊚ SpG₂) ⊚ ιY') := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _)
+    _ = (SpU₂ ⊚ (Spσ₂ ⊚ SpG₂)) ⊚ ιY' := assoc' _ _ _
+    _ = (Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ Spσ'))) ⊚ ιY' := congrArg (fun k => k ⊚ ιY') s2
+    _ = Spι₂ ⊚ ((Spg ⊚ (Spi' ⊚ Spσ')) ⊚ ιY') := (assoc' _ _ _).symm
+    _ = Spι₂ ⊚ (Spg ⊚ ((Spi' ⊚ Spσ') ⊚ ιY')) :=
+        congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _).symm
+    _ = Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ (Spσ' ⊚ ιY'))) :=
+        congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _).symm
+    _ = Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ (ιU' ⊚ l'))) :=
+        congrArg (fun k => Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ k))) q4r.symm
+    _ = Spι₂ ⊚ (Spg ⊚ ((Spi' ⊚ ιU') ⊚ l')) :=
+        congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _)
+    _ = Spι₂ ⊚ (Spg ⊚ ((ιW₁ ⊚ ρ') ⊚ l')) :=
+        congrArg (fun k => Spι₂ ⊚ (Spg ⊚ (k ⊚ l'))) q5r.symm
+    _ = Spι₂ ⊚ (Spg ⊚ (ιW₁ ⊚ (ρ' ⊚ l'))) :=
+        congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _).symm
+    _ = Spι₂ ⊚ ((Spg ⊚ ιW₁) ⊚ (ρ' ⊚ l')) := congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _)
+    _ = Spι₂ ⊚ ((ιW₂ ⊚ mg) ⊚ (ρ' ⊚ l')) :=
+        congrArg (fun k => Spι₂ ⊚ (k ⊚ (ρ' ⊚ l'))) q7r.symm
+    _ = Spι₂ ⊚ (ιW₂ ⊚ (mg ⊚ (ρ' ⊚ l'))) := congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _).symm
+    _ = (Spι₂ ⊚ ιW₂) ⊚ (mg ⊚ (ρ' ⊚ l')) := assoc' _ _ _
+    _ = (ιI₂ ⊚ ρW₂) ⊚ (mg ⊚ (ρ' ⊚ l')) := congrArg (fun k => k ⊚ (mg ⊚ (ρ' ⊚ l'))) q6r'.symm
+    _ = ιI₂ ⊚ (ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l'))) := (assoc' _ _ _).symm
+
+/-- The two maps to the piece agree after the isomorphism `emb`, for abstract morphisms of
+analytic spaces: the last step of the shear compatibility. -/
+private theorem shear_chase_key
+    {oX oI₁ oI₂ oU₁ oU₂ oL₁ oL₂ oY oW oW₂ oJ : AnalyticSpace.{u} 𝕜}
+    {emb : oX ⟶ oI₁} {embInv₁ : oI₁ ⟶ oX} {embInv₂ : oI₂ ⟶ oX} {ρ₁ : oU₁ ⟶ oI₁}
+    {l₁ : oL₁ ⟶ oU₁} {m₁ : oY ⟶ oL₁} {ρ₂ : oU₂ ⟶ oI₂} {l₂ : oL₂ ⟶ oU₂} {m₂ : oY ⟶ oL₂}
+    {ρW₁ : oW ⟶ oI₁} {ρW₂ : oW₂ ⟶ oI₂} {mg : oW ⟶ oW₂} {ρ' : oJ ⟶ oW} {l' : oY ⟶ oJ}
+    (hemb : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ emb)
+    (key₁ : ρ₁ ⊚ (l₁ ⊚ m₁) = ρW₁ ⊚ (ρ' ⊚ l'))
+    (key₂ : ρ₂ ⊚ (l₂ ⊚ m₂) = ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l')))
+    (hmorr : embInv₂ ⊚ (ρW₂ ⊚ mg) = embInv₁ ⊚ ρW₁) (e9₁ : emb ⊚ embInv₁ = 𝟙 _) :
+    (embInv₂ ⊚ (ρ₂ ⊚ l₂)) ⊚ m₂ = (embInv₁ ⊚ (ρ₁ ⊚ l₁)) ⊚ m₁ := by
+  have assoc' : ∀ {A B C D : AnalyticSpace.{u} 𝕜} (a : C ⟶ D) (b : B ⟶ C) (c : A ⟶ B),
+      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c :=
+    fun _ _ _ => Category.assoc _ _ _
+  have comp_id' : ∀ {A B : AnalyticSpace.{u} 𝕜} (f : A ⟶ B), 𝟙 B ⊚ f = f :=
+    fun _ => Category.comp_id _
+  refine (@Iso.cancel_iso_hom_right (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _
+    (@asIso (AnalyticSpace.{u} 𝕜) _ _ _ emb hemb)).mp ?_
+  calc emb ⊚ ((embInv₂ ⊚ (ρ₂ ⊚ l₂)) ⊚ m₂)
+      = emb ⊚ (embInv₂ ⊚ ((ρ₂ ⊚ l₂) ⊚ m₂)) :=
+        congrArg (fun k => emb ⊚ k) (assoc' _ _ _).symm
+    _ = emb ⊚ (embInv₂ ⊚ (ρ₂ ⊚ (l₂ ⊚ m₂))) :=
+        congrArg (fun k => emb ⊚ (embInv₂ ⊚ k))
+          (assoc' _ _ _).symm
+    _ = emb ⊚ (embInv₂ ⊚ (ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l')))) :=
+        congrArg (fun k => emb ⊚ (embInv₂ ⊚ k)) key₂
+    _ = emb ⊚ (embInv₂ ⊚ ((ρW₂ ⊚ mg) ⊚ (ρ' ⊚ l'))) :=
+        congrArg (fun k => emb ⊚ (embInv₂ ⊚ k)) (assoc' _ _ _)
+    _ = emb ⊚ ((embInv₂ ⊚ (ρW₂ ⊚ mg)) ⊚ (ρ' ⊚ l')) :=
+        congrArg (fun k => emb ⊚ k) (assoc' _ _ _)
+    _ = emb ⊚ ((embInv₁ ⊚ ρW₁) ⊚ (ρ' ⊚ l')) :=
+        congrArg (fun k => emb ⊚ (k ⊚ (ρ' ⊚ l'))) hmorr
+    _ = emb ⊚ (embInv₁ ⊚ (ρW₁ ⊚ (ρ' ⊚ l'))) :=
+        congrArg (fun k => emb ⊚ k) (assoc' _ _ _).symm
+    _ = (emb ⊚ embInv₁) ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) := assoc' _ _ _
+    _ = 𝟙 _ ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) :=
+        congrArg (fun k => k ⊚ (ρW₁ ⊚ (ρ' ⊚ l'))) e9₁
+    _ = ρW₁ ⊚ (ρ' ⊚ l') := comp_id' _
+    _ = ρ₁ ⊚ (l₁ ⊚ m₁) := key₁.symm
+    _ = 𝟙 _ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁)) := (comp_id' _).symm
+    _ = (emb ⊚ embInv₁) ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁)) :=
+        congrArg (fun k => k ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))) e9₁.symm
+    _ = emb ⊚ (embInv₁ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))) :=
+        (assoc' _ _ _).symm
+    _ = emb ⊚ (embInv₁ ⊚ ((ρ₁ ⊚ l₁) ⊚ m₁)) :=
+        congrArg (fun k => emb ⊚ (embInv₁ ⊚ k)) (assoc' _ _ _)
+    _ = emb ⊚ ((embInv₁ ⊚ (ρ₁ ⊚ l₁)) ⊚ m₁) :=
+        congrArg (fun k => emb ⊚ k) (assoc' _ _ _)
+
 include hmor in
 /-- **The compatibility `Π₂ ∘ m₂ = Π₁ ∘ m₁` over the piece** (factored out of
 `exists_isIso_localResolution_of_shear_core`), for ANY two last-stage diffeomorphisms
@@ -341,36 +476,6 @@ theorem PieceEmbedding.localResolutionToPiece_comp_homOfPullbackEq_of_shear
         (⇑(BlowUpSequence.toSuccession 𝐋₂).composite ∘ ⇑G₂) =
       ⇑ι₂ ∘ (⇑g ∘ (⇑incl' ∘ ⇑(BlowUpSequence.toSuccession 𝐋').composite)) :=
     funext fun p => hG₂sq p
-  -- ---- the abbreviations: typed `let`s, ONE spelling per object (the two `localResolution`s, the
-  -- `IdealSheaf.toAnalyticSpace` of `𝐘'` and `𝐉'`), the identities re-read on them
-  let ιI₁ : (E₁.padLeft m).ideal.toAnalyticSpace ⟶ 𝕊₁ 𝔸₁ :=
-    (E₁.padLeft m).ideal.toAnalyticSpaceι
-  let ιI₂ :
-      (E₂.padRight n).ideal.toAnalyticSpace ⟶ 𝕊₁ 𝔸₂ :=
-    (E₂.padRight n).ideal.toAnalyticSpaceι
-  let ιU₁ :
-      ((E₁.padLeft m).restrictedIdeal 𝐔₁).toAnalyticSpace ⟶ 𝕊₁ ((𝔸₁).restrict 𝐔₁) :=
-    ((E₁.padLeft m).restrictedIdeal 𝐔₁).toAnalyticSpaceι
-  let ιU₂ :
-      ((E₂.padRight n).restrictedIdeal 𝐔₂).toAnalyticSpace ⟶ 𝕊₁ ((𝔸₂).restrict 𝐔₂) :=
-    ((E₂.padRight n).restrictedIdeal 𝐔₂).toAnalyticSpaceι
-  let ιW₁ :
-      ((E₁.padLeft m).restrictedIdeal W₁).toAnalyticSpace ⟶ 𝕊₁ ((𝔸₁).restrict W₁) :=
-    ((E₁.padLeft m).restrictedIdeal W₁).toAnalyticSpaceι
-  let ιW₂ :
-      ((E₂.padRight n).restrictedIdeal W₂).toAnalyticSpace ⟶ 𝕊₁ ((𝔸₂).restrict W₂) :=
-    ((E₂.padRight n).restrictedIdeal W₂).toAnalyticSpaceι
-  let ιU' :
-      IdealSheaf.toAnalyticSpace 𝐉' ⟶ 𝕊₁ (((𝔸₁).restrict W₁).restrict U') :=
-    IdealSheaf.toAnalyticSpaceι 𝐉'
-  let ιY₁ :
-      (E₁.padLeft m).localResolution bed 𝐔₁ h𝐔₁ ⟶ 𝕊₁ 𝐌₁ :=
-    (𝐘₁).toAnalyticSpaceι
-  let ιY₂ :
-      (E₂.padRight n).localResolution bed 𝐔₂ h𝐔₂ ⟶ 𝕊₁ 𝐌₂ :=
-    (𝐘₂).toAnalyticSpaceι
-  let ιY' : IdealSheaf.toAnalyticSpace 𝐘' ⟶ 𝕊₁ 𝐌' :=
-      (𝐘').toAnalyticSpaceι
   let l₁ : (E₁.padLeft m).localResolution bed 𝐔₁ h𝐔₁ ⟶
       ((E₁.padLeft m).restrictedIdeal 𝐔₁).toAnalyticSpace :=
     (E₁.padLeft m).localResolutionMap bed 𝐔₁ h𝐔₁
@@ -440,25 +545,6 @@ theorem PieceEmbedding.localResolutionToPiece_comp_homOfPullbackEq_of_shear
     ofManifoldHom ⇑g g.contMDiff
   let Spi' : 𝕊₁ (((𝔸₁).restrict W₁).restrict U') ⟶ 𝕊₁ ((𝔸₁).restrict W₁) :=
     ofManifoldHom incl' (incl').contMDiff
-  have q1r : ιI₁ ⊚ ρ₁ = SpU₁ ⊚ ιU₁ := q1
-  have q1r' : ιI₂ ⊚ ρ₂ = SpU₂ ⊚ ιU₂ := q1'
-  have q2r : ιU₁ ⊚ l₁ = Spσ₁ ⊚ ιY₁ := q2
-  have q2r' : ιU₂ ⊚ l₂ = Spσ₂ ⊚ ιY₂ := q2'
-  have q3r : ιY₁ ⊚ m₁ = SpG₁ ⊚ ιY' := q3
-  have q3r' : ιY₂ ⊚ m₂ = SpG₂ ⊚ ιY' := q3'
-  have q4r : ιU' ⊚ l' = Spσ' ⊚ ιY' := q4
-  have q5r : ιW₁ ⊚ ρ' = Spi' ⊚ ιU' := q5
-  have q6r : ιI₁ ⊚ ρW₁ = Spι₁ ⊚ ιW₁ := q6
-  have q6r' : ιI₂ ⊚ ρW₂ = Spι₂ ⊚ ιW₂ := q6'
-  have q7r : ιW₂ ⊚ mg = Spg ⊚ ιW₁ := q7
-  have hmorr : (E₂.padRight n).embInv ⊚ (ρW₂ ⊚ mg) = (E₁.padLeft m).embInv ⊚ ρW₁ := hmor
-  have e9₁ : (E₁.padLeft m).emb ⊚ (E₁.padLeft m).embInv = 𝟙 _ :=
-    (E₁.padLeft m).emb_comp_embInv
-  have assoc' : ∀ {A B C D : AnalyticSpace.{u} 𝕜} (a : C ⟶ D) (b : B ⟶ C) (c : A ⟶ B),
-      a ⊚ (b ⊚ c) = (a ⊚ b) ⊚ c :=
-    fun _ _ _ => Category.assoc _ _ _
-  have comp_id' : ∀ {A B : AnalyticSpace.{u} 𝕜} (f : A ⟶ B), 𝟙 B ⊚ f = f :=
-    fun _ => Category.comp_id _
   -- the `Sp`-level squares of the composites
   have s1 : SpU₁ ⊚ (Spσ₁ ⊚ SpG₁) = Spι₁ ⊚ (Spi' ⊚ Spσ') :=
     calc SpU₁ ⊚ (Spσ₁ ⊚ SpG₁)
@@ -520,97 +606,14 @@ theorem PieceEmbedding.localResolutionToPiece_comp_homOfPullbackEq_of_shear
   -- (ii) the `A₁`-side composite factors through the shear's source `W₁`
   have key₁ : ρ₁ ⊚ (l₁ ⊚ m₁) = ρW₁ ⊚ (ρ' ⊚ l') :=
     Hom.ext_of_comp_quotientι (X := ofManifold 𝕜 (Fin (n + m) → 𝕜) 𝔸₁) (E₁.padLeft m).ideal
-      (calc ιI₁ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))
-          = (ιI₁ ⊚ ρ₁) ⊚ (l₁ ⊚ m₁) := assoc' _ _ _
-        _ = (SpU₁ ⊚ ιU₁) ⊚ (l₁ ⊚ m₁) := congrArg (fun k => k ⊚ (l₁ ⊚ m₁)) q1r
-        _ = SpU₁ ⊚ (ιU₁ ⊚ (l₁ ⊚ m₁)) := (assoc' _ _ _).symm
-        _ = SpU₁ ⊚ ((ιU₁ ⊚ l₁) ⊚ m₁) := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _)
-        _ = SpU₁ ⊚ ((Spσ₁ ⊚ ιY₁) ⊚ m₁) := congrArg (fun k => SpU₁ ⊚ (k ⊚ m₁)) q2r
-        _ = SpU₁ ⊚ (Spσ₁ ⊚ (ιY₁ ⊚ m₁)) := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _).symm
-        _ = SpU₁ ⊚ (Spσ₁ ⊚ (SpG₁ ⊚ ιY')) := congrArg (fun k => SpU₁ ⊚ (Spσ₁ ⊚ k)) q3r
-        _ = SpU₁ ⊚ ((Spσ₁ ⊚ SpG₁) ⊚ ιY') := congrArg (fun k => SpU₁ ⊚ k) (assoc' _ _ _)
-        _ = (SpU₁ ⊚ (Spσ₁ ⊚ SpG₁)) ⊚ ιY' := assoc' _ _ _
-        _ = (Spι₁ ⊚ (Spi' ⊚ Spσ')) ⊚ ιY' := congrArg (fun k => k ⊚ ιY') s1
-        _ = Spι₁ ⊚ ((Spi' ⊚ Spσ') ⊚ ιY') := (assoc' _ _ _).symm
-        _ = Spι₁ ⊚ (Spi' ⊚ (Spσ' ⊚ ιY')) := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _).symm
-        _ = Spι₁ ⊚ (Spi' ⊚ (ιU' ⊚ l')) := congrArg (fun k => Spι₁ ⊚ (Spi' ⊚ k)) q4r.symm
-        _ = Spι₁ ⊚ ((Spi' ⊚ ιU') ⊚ l') := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _)
-        _ = Spι₁ ⊚ ((ιW₁ ⊚ ρ') ⊚ l') := congrArg (fun k => Spι₁ ⊚ (k ⊚ l')) q5r.symm
-        _ = Spι₁ ⊚ (ιW₁ ⊚ (ρ' ⊚ l')) := congrArg (fun k => Spι₁ ⊚ k) (assoc' _ _ _).symm
-        _ = (Spι₁ ⊚ ιW₁) ⊚ (ρ' ⊚ l') := assoc' _ _ _
-        _ = (ιI₁ ⊚ ρW₁) ⊚ (ρ' ⊚ l') := congrArg (fun k => k ⊚ (ρ' ⊚ l')) q6r.symm
-        _ = ιI₁ ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) := (assoc' _ _ _).symm)
-  -- (i) the `A₂`-side composite factors through the shear
+      (shear_chase₁ q1 q2 q3 s1 q4 q5 q6)
   have key₂ : ρ₂ ⊚ (l₂ ⊚ m₂) = ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l')) :=
     Hom.ext_of_comp_quotientι (X := ofManifold 𝕜 (Fin (n + m) → 𝕜) 𝔸₂) (E₂.padRight n).ideal
-      (calc ιI₂ ⊚ (ρ₂ ⊚ (l₂ ⊚ m₂))
-          = (ιI₂ ⊚ ρ₂) ⊚ (l₂ ⊚ m₂) := assoc' _ _ _
-        _ = (SpU₂ ⊚ ιU₂) ⊚ (l₂ ⊚ m₂) := congrArg (fun k => k ⊚ (l₂ ⊚ m₂)) q1r'
-        _ = SpU₂ ⊚ (ιU₂ ⊚ (l₂ ⊚ m₂)) := (assoc' _ _ _).symm
-        _ = SpU₂ ⊚ ((ιU₂ ⊚ l₂) ⊚ m₂) := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _)
-        _ = SpU₂ ⊚ ((Spσ₂ ⊚ ιY₂) ⊚ m₂) := congrArg (fun k => SpU₂ ⊚ (k ⊚ m₂)) q2r'
-        _ = SpU₂ ⊚ (Spσ₂ ⊚ (ιY₂ ⊚ m₂)) := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _).symm
-        _ = SpU₂ ⊚ (Spσ₂ ⊚ (SpG₂ ⊚ ιY')) := congrArg (fun k => SpU₂ ⊚ (Spσ₂ ⊚ k)) q3r'
-        _ = SpU₂ ⊚ ((Spσ₂ ⊚ SpG₂) ⊚ ιY') := congrArg (fun k => SpU₂ ⊚ k) (assoc' _ _ _)
-        _ = (SpU₂ ⊚ (Spσ₂ ⊚ SpG₂)) ⊚ ιY' := assoc' _ _ _
-        _ = (Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ Spσ'))) ⊚ ιY' := congrArg (fun k => k ⊚ ιY') s2
-        _ = Spι₂ ⊚ ((Spg ⊚ (Spi' ⊚ Spσ')) ⊚ ιY') := (assoc' _ _ _).symm
-        _ = Spι₂ ⊚ (Spg ⊚ ((Spi' ⊚ Spσ') ⊚ ιY')) :=
-            congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _).symm
-        _ = Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ (Spσ' ⊚ ιY'))) :=
-            congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _).symm
-        _ = Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ (ιU' ⊚ l'))) :=
-            congrArg (fun k => Spι₂ ⊚ (Spg ⊚ (Spi' ⊚ k))) q4r.symm
-        _ = Spι₂ ⊚ (Spg ⊚ ((Spi' ⊚ ιU') ⊚ l')) :=
-            congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _)
-        _ = Spι₂ ⊚ (Spg ⊚ ((ιW₁ ⊚ ρ') ⊚ l')) :=
-            congrArg (fun k => Spι₂ ⊚ (Spg ⊚ (k ⊚ l'))) q5r.symm
-        _ = Spι₂ ⊚ (Spg ⊚ (ιW₁ ⊚ (ρ' ⊚ l'))) :=
-            congrArg (fun k => Spι₂ ⊚ (Spg ⊚ k)) (assoc' _ _ _).symm
-        _ = Spι₂ ⊚ ((Spg ⊚ ιW₁) ⊚ (ρ' ⊚ l')) := congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _)
-        _ = Spι₂ ⊚ ((ιW₂ ⊚ mg) ⊚ (ρ' ⊚ l')) :=
-            congrArg (fun k => Spι₂ ⊚ (k ⊚ (ρ' ⊚ l'))) q7r.symm
-        _ = Spι₂ ⊚ (ιW₂ ⊚ (mg ⊚ (ρ' ⊚ l'))) := congrArg (fun k => Spι₂ ⊚ k) (assoc' _ _ _).symm
-        _ = (Spι₂ ⊚ ιW₂) ⊚ (mg ⊚ (ρ' ⊚ l')) := assoc' _ _ _
-        _ = (ιI₂ ⊚ ρW₂) ⊚ (mg ⊚ (ρ' ⊚ l')) := congrArg (fun k => k ⊚ (mg ⊚ (ρ' ⊚ l'))) q6r'.symm
-        _ = ιI₂ ⊚ (ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l'))) := (assoc' _ _ _).symm)
+      (shear_chase₂ q1' q2' q3' s2 q4 q5 q7 q6')
   -- the two maps to the piece agree on `Ỹ'`, after the isomorphism `E₁.emb`
   have key : ((E₂.padRight n).embInv ⊚ (ρ₂ ⊚ l₂)) ⊚ m₂ =
-      ((E₁.padLeft m).embInv ⊚ (ρ₁ ⊚ l₁)) ⊚ m₁ := by
-    have hemb : @IsIso (AnalyticSpace.{u} 𝕜) _ _ _ (E₁.padLeft m).emb :=
-      (E₁.padLeft m).emb_isIso
-    refine (@Iso.cancel_iso_hom_right (AnalyticSpace.{u} 𝕜) _ _ _ _ _ _
-      (@asIso (AnalyticSpace.{u} 𝕜) _ _ _ (E₁.padLeft m).emb hemb)).mp ?_
-    calc (E₁.padLeft m).emb ⊚ (((E₂.padRight n).embInv ⊚ (ρ₂ ⊚ l₂)) ⊚ m₂)
-        = (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ ((ρ₂ ⊚ l₂) ⊚ m₂)) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ k) (assoc' _ _ _).symm
-      _ = (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ (ρ₂ ⊚ (l₂ ⊚ m₂))) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ k))
-            (assoc' _ _ _).symm
-      _ = (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ (ρW₂ ⊚ (mg ⊚ (ρ' ⊚ l')))) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ k)) key₂
-      _ = (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ ((ρW₂ ⊚ mg) ⊚ (ρ' ⊚ l'))) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ ((E₂.padRight n).embInv ⊚ k)) (assoc' _ _ _)
-      _ = (E₁.padLeft m).emb ⊚ (((E₂.padRight n).embInv ⊚ (ρW₂ ⊚ mg)) ⊚ (ρ' ⊚ l')) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ k) (assoc' _ _ _)
-      _ = (E₁.padLeft m).emb ⊚ (((E₁.padLeft m).embInv ⊚ ρW₁) ⊚ (ρ' ⊚ l')) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ (k ⊚ (ρ' ⊚ l'))) hmorr
-      _ = (E₁.padLeft m).emb ⊚ ((E₁.padLeft m).embInv ⊚ (ρW₁ ⊚ (ρ' ⊚ l'))) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ k) (assoc' _ _ _).symm
-      _ = ((E₁.padLeft m).emb ⊚ (E₁.padLeft m).embInv) ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) := assoc' _ _ _
-      _ = 𝟙 _ ⊚ (ρW₁ ⊚ (ρ' ⊚ l')) :=
-          congrArg (fun k => k ⊚ (ρW₁ ⊚ (ρ' ⊚ l'))) e9₁
-      _ = ρW₁ ⊚ (ρ' ⊚ l') := comp_id' _
-      _ = ρ₁ ⊚ (l₁ ⊚ m₁) := key₁.symm
-      _ = 𝟙 _ ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁)) := (comp_id' _).symm
-      _ = ((E₁.padLeft m).emb ⊚ (E₁.padLeft m).embInv) ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁)) :=
-          congrArg (fun k => k ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))) e9₁.symm
-      _ = (E₁.padLeft m).emb ⊚ ((E₁.padLeft m).embInv ⊚ (ρ₁ ⊚ (l₁ ⊚ m₁))) :=
-          (assoc' _ _ _).symm
-      _ = (E₁.padLeft m).emb ⊚ ((E₁.padLeft m).embInv ⊚ ((ρ₁ ⊚ l₁) ⊚ m₁)) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ ((E₁.padLeft m).embInv ⊚ k)) (assoc' _ _ _)
-      _ = (E₁.padLeft m).emb ⊚ (((E₁.padLeft m).embInv ⊚ (ρ₁ ⊚ l₁)) ⊚ m₁) :=
-          congrArg (fun k => (E₁.padLeft m).emb ⊚ k) (assoc' _ _ _)
+      ((E₁.padLeft m).embInv ⊚ (ρ₁ ⊚ l₁)) ⊚ m₁ :=
+    shear_chase_key (E₁.padLeft m).emb_isIso key₁ key₂ hmor (E₁.padLeft m).emb_comp_embInv
   exact key
 
 include hbed hbij hmor in

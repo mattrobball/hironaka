@@ -133,7 +133,7 @@ theorem disjoint_cosupp_zeroFunctor (T : Triple k) (hT : Triple.BDClass n 0 j T)
       · have h1 := support_component_subset_support_Zminus1_zero T (pos T hT.2.2)
         rw [hZ, DivisorFamily.support_top_eq_bot] at h1
         exact (support_eq_bot_iff _).mp (SetLike.coe_injective
-          ((Set.subset_eq_empty h1 Closeds.coe_bot).trans Closeds.coe_bot.symm))
+          ((Set.eq_empty_of_subset h1 Closeds.coe_bot).trans Closeds.coe_bot.symm))
     · refine strictTransformSeq_last_eq_top_of_eq_cons_nil ?_
         (strictTransform_Zminus1_zero_eq_top T (pos T hT.2.2))
       exact (eraseEmpty_cons_of_ne_top (nil _) hZ).trans rfl

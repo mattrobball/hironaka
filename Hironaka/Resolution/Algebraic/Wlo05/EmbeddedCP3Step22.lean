@@ -114,6 +114,129 @@ section Raw
 
 variable {N : ℕ}
 
+omit [CharZero k] in
+private theorem centerClassifiedAt_Zminus1_erase (T : Triple k) (j : T.E.ι)
+    (hmax : T.I.maxOrd = 1) (q : T.X.left)
+    (hq : q ∈ (Zminus1 T.I 1 (T.E.component j)).support) :
+    CenterClassifiedAt (T.E.erase j) T.I (Zminus1 T.I 1 (T.E.component j)) q := by
+  have hsmf : Smooth (T.X.left ↘ Spec (CommRingCat.of k)) :=
+    let ⟨n₀, hn₀⟩ := T.smoothOfRelativeDimension
+    SmoothOfRelativeDimension.smooth n₀ _
+  have hLN : IsLocallyNoetherian T.X.left :=
+    (T.X.left ↘ Spec (CommRingCat.of k)).isLocallyNoetherian_of_field
+  have hN : IsNoetherian T.X.left := (T.X.left ↘ Spec (CommRingCat.of k)).isNoetherian_of_field
+  have hHsm : IsSmoothDivisor (T.E.component j) := isSmoothDivisor_component T j
+  have hqj : q ∈ (T.E.component j).support := support_Zminus1_le T 1 j hq
+  obtain ⟨η, hη, hord, hηq⟩ := (mem_support_Zminus1_iff_ord_eq T 1 j hmax q).mp hq
+  have hZq : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q = (T.E.component j).stalkIdeal q :=
+    stalkIdeal_Zminus1_eq T 1 j hq
+  have hreg := isRegularLocalRing_stalk (T.X.left ↘ Spec (CommRingCat.of k)) q
+  obtain ⟨m, w, hsnc0⟩ := (DivisorFamily.isSnc_erase_append T.E j T.isSnc).2 q
+  have hηI : η ∈ T.I.support := by
+    rw [← IdealSheafData.one_le_ord_iff, hord]
+    exact le_of_eq Nat.cast_one.symm
+  have hcl : Closeds.closure {η} ≤ T.I.support := by
+    rw [← SetLike.coe_subset_coe, Closeds.coe_closure]
+    exact T.I.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hηI)
+  have hKH : T.I.stalkIdeal q ≤ (T.E.component j).stalkIdeal q := by
+    rw [← stalkIdeal_vanishingIdeal_closure_eq_of_isSmoothDivisor hHsm hη hηq]
+    exact IdealSheafData.stalkIdeal_mono (IdealSheafData.le_support_iff_le_vanishingIdeal.mp hcl) q
+  have hmain : CenterClassifiedAt (T.E.erase j) T.I (Zminus1 T.I 1 (T.E.component j)) q :=
+    centerClassifiedAt_of_stalkIdeal_le_of_isSncAt_append (E := T.E.erase j) hqj hsnc0 hZq hKH
+  intro n z c r σ a b hfree hb
+  exact hmain z c σ a b hfree hb
+
+private theorem exists_isSncAt_totalTransformSeq_erase_append {X : Scheme.{u}}
+    (S : BlowUpSequence X) (E : DivisorFamily X) (j : E.ι) (m : Fin (S.length + 1))
+    (hEi : (S.totalTransformSeq E m).IsSnc) (x : S.stage m) :
+    ∃ (d : ℕ) (w : Fin d → (S.stage m).presheaf.stalk x),
+      ((S.totalTransformSeq (E.erase j) m).append
+        (S.strictTransformSeq (E.component j) m)).IsSncAt x w := by
+  obtain ⟨em, hem, hcompm, -, hnotm⟩ := exists_embeds_totalTransformSeq' (E₁ := E.erase j)
+    (E₂ := E) S (Subtype.val : (E.erase j).ι → E.ι) Subtype.val_injective (fun _ => rfl) m
+  obtain ⟨d, w, hsncE⟩ := hEi.2 x
+  have hjnot : S.originalIdx E m j ∉ Set.range em := hnotm j (fun ⟨a, ha⟩ => a.2 ha)
+  refine ⟨d, w, isSncAt_of_injective
+    (fun b => Sum.elim em (fun _ => S.originalIdx E m j) (ofLex b)) ?_ ?_ hsncE⟩
+  · intro b₁ b₂ h12
+    rcases b₁ with a₁ | u₁ <;> rcases b₂ with a₂ | u₂
+    · have h12' : em a₁ = em a₂ := h12
+      exact congrArg Sum.inl (hem h12')
+    · have h12' : em a₁ = S.originalIdx E m j := h12
+      exact absurd ⟨a₁, h12'⟩ hjnot
+    · have h12' : em a₂ = S.originalIdx E m j := h12.symm
+      exact absurd ⟨a₂, h12'⟩ hjnot
+    · cases u₁
+      cases u₂
+      rfl
+  · intro b
+    rcases b with a | u
+    · exact hcompm a
+    · exact component_originalIdx _ E m j
+
+private theorem comap_pushforwardStageHom_transforms {n₀ : ℕ} (T : Triple k) (j : T.E.ι)
+    (hsm₀ : SmoothOfRelativeDimension n₀ (T.X.left ↘ Spec (CommRingCat.of k)))
+    (L : BlowUpSequence (T.E.component j).subscheme)
+    (hS : (L.pushforward (T.E.component j).subschemeι).IsOrderGeSeq
+      (T.X.left ↘ Spec (CommRingCat.of k)) T.I 1 (T.E.erase j))
+    (m : ℕ) (hi' : m < L.length + 1)
+    (hiS : m < (L.pushforward (T.E.component j).subschemeι).length + 1) :
+    ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j)
+        ⟨m, hiS⟩).comap (L.pushforwardStageHom (T.E.component j).subschemeι ⟨m, hi'⟩) =
+      L.totalTransformSeq ((T.E.erase j).comap (T.E.component j).subschemeι) ⟨m, hi'⟩ ∧
+    ((L.pushforward (T.E.component j).subschemeι).markedTransformSeq T.I 1
+        ⟨m, hiS⟩).comap (L.pushforwardStageHom (T.E.component j).subschemeι ⟨m, hi'⟩) =
+      L.markedTransformSeq (T.I.comap (T.E.component j).subschemeι) 1 ⟨m, hi'⟩ := by
+  have hLN : IsLocallyNoetherian T.X.left :=
+    (T.X.left ↘ Spec (CommRingCat.of k)).isLocallyNoetherian_of_field
+  have hker : (T.E.component j).subschemeι.ker = T.E.component j := IdealSheafData.ker_subschemeι _
+  have hHsm : IsSmoothDivisor (T.E.component j) := isSmoothDivisor_component T j
+  have hHdim : SmoothOfRelativeDimension (n₀ - 1)
+      ((T.E.component j).subschemeι ≫ (T.X.left ↘ Spec (CommRingCat.of k))) :=
+    smoothOfRelativeDimension_of_isSmoothDivisor (T.X.left ↘ Spec (CommRingCat.of k)) n₀ _ hHsm
+  have hEH' : ((T.E.erase j).append (T.E.component j).subschemeι.ker).IsSnc := by
+    rw [hker]
+    exact DivisorFamily.isSnc_erase_append T.E j T.isSnc
+  have hsnc : ∀ l : Fin (L.pushforward (T.E.component j).subschemeι).length,
+      ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j)
+        l.castSucc).HasSncWith ((L.pushforward (T.E.component j).subschemeι).center l) :=
+    fun l => (hS.2 l).1
+  have hZ : ∀ l : Fin (L.pushforward (T.E.component j).subschemeι).length,
+      (L.pushforward (T.E.component j).subschemeι).strictTransformSeq
+        (T.E.component j).subschemeι.ker l.castSucc ≤
+        (L.pushforward (T.E.component j).subschemeι).center l := by
+    intro l
+    rw [hker]
+    exact strictTransformSeq_le_center_pushforward_subschemeι (T.E.component j) L l
+  have e : (L.pushforward (T.E.component j).subschemeι).pullback (T.E.component j).subschemeι = L :=
+    pullback_pushforward L _
+  have hjP : m < ((L.pushforward (T.E.component j).subschemeι).pullback
+      (T.E.component j).subschemeι).length + 1 := by
+    rw [e]
+    exact hi'
+  have es : ((L.pushforward (T.E.component j).subschemeι).pullback
+      (T.E.component j).subschemeι).stage ⟨m, hjP⟩ = L.stage ⟨m, hi'⟩ :=
+    stage_congr e m hjP hi'
+  have hφ : HEq ((L.pushforward (T.E.component j).subschemeι).pullbackStageHom
+      (T.E.component j).subschemeι ⟨m, hiS⟩)
+      (L.pushforwardStageHom (T.E.component j).subschemeι ⟨m, hi'⟩) :=
+    pullbackStageHom_pushforward_heq_mk L (T.E.component j).subschemeι m hiS hi'
+  constructor
+  · have hres := totalTransformSeq_comap_pullbackStageHom_of_forall_lt
+      (T.X.left ↘ Spec (CommRingCat.of k)) (L.pushforward (T.E.component j).subschemeι)
+      (T.E.component j).subschemeι (T.E.erase j) hS.1 hEH' m (fun l _ => hsnc l) hZ hiS
+    have h1 := comap_congr_heq es hφ
+      ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j) ⟨m, hiS⟩)
+    have h2 := totalTransformSeq_congr_heq e ((T.E.erase j).comap (T.E.component j).subschemeι)
+      m hjP hi'
+    exact eq_of_heq (h1.symm.trans ((heq_of_eq hres).trans h2))
+  · have hres := IsOrderGeSeq.markedTransformSeq_comap_pullbackStageHom_mk
+      (T.X.left ↘ Spec (CommRingCat.of k)) n₀ (T.E.component j).subschemeι hS m hiS
+    have h1 := heq_comap es hφ
+      ((L.pushforward (T.E.component j).subschemeι).markedTransformSeq T.I 1 ⟨m, hiS⟩)
+    have h2 := markedTransformSeq_congr_heq e (T.I.comap (T.E.component j).subschemeι) 1 m hjP hi'
+    exact eq_of_heq (h1.symm.trans ((heq_of_eq hres.symm).trans h2))
+
 /-- **The pass over a hypersurface of maximal contact, classified for the boundary without it**:
 CP3 along the raw output of Lemma 102 over the member `Eʲ ⊆ V(I)` (i.e. `Eʲ ≤ I`) for the outer
 data `(I, E − Eʲ)` from CP3 for the inductive run. -/
@@ -127,10 +250,8 @@ theorem cp3For_rawSeq_erase_of_le {Dom' : MarkedTriple k → Prop} (B' : OrderGe
   classical
   obtain ⟨n₀, hn₀⟩ := T.smoothOfRelativeDimension
   have hsm₀ : SmoothOfRelativeDimension n₀ (T.X.left ↘ Spec (CommRingCat.of k)) := hn₀
-  have hsmf : Smooth (T.X.left ↘ Spec (CommRingCat.of k)) := SmoothOfRelativeDimension.smooth n₀ _
   have hLN : IsLocallyNoetherian T.X.left :=
     (T.X.left ↘ Spec (CommRingCat.of k)).isLocallyNoetherian_of_field
-  have hN : IsNoetherian T.X.left := (T.X.left ↘ Spec (CommRingCat.of k)).isNoetherian_of_field
   have hker : (T.E.component j).subschemeι.ker = T.E.component j := IdealSheafData.ker_subschemeι _
   have hHsm : IsSmoothDivisor (T.E.component j) := isSmoothDivisor_component T j
   have hHdim : SmoothOfRelativeDimension (n₀ - 1)
@@ -158,22 +279,6 @@ theorem cp3For_rawSeq_erase_of_le {Dom' : MarkedTriple k → Prop} (B' : OrderGe
       (isOrderSeq_rawSeq T 1 j hI hmax hn B' hDom')
   have hsm : (L.pushforward (T.E.component j).subschemeι).IsSmooth
       (T.X.left ↘ Spec (CommRingCat.of k)) := hS.1
-  have hEH' : ((T.E.erase j).append (T.E.component j).subschemeι.ker).IsSnc := by
-    rw [hker]
-    exact DivisorFamily.isSnc_erase_append T.E j T.isSnc
-  have hsnc : ∀ l : Fin (L.pushforward (T.E.component j).subschemeι).length,
-      ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j)
-        l.castSucc).HasSncWith ((L.pushforward (T.E.component j).subschemeι).center l) :=
-    fun l => (hS.2 l).1
-  have hZ : ∀ l : Fin (L.pushforward (T.E.component j).subschemeι).length,
-      (L.pushforward (T.E.component j).subschemeι).strictTransformSeq
-        (T.E.component j).subschemeι.ker l.castSucc ≤
-        (L.pushforward (T.E.component j).subschemeι).center l := by
-    intro l
-    rw [hker]
-    exact strictTransformSeq_le_center_pushforward_subschemeι (T.E.component j) L l
-  have e : (L.pushforward (T.E.component j).subschemeι).pullback (T.E.component j).subschemeι = L :=
-    pullback_pushforward L _
   obtain ⟨n₁, hn₁⟩ := T'.smoothOfRelativeDimension
   have hsm₁ : SmoothOfRelativeDimension n₁ (T'.X.left ↘ Spec (CommRingCat.of k)) := hn₁
   have hL' : L'.IsOrderGeSeq (T'.X.left ↘ Spec (CommRingCat.of k)) T'.I 1 T'.E :=
@@ -184,34 +289,13 @@ theorem cp3For_rawSeq_erase_of_le {Dom' : MarkedTriple k → Prop} (B' : OrderGe
   rintro ⟨i, hi⟩ q hq
   cases i with
   | zero =>
-    -- the first centre `Z₋₁`: the current ideal lies in `Eʲ` there, so no K-shape and an I-shape
-    -- is the absorption
     have hc0 : (L.pushforward (T.E.component j).subschemeι).center ⟨0, hi⟩ =
         Zminus1 T.I 1 (T.E.component j) := by
       change (centerS T 1 j).map (T.E.component j).subschemeι = _
       exact map_centerS T 1 j
     rw [hc0] at hq ⊢
     change CenterClassifiedAt (T.E.erase j) T.I (Zminus1 T.I 1 (T.E.component j)) q
-    have hqj : q ∈ (T.E.component j).support := support_Zminus1_le T 1 j hq
-    obtain ⟨η, hη, hord, hηq⟩ := (mem_support_Zminus1_iff_ord_eq T 1 j hmax q).mp hq
-    have hZq : (Zminus1 T.I 1 (T.E.component j)).stalkIdeal q = (T.E.component j).stalkIdeal q :=
-      stalkIdeal_Zminus1_eq T 1 j hq
-    have hreg := isRegularLocalRing_stalk (T.X.left ↘ Spec (CommRingCat.of k)) q
-    obtain ⟨m, w, hsnc0⟩ := (DivisorFamily.isSnc_erase_append T.E j T.isSnc).2 q
-    have hηI : η ∈ T.I.support := by
-      rw [← IdealSheafData.one_le_ord_iff, hord]
-      exact le_of_eq Nat.cast_one.symm
-    have hcl : Closeds.closure {η} ≤ T.I.support := by
-      rw [← SetLike.coe_subset_coe, Closeds.coe_closure]
-      exact T.I.support.isClosed.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hηI)
-    have hKH : T.I.stalkIdeal q ≤ (T.E.component j).stalkIdeal q := by
-      rw [← stalkIdeal_vanishingIdeal_closure_eq_of_isSmoothDivisor hHsm hη hηq]
-      exact IdealSheafData.stalkIdeal_mono (IdealSheafData.le_support_iff_le_vanishingIdeal.mp hcl)
-          q
-    have hmain : CenterClassifiedAt (T.E.erase j) T.I (Zminus1 T.I 1 (T.E.component j)) q :=
-      centerClassifiedAt_of_stalkIdeal_le_of_isSncAt_append (E := T.E.erase j) hqj hsnc0 hZq hKH
-    intro n z c r σ a b hfree hb
-    exact hmain z c σ a b hfree hb
+    exact centerClassifiedAt_Zminus1_erase T j hmax q hq
   | succ i =>
     have hiS : i + 1 < (L.pushforward (T.E.component j).subschemeι).length + 1 :=
       Nat.lt_succ_of_lt hi
@@ -242,75 +326,14 @@ theorem cp3For_rawSeq_erase_of_le {Dom' : MarkedTriple k → Prop} (B' : OrderGe
       rw [IdealSheafData.support_map, ← SetLike.mem_coe, Closeds.coe_closure, hcl.closure_eq] at hq
       exact hq
     obtain ⟨q', hq', rfl⟩ := hqimg
-    have hjP : i + 1 < ((L.pushforward (T.E.component j).subschemeι).pullback
-        (T.E.component j).subschemeι).length + 1 := by
-      rw [e]
-      exact hi'
-    have es : ((L.pushforward (T.E.component j).subschemeι).pullback
-        (T.E.component j).subschemeι).stage ⟨i + 1, hjP⟩ = L.stage ⟨i + 1, hi'⟩ :=
-      stage_congr e (i + 1) hjP hi'
-    have hφ : HEq ((L.pushforward (T.E.component j).subschemeι).pullbackStageHom
-        (T.E.component j).subschemeι ⟨i + 1, hiS⟩) g :=
-      pullbackStageHom_pushforward_heq_mk L (T.E.component j).subschemeι (i + 1) hiS hi'
-    have hEcomap : ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j)
-        ⟨i + 1, hiS⟩).comap g =
-        L.totalTransformSeq ((T.E.erase j).comap (T.E.component j).subschemeι) ⟨i + 1, hi'⟩ := by
-      have hres := totalTransformSeq_comap_pullbackStageHom_of_forall_lt
-        (T.X.left ↘ Spec (CommRingCat.of k)) (L.pushforward (T.E.component j).subschemeι)
-        (T.E.component j).subschemeι (T.E.erase j) hsm hEH' (i + 1) (fun l _ => hsnc l) hZ hiS
-      have h1 := comap_congr_heq es hφ
-        ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j) ⟨i + 1, hiS⟩)
-      have h2 := totalTransformSeq_congr_heq e ((T.E.erase j).comap (T.E.component j).subschemeι)
-        (i + 1) hjP hi'
-      exact eq_of_heq (h1.symm.trans ((heq_of_eq hres).trans h2))
-    have hJcomap : ((L.pushforward (T.E.component j).subschemeι).markedTransformSeq T.I 1
-        ⟨i + 1, hiS⟩).comap g =
-        L.markedTransformSeq (T.I.comap (T.E.component j).subschemeι) 1 ⟨i + 1, hi'⟩ := by
-      have hres := IsOrderGeSeq.markedTransformSeq_comap_pullbackStageHom_mk
-        (T.X.left ↘ Spec (CommRingCat.of k)) n₀ (T.E.component j).subschemeι hS (i + 1) hiS
-      have h1 := heq_comap es hφ
-        ((L.pushforward (T.E.component j).subschemeι).markedTransformSeq T.I 1 ⟨i + 1, hiS⟩)
-      have h2 := markedTransformSeq_congr_heq e (T.I.comap (T.E.component j).subschemeι) 1 (i + 1)
-        hjP hi'
-      exact eq_of_heq (h1.symm.trans ((heq_of_eq hres.symm).trans h2))
-    -- the outer boundary `E − Eʲ` with the transform of `Eʲ` appended is snc at `g q'`
-    obtain ⟨em, hem, hcompm, -, hnotm⟩ := exists_embeds_totalTransformSeq' (E₁ := T.E.erase j)
-      (E₂ := T.E) (L.pushforward (T.E.component j).subschemeι)
-      (Subtype.val : (T.E.erase j).ι → T.E.ι) Subtype.val_injective (fun _ => rfl) ⟨i + 1, hiS⟩
+    obtain ⟨hEcomap, hJcomap⟩ :=
+      comap_pushforwardStageHom_transforms T j hsm₀ L hS (i + 1) hi' hiS
     have hEi : ((L.pushforward (T.E.component j).subschemeι).totalTransformSeq T.E
         ⟨i + 1, hiS⟩).IsSnc :=
       IsOrderGeSeq.isSnc_totalTransformSeq (T.X.left ↘ Spec (CommRingCat.of k)) n₀ hSfull T.isSnc
         ⟨i + 1, hiS⟩
-    obtain ⟨m, w, hsncE⟩ := hEi.2 (g q')
-    have hjnot : (L.pushforward (T.E.component j).subschemeι).originalIdx T.E ⟨i + 1, hiS⟩ j ∉
-        Set.range em :=
-      hnotm j (fun ⟨a, ha⟩ => a.2 ha)
-    have hsnc' : (((L.pushforward (T.E.component j).subschemeι).totalTransformSeq (T.E.erase j)
-        ⟨i + 1, hiS⟩).append ((L.pushforward (T.E.component j).subschemeι).strictTransformSeq
-          (T.E.component j) ⟨i + 1, hiS⟩)).IsSncAt (g q') w := by
-      refine isSncAt_of_injective
-        (fun b => Sum.elim em
-          (fun _ => (L.pushforward (T.E.component j).subschemeι).originalIdx T.E ⟨i + 1, hiS⟩ j)
-          (ofLex b)) ?_ ?_ hsncE
-      · intro b₁ b₂ h12
-        rcases b₁ with a₁ | u₁ <;> rcases b₂ with a₂ | u₂
-        · have h12' : em a₁ = em a₂ := h12
-          exact congrArg Sum.inl (hem h12')
-        · have h12' : em a₁ =
-              (L.pushforward (T.E.component j).subschemeι).originalIdx T.E ⟨i + 1, hiS⟩ j := h12
-          exact absurd ⟨a₁, h12'⟩ hjnot
-        · have h12' : em a₂ =
-              (L.pushforward (T.E.component j).subschemeι).originalIdx T.E ⟨i + 1, hiS⟩ j :=
-            h12.symm
-          exact absurd ⟨a₂, h12'⟩ hjnot
-        · cases u₁
-          cases u₂
-          rfl
-      · intro b
-        rcases b with a | u
-        · exact hcompm a
-        · exact component_originalIdx _ T.E ⟨i + 1, hiS⟩ j
-    -- regular stalks, the maximal contact and the nonvanishing of the current ideal at `g q'`
+    obtain ⟨m, w, hsnc'⟩ := exists_isSncAt_totalTransformSeq_erase_append
+      (L.pushforward (T.E.component j).subschemeι) T.E j ⟨i + 1, hiS⟩ hEi (g q')
     have hsmi : Smooth ((L.pushforward (T.E.component j).subschemeι).stageMap ⟨i + 1, hiS⟩ ≫
         (T.X.left ↘ Spec (CommRingCat.of k))) := IsSmooth.smooth_stageMap' hsm ⟨i + 1, hiS⟩
     have hsmi' : SmoothOfRelativeDimension n₀

@@ -163,7 +163,7 @@ theorem chainRunE_eq_self {N st' : MonomialState} {L : List (Finset (Finset ℕ)
         exact ⟨hSn hQ, by rw [himg Q (hSn hQ)]; exact hQ⟩
     have hne' : (D.nerve.filter fun Q => Q.image ρ ∈ N.choice r) ≠ ∅ := by
       rw [hfil]
-      exact Finset.nonempty_iff_ne_empty.mp hne
+      exact Finset.ne_empty_iff_nonempty.mpr hne
     rw [chainRunE_cons_of_ne_empty _ _ _ _ hne', hfil]
     congr 1
     refine ih _ _ ?_ ?_ ?_
@@ -468,7 +468,7 @@ theorem realizeAux_pullback_eraseEmpty (L : List (Finset (Finset ℕ))) :
           AnalyticManifold.BlowUpSequence.pullback_comp]
       · -- the SHARED step: both sides blow up the same centre
         have hne' : (Ψ.preimageFaces p (N.choice r)).Nonempty :=
-          Finset.nonempty_iff_ne_empty.mpr hemp
+          Finset.ne_empty_iff_nonempty.mp hemp
         have hfilne : (D.nerve.filter fun Q => Q.image p ∈ N.choice r) ≠ ∅ := hfil.trans_ne hemp
         have hS' : (Ψ.toState n m hVΨ).IsCenter (Ψ.preimageFaces p (N.choice r)) :=
           h.isCenter_preimageFaces hVΨ hV _ hS

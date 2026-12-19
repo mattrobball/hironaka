@@ -117,8 +117,8 @@ theorem Hom.ext_of_comp_quotientι {Z X : KLocallyRingedSpace.{u} K}
       ConcreteCategory.epi_of_surjective _
         (QuotientSpace.stalkMap_surjective X.toLocallyRingedSpace J (b₁ z))
     have hst : f₁.stalkMap z = f₂.stalkMap z := (cancel_epi _).mp hsz
-    refine (PresheafedSpace.stalkMap_germ_apply f₁.toHom U z hz s).symm.trans ?_
-    refine Eq.trans ?_ (PresheafedSpace.stalkMap_germ_apply f₂.toHom U z hz s)
+    refine (PresheafedSpace.stalkMap_germ_apply f₁.toHom U.unop z hz s).symm.trans ?_
+    refine Eq.trans ?_ (PresheafedSpace.stalkMap_germ_apply f₂.toHom U.unop z hz s)
     exact congrArg (fun ψ : (X.quotient J).toLocallyRingedSpace.presheaf.stalk (b₁ z) ⟶
       Z.toLocallyRingedSpace.presheaf.stalk z => ψ _) hst
   subst hc
@@ -494,9 +494,9 @@ theorem exists_isIso_restrictTo_of_inverse {X Y : KLocallyRingedSpace.{u} K} (φ
         hVU b.1 b.2⟩
   have hinvcont : Continuous invFun := by
     refine Continuous.subtype_mk ?_ _
-    exact continuous_subtype_val.comp
+    exact continuous_subtypeVal.comp
       ((restrictOpenIncl Y hTW₂ ≫ χ).1.base.hom.continuous.comp
-        (continuous_subtype_val.subtype_mk _))
+        (continuous_subtypeVal.subtype_mk _))
   have hleft : ∀ a : X.restrictOpen U, invFun (KLocallyRingedSpace.Hom.toFun
       (Hom.restrictTo φ U V hUV) a) = a := by
     intro a

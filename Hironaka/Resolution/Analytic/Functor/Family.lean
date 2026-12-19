@@ -64,7 +64,7 @@ def AnalyticMap.restrictMap {N M : AnalyticManifold.{u} 𝕜 E} (g : AnalyticMap
     have hval : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, E) ω
         ((Subtype.val : M.restrict V → M) ∘
           fun q : N.restrict U' => (⟨g q.1, h (Set.mem_image_of_mem g q.2)⟩ : M.restrict V)) p :=
-      (g.contMDiff.comp contMDiff_subtype_val).contMDiffAt
+      (g.contMDiff.comp contMDiff_subtypeVal).contMDiffAt
     exact (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff
       (P := ContDiffWithinAtProp 𝓘(𝕜, E) 𝓘(𝕜, E) ω) _ univ p).mp hval⟩
 
@@ -402,7 +402,8 @@ theorem finite_nonempty_pullback_inclusion {M : AnalyticManifold.{u} 𝕜 E} (T 
     (U : Opens M) (hfin : Finite {j // T.F.hyp j ≠ ∅}) :
     Finite {j // (T.pullback (M.inclusion U) (isLocalDiffeomorph_inclusion M U)).F.hyp j ≠ ∅} := by
   have hfin' : {j | T.F.hyp j ≠ ∅}.Finite := Set.finite_coe_iff.mp hfin
-  refine Set.finite_coe_iff.mpr (hfin'.subset ?_)
+  refine (Set.finite_coe_iff (s := {j | (T.pullback (M.inclusion U)
+    (isLocalDiffeomorph_inclusion M U)).F.hyp j ≠ ∅})).mpr (hfin'.subset ?_)
   intro j hj he
   exact hj (by change ⇑(M.inclusion U) ⁻¹' T.F.hyp j = ∅; rw [he, Set.preimage_empty])
 

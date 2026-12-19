@@ -88,9 +88,9 @@ theorem exists_disjoint_open_same_chart (s : Shrink.{u} (AdaptedChart ψ Y c)) (
     ⟨w, by change ‖_‖ < 1; rw [h1, norm_zero]; exact zero_lt_one, rfl⟩,
     ⟨w', by change ‖_‖ < 1; rw [h2, norm_zero]; exact zero_lt_one, rfl⟩, ?_⟩
   · exact (isOpenEmbedding_toGlued _).isOpenMap _
-      (isOpen_lt ((continuous_apply _).comp continuous_subtype_val).norm continuous_const)
+      (isOpen_lt ((continuous_apply _).comp continuous_subtypeVal).norm continuous_const)
   · exact (isOpenEmbedding_toGlued _).isOpenMap _
-      (isOpen_lt ((continuous_apply _).comp continuous_subtype_val).norm continuous_const)
+      (isOpen_lt ((continuous_apply _).comp continuous_subtypeVal).norm continuous_const)
   · rw [Set.disjoint_left]
     rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
     obtain ⟨hdom, hb'⟩ := toGlued_eq_iff.mp hab.symm
@@ -102,9 +102,9 @@ theorem exists_disjoint_open_same_chart (s : Shrink.{u} (AdaptedChart ψ Y c)) (
     have hb1 : ‖(b : Fin n → 𝕜) (pieceEmb (s, k) k)‖ < 1 := hb
     rw [hbk, norm_inv] at hb1
     have hpos : 0 < ‖(a : Fin n → 𝕜) (pieceEmb (s, k) k')‖ := norm_pos_iff.mpr hdom'.2
-    have hlt := mul_lt_one_of_nonneg_of_lt_one_left (norm_nonneg _) ha1 hb1.le
-    rw [mul_inv_cancel₀ hpos.ne'] at hlt
-    exact lt_irrefl _ hlt
+    have hgt : 1 < ‖(a : Fin n → 𝕜) (pieceEmb (s, k) k')‖ :=
+      (inv_lt_one₀ hpos).mp hb1
+    exact (lt_asymm hgt ha1)
 
 section Global
 

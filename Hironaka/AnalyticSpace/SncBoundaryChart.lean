@@ -148,7 +148,7 @@ theorem IsSncFamily.comap_ofRestrict {ι : Type u} {H : ι → ClosedSubspace X}
           ClosedSubspace (X.restrictOpen U)).support) = fun j => Subtype.val ⁻¹' (H j).support :=
       funext fun j => QuotientSpace.cosupport_comap _ (H j)
     rw [hsupp]
-    exact h.1.preimage_continuous continuous_subtype_val
+    exact h.1.preimage_continuous continuous_subtypeVal
   · have instS : IsLocalRing ((X.restrictOpen U).presheaf.stalk y) :=
       (X.restrictOpen U).toLocallyRingedSpace.isLocalRing y
     have hiso := KLocallyRingedSpace.isIso_ofRestrict_stalkMap X.toKLocallyRingedSpace U y

@@ -199,7 +199,7 @@ theorem isOpenMap_gluedCoverDesc : IsOpenMap (KLocallyRingedSpace.Hom.toFun
       obtain ⟨i, w, hw, rfl⟩ := Set.mem_iUnion.mp hy
       exact ⟨((coverData Y U).ι i).base w, hw, toFun_gluedCoverDesc_ιK Y U i w⟩
   rw [himage]
-  exact isOpen_iUnion fun i => (U i).2.isOpenMap_subtype_val _
+  exact isOpen_iUnion fun i => (U i).2.isOpenMap_subtypeVal _
     (hO.preimage ((coverData Y U).ι i).base.hom.continuous)
 
 theorem continuous_toFun_gluedCoverDesc : Continuous (KLocallyRingedSpace.Hom.toFun

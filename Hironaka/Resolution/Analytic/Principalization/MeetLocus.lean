@@ -49,7 +49,7 @@ theorem mem_meetLocus {m : ℕ} {x : M} :
 
 /-- A member through a point is nonempty. -/
 theorem hyp_ne_empty_of_mem {j : F.ι} {x : M} (hx : x ∈ F.hyp j) : F.hyp j ≠ ∅ :=
-  nonempty_iff_ne_empty.mp ⟨x, hx⟩
+  ne_empty_iff_nonempty.mpr ⟨x, hx⟩
 
 variable (F)
 

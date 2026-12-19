@@ -108,7 +108,7 @@ theorem mem_nhd' (i j k : D.J) (v : X.restrictOpen (D.U i ⊓ D.U j ⊓ D.U k)) 
 /-! ### The closed constraint sets -/
 
 /-- The boundary of the graph of the transition `φ_ij`. -/
-def pairBoundary (i j : D.J) : Set ((D.C i).Y × (D.C j).Y) :=
+noncomputable def pairBoundary (i j : D.J) : Set ((D.C i).Y × (D.C j).Y) :=
   closure (D.P i j).graph \ (D.P i j).graph
 
 theorem isClosed_pairBoundary (i j : D.J) : IsClosed (D.pairBoundary i j) :=
@@ -191,7 +191,7 @@ theorem disjoint_closure_tripleSet_real (i j k : D.J) :
 /-! ### The compact cores and the relevant indices -/
 
 /-- The compact core `f_i(closure V_i)` of the piece `Y_i`. -/
-def core (i : D.J) : Set (D.C i).Y :=
+noncomputable def core (i : D.J) : Set (D.C i).Y :=
   KLocallyRingedSpace.Hom.toFun (D.C i).f '' {u : X.restrictOpen (D.U i) | u.1 ∈ closure
       (D.V i : Set X)}
 

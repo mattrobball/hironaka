@@ -95,7 +95,7 @@ def _root_.AnalyticManifold.restrictTopDiffeomorph
   invFun := fun x => ⟨x, trivial⟩
   left_inv := fun _ => rfl
   right_inv := fun _ => rfl
-  contMDiff_toFun := contMDiff_subtype_val
+  contMDiff_toFun := contMDiff_subtypeVal
   contMDiff_invFun := fun x =>
     (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff
       (fun x : M => (⟨x, trivial⟩ : (⊤ : Opens M))) Set.univ x).mp (contMDiff_id x)

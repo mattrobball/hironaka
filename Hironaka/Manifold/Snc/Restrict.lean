@@ -96,13 +96,13 @@ theorem isSnc_restrict (hF : F.IsSnc ψ) (hH : IsClosedSubmanifold ψ H 1)
     letI := hH.chartedSpace
     (F.restrict H).IsSnc (ContinuousLinearEquiv.refl 𝕜 (Fin (n - 1) → 𝕜)) := by
   let _i := hH.chartedSpace
-  refine ⟨fun j => ⟨(hF.1 j).isClosed.preimage continuous_subtype_val, fun x hx => ?_⟩, ?_, ?_⟩
+  refine ⟨fun j => ⟨(hF.1 j).isClosed.preimage continuous_subtypeVal, fun x hx => ?_⟩, ?_, ?_⟩
   · obtain ⟨φ, σ, cidx, hφ, hc⟩ := hsnc x.1 x.2
     have hsc := hc.restrict_isSncChartAt hH hφ x.2 (hne x.1 x.2)
     refine ⟨hφ.chartOn x.2, singleEmb (complEquiv σ ⟨cidx ⟨j, hx⟩,
       hc.notMem_range_of_frequently hφ ⟨j, hx⟩ (hne x.1 x.2 j hx)⟩), hc.2.1, ?_⟩
     exact isAdaptedChart_singleIdx hsc.1 fun y hy => hsc.mem_iff ⟨j, hx⟩ hy
-  · exact hF.2.1.preimage_continuous continuous_subtype_val
+  · exact hF.2.1.preimage_continuous continuous_subtypeVal
   · intro x
     obtain ⟨φ, σ, cidx, hφ, hc⟩ := hsnc x.1 x.2
     exact ⟨hφ.chartOn x.2, _, hc.restrict_isSncChartAt hH hφ x.2 (hne x.1 x.2)⟩

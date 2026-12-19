@@ -128,19 +128,19 @@ the saturation stalk of `I` at `q` transported along the stalk isomorphism of th
 theorem saturationStalk_restrict (hY : IsClosedSubmanifold ψ Y c) (h : IsBlowUp ψ Y c π)
     (I : IdealSheaf (structureSheaf 𝕜 E M)) (q : U') :
     saturationStalk (hY.preimage_val U) (IsBlowUp.restrictOpens' hU' hπ' hY h)
-        (I.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E)))) q =
-      Ideal.map (germMap (Subtype.val : U' → M') (contMDiff_subtype_val (I := 𝓘(𝕜, E))) q)
+        (I.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E)))) q =
+      Ideal.map (germMap (Subtype.val : U' → M') (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) q)
         (saturationStalk hY h I q.1) := by
-  have e1 : (I.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E)))).pullback _
+  have e1 : (I.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E)))).pullback _
       (IsBlowUp.restrictOpens' hU' hπ' hY h).contMDiff =
       (I.pullback π h.contMDiff).pullback (Subtype.val : U' → M')
-        (contMDiff_subtype_val (I := 𝓘(𝕜, E))) := by
+        (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) := by
     rw [IdealSheaf.pullback_pullback, IdealSheaf.pullback_pullback]
     exact IdealSheaf.pullback_congr I _ _ (funext hπ')
   have e2 : (hY.preimage_val U).idealSheaf.pullback _ (IsBlowUp.restrictOpens' hU' hπ' hY
       h).contMDiff =
       (hY.idealSheaf.pullback π h.contMDiff).pullback (Subtype.val : U' → M')
-        (contMDiff_subtype_val (I := 𝓘(𝕜, E))) := by
+        (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) := by
     rw [hY.idealSheaf_preimage_val U (hY.preimage_val U), IdealSheaf.pullback_pullback,
       IdealSheaf.pullback_pullback]
     exact IdealSheaf.pullback_congr _ _ _ (funext hπ')

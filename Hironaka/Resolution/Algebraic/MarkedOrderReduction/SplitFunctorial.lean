@@ -111,7 +111,7 @@ theorem nonmonomialPart_comap_of_flat [CharZero k] [CharZero L] :
   have hsplit : (T.E.comap p).monomial (fun η => ((T.I.comap p).ord η).toNat) *
       (nonmonomialPart T.I T.E).comap p = T.I.comap p := by
     rw [← monomialPart_eq_monomial, monomialPart_comap_of_flat T p hsnc',
-        ← Scheme.IdealSheafData.comap_mul,
+        ← Scheme.IdealSheafData.hironaka_comap_mul,
       Snc.monomialPart_mul_nonmonomialPart (T.X.left ↘ Spec (.of k)) T.E T.isSnc T.I]
   have hN0 : ∀ i : (T.E.comap p).ι, ∀ η' ∈ ((T.E.comap p).component i).support.genericPoints,
       ((nonmonomialPart T.I T.E).comap p).ord η' = 0 := by

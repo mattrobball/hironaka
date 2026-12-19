@@ -370,6 +370,69 @@ theorem isClosed_trivialLocus {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (n : ℕ
 
 end Along
 
+/-- Positivity of the constant orders of the factors on the centers of a smooth sequence over an
+open `g : Y ⟶ X` whose centers lie over the common support of the `J_j`, where `∏_j J_j` has order
+at most `d` while the product of the transforms has order `d` on the centers: the orders at a point
+of a center sum to `d`, and each is at most the order of the factor at the image, which is `≥ 1`. -/
+private theorem pos_of_ord_weakTransformSeq_eq_on_center {k : Type u} [Field k] [CharZero k]
+    {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k)) (N : ℕ) [SmoothOfRelativeDimension N f]
+    (g : Y ⟶ X) [IsOpenImmersion g] [SmoothOfRelativeDimension N (g ≫ f)]
+    (S : BlowUpSequence Y) (hsm : S.IsSmooth (g ≫ f))
+    (hirr : ∀ i : Fin S.length, IrreducibleSpace (S.center i).subscheme)
+    {e : ℕ} (J : Fin e → X.IdealSheafData) (d : ℕ)
+    (hle : ∀ x, (∀ j, x ∈ (J j).support) → (∏ j, J j).ord x ≤ d)
+    (hcen : ∀ (j : ℕ) (hj : j < S.length), ∀ y ∈ (S.center ⟨j, hj⟩).support,
+      (S.weakTransformSeq (∏ l, (J l).comap g) ⟨j, Nat.lt_succ_of_lt hj⟩).ord y = d)
+    (hconst : ∀ (j : ℕ) (hj : j < S.length) (l : Fin e), ∃ c : ℕ,
+      ∀ y ∈ (S.center ⟨j, hj⟩).support,
+        (S.weakTransformSeq ((J l).comap g) ⟨j, Nat.lt_succ_of_lt hj⟩).ord y = c)
+    (hcent : ∀ (i : Fin S.length) (y : S.stage i.castSucc), y ∈ (S.center i).support →
+      ∀ l, g (S.stageMap i.castSucc y) ∈ (J l).support)
+    (j : ℕ) (hj : j < S.length) (l : Fin e) (c : ℕ)
+    (hc : ∀ y ∈ (S.center ⟨j, hj⟩).support,
+      (S.weakTransformSeq ((J l).comap g) ⟨j, Nat.lt_succ_of_lt hj⟩).ord y = c) : 0 < c := by
+  have hP := weakTransformSeq_prod_of_forall_ord_eq (g ≫ f) N S hsm hirr
+    (fun l => (J l).comap g) d hcen
+  have := hirr ⟨j, hj⟩
+  obtain ⟨p⟩ := (inferInstance : Nonempty (S.center ⟨j, hj⟩).subscheme)
+  have hy : (S.center ⟨j, hj⟩).subschemeι p ∈
+      (S.center ⟨j, hj⟩).support := by
+    rw [← SetLike.mem_coe, ← Scheme.IdealSheafData.range_subschemeι]
+    exact Set.mem_range_self p
+  have hst : SmoothOfRelativeDimension N
+      (S.stageMap ⟨j, Nat.lt_succ_of_lt hj⟩ ≫ (g ≫ f)) :=
+    IsSmooth.smoothOfRelativeDimension_stageMap (n := N) hsm _
+  have hsum : ∑ l', (S.weakTransformSeq ((J l').comap g)
+      ⟨j, Nat.lt_succ_of_lt hj⟩).ord ((S.center ⟨j, hj⟩).subschemeι p) = d := by
+    rw [← ord_prod_of_smooth (S.stageMap ⟨j, Nat.lt_succ_of_lt hj⟩ ≫ (g ≫ f))
+      N Finset.univ, ← hP ⟨j, Nat.lt_succ_of_lt hj⟩]
+    exact hcen j hj _ hy
+  have hmono : ∀ l', (S.weakTransformSeq ((J l').comap g)
+      ⟨j, Nat.lt_succ_of_lt hj⟩).ord ((S.center ⟨j, hj⟩).subschemeι p) ≤
+      (J l').ord (g (S.stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
+        ((S.center ⟨j, hj⟩).subschemeι p))) := fun l' => by
+    have h1 := ord_weakTransformSeq_le_ord_stageMap (g ≫ f) N S hsm
+      ((J l').comap g) (fun j'' hj'' => hconst j'' hj'' l') ⟨j, Nat.lt_succ_of_lt hj⟩
+      ((S.center ⟨j, hj⟩).subschemeι p)
+    rwa [Scheme.IdealSheafData.ord_comap_of_isOpenImmersion] at h1
+  have hqC := hcent ⟨j, hj⟩ _ hy
+  have hsumq : ∑ l', (J l').ord (g (S.stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
+      ((S.center ⟨j, hj⟩).subschemeι p))) ≤ d := by
+    rw [← ord_prod_of_smooth f N Finset.univ]
+    exact hle _ hqC
+  by_contra hc0
+  have h0 : (S.weakTransformSeq ((J l).comap g)
+      ⟨j, Nat.lt_succ_of_lt hj⟩).ord ((S.center ⟨j, hj⟩).subschemeι p) = 0 := by
+    rw [hc _ hy, Nat.eq_zero_of_not_pos hc0, Nat.cast_zero]
+  have h1 : 1 ≤ (J l).ord (g (S.stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
+      ((S.center ⟨j, hj⟩).subschemeι p))) :=
+    Order.one_le_iff_ne_zero.mpr fun h =>
+      (Scheme.IdealSheafData.ord_eq_zero_iff _ _).mp h (hqC l)
+  have := sum_add_one_le_sum _ _ hmono l h0 h1
+  rw [hsum] at this
+  exact absurd ((ENat.add_one_le_iff (ENat.natCast_ne_top d)).mp (this.trans hsumq))
+    (lt_irrefl _)
+
 /-! ### One round of Hironaka's argument -/
 
 section Round
@@ -537,49 +600,8 @@ theorem exists_round {e : ℕ} (J : Fin e → X.IdealSheafData) (hJ : ∀ j, IsN
     weakTransformSeq_pullback_of_isOpenImmersion f N U.ι S₁ hCR hsm₁ (J l) (hpt l) i
   -- positivity of the constants: the orders at a point of the center sum to `d`, each is at most
   -- the order of the factor at the image in `T ∖ S`, where every factor has order `≥ 1`
-  have hpos : ∀ (j : ℕ) (hj : j < (S₁.pullback U.ι).length) (l : Fin e) (c : ℕ),
-      (∀ y ∈ ((S₁.pullback U.ι).center ⟨j, hj⟩).support,
-        ((S₁.pullback U.ι).weakTransformSeq ((J l).comap U.ι)
-          ⟨j, Nat.lt_succ_of_lt hj⟩).ord y = c) → 0 < c := fun j hj l c hc => by
-    have := (hirr' ⟨j, hj⟩).2
-    obtain ⟨p⟩ := (inferInstance : Nonempty ((S₁.pullback U.ι).center ⟨j, hj⟩).subscheme)
-    have hy : ((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p ∈
-        ((S₁.pullback U.ι).center ⟨j, hj⟩).support := by
-      rw [← SetLike.mem_coe, ← Scheme.IdealSheafData.range_subschemeι]
-      exact Set.mem_range_self p
-    have hst : SmoothOfRelativeDimension N
-        ((S₁.pullback U.ι).stageMap ⟨j, Nat.lt_succ_of_lt hj⟩ ≫ (U.ι ≫ f)) :=
-      IsSmooth.smoothOfRelativeDimension_stageMap (n := N) hsm' _
-    have hsum : ∑ l', ((S₁.pullback U.ι).weakTransformSeq ((J l').comap U.ι)
-        ⟨j, Nat.lt_succ_of_lt hj⟩).ord (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p) = d := by
-      rw [← ord_prod_of_smooth ((S₁.pullback U.ι).stageMap ⟨j, Nat.lt_succ_of_lt hj⟩ ≫ (U.ι ≫ f))
-        N Finset.univ, ← hP ⟨j, Nat.lt_succ_of_lt hj⟩]
-      exact hcen j hj _ hy
-    have hmono : ∀ l', ((S₁.pullback U.ι).weakTransformSeq ((J l').comap U.ι)
-        ⟨j, Nat.lt_succ_of_lt hj⟩).ord (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p) ≤
-        (J l').ord (U.ι ((S₁.pullback U.ι).stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
-          (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p))) := fun l' => by
-      have h1 := ord_weakTransformSeq_le_ord_stageMap (U.ι ≫ f) N (S₁.pullback U.ι) hsm'
-        ((J l').comap U.ι) (fun j'' hj'' => hconst j'' hj'' l') ⟨j, Nat.lt_succ_of_lt hj⟩
-        (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p)
-      rwa [Scheme.IdealSheafData.ord_comap_of_isOpenImmersion] at h1
-    have hqC := hcent ⟨j, hj⟩ _ hy
-    have hsumq : ∑ l', (J l').ord (U.ι ((S₁.pullback U.ι).stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
-        (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p))) ≤ d := by
-      rw [← ord_prod_of_smooth f N Finset.univ]
-      exact hle _ hqC.2
-    by_contra hc0
-    have h0 : ((S₁.pullback U.ι).weakTransformSeq ((J l).comap U.ι)
-        ⟨j, Nat.lt_succ_of_lt hj⟩).ord (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p) = 0 := by
-      rw [hc _ hy, Nat.eq_zero_of_not_pos hc0, Nat.cast_zero]
-    have h1 : 1 ≤ (J l).ord (U.ι ((S₁.pullback U.ι).stageMap ⟨j, Nat.lt_succ_of_lt hj⟩
-        (((S₁.pullback U.ι).center ⟨j, hj⟩).subschemeι p))) :=
-      Order.one_le_iff_ne_zero.mpr fun h =>
-        (Scheme.IdealSheafData.ord_eq_zero_iff _ _).mp h (hqC.2 l)
-    have := sum_add_one_le_sum _ _ hmono l h0 h1
-    rw [hsum] at this
-    exact absurd ((ENat.add_one_le_iff (ENat.natCast_ne_top d)).mp (this.trans hsumq))
-      (lt_irrefl _)
+  have hpos := pos_of_ord_weakTransformSeq_eq_on_center f N U.ι (S₁.pullback U.ι) hsm'
+    (fun i => (hirr' i).2) J d hle hcen hconst fun i y hy => (hcent i y hy).2
   -- condition (1) on `X`
   have hclause1 : ∀ (i : Fin S₁.length) (j : Fin e), ∃ c : ℕ, 0 < c ∧
       ∀ y ∈ (S₁.center i).support, (S₁.weakTransformSeq (J j) i.castSucc).ord y = c := by

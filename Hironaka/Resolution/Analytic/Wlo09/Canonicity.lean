@@ -149,7 +149,7 @@ theorem resolveSeqOnAlong_eq_of_succ (c₁ c₂ : ResolveChain T U) (hD : c₁.D
   have hΩZ : ∀ k, k ≤ m → IsCompact (closure (ΩZ k : Set X)) := fun k hk =>
     isCompact_closure_preimage_val_of_closure_subset (c₂.isCompact_closure k hk) (hcl k hk)
   have hΩZsub : ∀ k, k < m → closure (ΩZ k : Set X) ⊆ ΩZ (k + 1) := fun k hk =>
-    (continuous_subtype_val.closure_preimage_subset _).trans
+    (continuous_subtypeVal.closure_preimage_subset _).trans
       (Set.preimage_mono (c₂.closure_subset k hk))
   have hΩZle : ∀ k, k < m → ΩZ k ≤ c₁.trace k := fun k hk _ hx => hW k hk.le hx
   have hZord : ∀ x ∈ ΩZ m, cur.I.ord x ≤ (m : ℕ∞) := fun x hx =>
@@ -160,7 +160,7 @@ theorem resolveSeqOnAlong_eq_of_succ (c₁ c₂ : ResolveChain T U) (hD : c₁.D
     exact c₂.le_zero y.2
   have hclosure : closure (Set.range ι) ⊆ ΩZ m := by
     rw [hιdef, range_restrictLE]
-    exact (continuous_subtype_val.closure_preimage_subset _).trans (Set.preimage_mono
+    exact (continuous_subtypeVal.closure_preimage_subset _).trans (Set.preimage_mono
       ((closure_mono c₂.le_zero).trans (c₂.closure_subset_of_lt h1' le_rfl)))
   have hrZ : Set.range ι ⊆ ΩZ m := by
     rintro _ ⟨y, rfl⟩
@@ -174,11 +174,11 @@ theorem resolveSeqOnAlong_eq_of_succ (c₁ c₂ : ResolveChain T U) (hD : c₁.D
     HypersurfaceFamily.finite_nonempty_comap cur.F _ c₁.outerTriple_finite
   have hΩZ' : ∀ k, k < m → IsCompact (closure (traceOn (ΩZ m) (ΩZ k) : Set (X.restrict (ΩZ m)))) :=
     fun k hk => isCompact_closure_preimage_val_of_closure_subset (hΩZ k hk.le)
-      ((continuous_subtype_val.closure_preimage_subset _).trans
+      ((continuous_subtypeVal.closure_preimage_subset _).trans
         (Set.preimage_mono (c₂.closure_subset_of_lt hk le_rfl)))
   have hΩZsub' : ∀ k, k + 1 < m →
       closure (traceOn (ΩZ m) (ΩZ k) : Set (X.restrict (ΩZ m))) ⊆ traceOn (ΩZ m) (ΩZ (k + 1)) :=
-    fun k hk => (continuous_subtype_val.closure_preimage_subset _).trans
+    fun k hk => (continuous_subtypeVal.closure_preimage_subset _).trans
       (Set.preimage_mono (hΩZsub k (Nat.lt_of_succ_lt hk)))
   have hrangeZ' : Set.range (AnalyticMap.corestrict ι (ΩZ m) hrZ) ⊆ traceOn (ΩZ m) (ΩZ 0) := by
     rintro _ ⟨y, rfl⟩

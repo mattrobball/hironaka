@@ -83,7 +83,9 @@ complement is the union of the components inside `V(Y)`. -/
 noncomputable def componentsOutside (Y : X.IdealSheafData) : Closeds X :=
   ⟨⋃₀ {C | C ∈ irreducibleComponents X ∧ ¬ C ⊆ (Y.support : Set X)}, by
     rw [Set.sUnion_eq_biUnion]
-    exact (NoetherianSpace.finite_irreducibleComponents.subset fun C hC => hC.1).isClosed_biUnion
+    exact (NoetherianSpace.finite_irreducibleComponents.subset
+      (t := {C | C ∈ irreducibleComponents X ∧ ¬ C ⊆ (Y.support : Set X)})
+      fun C hC => hC.1).isClosed_biUnion
       fun C hC => isClosed_of_mem_irreducibleComponents C hC.1⟩
 
 theorem mem_componentsOutside_iff (Y : X.IdealSheafData) (x : X) :
@@ -233,13 +235,13 @@ theorem EDFunctor_seq_of_pos [NoetherianSpace X]
     (EDFunctor k).seq X Y =
       BED (⟨.of X, hX, coreIdeal Y, isNonzeroEverywhere_coreIdeal Y, DivisorFamily.empty X,
         isSnc_empty_of_smooth (X ↘ Spec (CommRingCat.of k))⟩ : Triple k) :=
-  dif_pos hX
+  dite_eq_left hX
 
 /-- Off the equidimensional schemes the functor assigns the empty succession. -/
 theorem EDFunctor_seq_of_neg
     (hX : ¬ ∃ n : ℕ, SmoothOfRelativeDimension n (X ↘ Spec (CommRingCat.of k))) :
     (EDFunctor k).seq X Y = BlowUpSequence.nil X :=
-  dif_neg hX
+  dite_eq_right hX
 
 /-- The inputs of the sources: for `Y` reduced and nonzero everywhere on the equidimensional `X`,
 the functor is `BED ⟨X, hX, Y, hY, ∅, _⟩` on the nose. -/

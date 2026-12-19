@@ -79,7 +79,7 @@ theorem pow_markedTransform_le :
     I.markedTransform D m ^ s ≤ (I ^ s).markedTransform D (m * s) := by
   change ((I.comap D.blowUpπ).colon (D.exceptionalDivisor ^ m)) ^ s ≤
     ((I ^ s).comap D.blowUpπ).colon (D.exceptionalDivisor ^ (m * s))
-  rw [Scheme.IdealSheafData.le_colon_iff_mul_le, comap_pow, pow_mul, ← mul_pow]
+  rw [Scheme.IdealSheafData.le_colon_iff_mul_le, hironaka_comap_pow, pow_mul, ← mul_pow]
   exact pow_le_pow_left₀ bot_le (colon_mul_le _ _) s
 
 /-- When `F^m ∣ π^* I` (Kollár's `m ≤ ord_D I`, under which [Kol07, Definition 60] defines
@@ -92,7 +92,7 @@ theorem markedTransform_pow (h : D.exceptionalDivisor ^ m ∣ I.comap D.blowUpπ
   change ((I ^ s).comap D.blowUpπ).colon (D.exceptionalDivisor ^ (m * s)) =
     ((I.comap D.blowUpπ).colon (D.exceptionalDivisor ^ m)) ^ s
   refine colon_pow_eq_of_mul_eq (I := (I ^ s).comap D.blowUpπ) hF (m * s) _ ?_
-  rw [comap_pow, pow_mul, ← mul_pow, pow_mul_colon_of_dvd _ _ m h]
+  rw [hironaka_comap_pow, pow_mul, ← mul_pow, pow_mul_colon_of_dvd _ _ m h]
 
 /-- "Since `I^s ⊂ J`, we know that `I_{r−1}^s ⊂ J_{r−1}`" (the proof of the converse in
 [Kol07, Theorem 100]): by induction on the sequence, the step being the one-blow-up inclusion

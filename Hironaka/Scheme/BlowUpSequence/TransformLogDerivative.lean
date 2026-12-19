@@ -164,6 +164,16 @@ theorem stalkIdeal_markedTransform_logDerivative_le_of_notMem {m : ℕ} (q : Z.b
   rw [hhom] at h
   exact le_of_eq h
 
+/-- Transport of a factorization `φ(L) = (φ x)ᵐ T` along a ring map `ψ` with `ψ ∘ φ = π`:
+`π(L) = (π x)ᵐ ψ(T)`. -/
+private lemma map_eq_span_pow_mul_map_of_comp_eq {A R B : Type*} [CommRing A] [CommRing R]
+    [CommRing B] (φ : A →+* R) (ψ : R →+* B) {π : A →+* B} (hψφ : ψ.comp φ = π) (L : Ideal A)
+    (x : A) (m : ℕ) (T : Ideal R) (h : Ideal.span {φ x} ^ m * T = L.map φ) :
+    L.map π = Ideal.span {π x ^ m} * T.map ψ := by
+  subst hψφ
+  rw [← Ideal.map_map, ← h, Ideal.map_mul, Ideal.map_pow, Ideal.map_span, Set.image_singleton,
+    Ideal.span_singleton_pow, RingHom.comp_apply]
+
 include n in
 /-- Over the center, through the chart description of the stalk at `q`: the chart-level inclusion
 `transformIdeal_logDerivative_le`, localized at the prime `𝔮` of the fibre and transported along
@@ -235,8 +245,8 @@ theorem stalkIdeal_markedTransform_logDerivative_le_of_mem [CharZero k]
   have hS1 : (S.strictTransform Z).stalkIdeal q =
       (⨆ i : ℕ, ((S.stalkIdeal (Z.blowUpπ q)).map
         (algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ))).colon
-          ((Ideal.span {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
-              (y ρ)} ^ i :
+          ((Ideal.span (singleton <| algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
+              (y ρ)) ^ i :
             Ideal (chartRing y ρ)) : Set (chartRing y ρ))).map
         (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) := by
     have hK : Z.exceptionalDivisor.IsInvertible := blowUp.isInvertible_comap_π Z
@@ -253,8 +263,8 @@ theorem stalkIdeal_markedTransform_logDerivative_le_of_mem [CharZero k]
       rw [stalkIdeal_saturate_of_isInvertible _ hK, stalkIdeal_comap, hF]
     rw [step1, Ideal.map_iSup]
     refine iSup_congr fun i => ?_
-    have hfg : (Ideal.span {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
-        (y ρ)} ^ i
+    have hfg : (Ideal.span (singleton <| algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
+        (y ρ)) ^ i
         : Ideal (chartRing y ρ)).FG := by
       rw [Ideal.span_singleton_pow]
       exact Submodule.fg_span_singleton _
@@ -285,43 +295,7 @@ theorem stalkIdeal_markedTransform_logDerivative_le_of_mem [CharZero k]
       Ideal.span {Z.blowUpπ.stalkMap q (y ρ) ^ m} *
         (transformIdeal y ρ L m).map
           (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-    calc L.map (Z.blowUpπ.stalkMap q).hom
-        = L.map ((algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)).comp
-              (algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ))) :=
-          (congrArg (fun g => Ideal.map g L) hψφ).symm
-      _ = (L.map (algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ))).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-          (Ideal.map_map _ _).symm
-      _ = (Ideal.span {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
-          (y ρ)} ^ m *
-            transformIdeal y ρ L m).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-          congrArg (Ideal.map _) (span_pow_mul_transformIdeal y ρ hD).symm
-      _ = (Ideal.span {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
-          (y ρ) ^ m} *
-            transformIdeal y ρ L m).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) := by
-          rw [Ideal.span_singleton_pow]
-      _ = (Ideal.span
-            {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ) (y ρ) ^ m}).map
-            (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) *
-            (transformIdeal y ρ L m).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-                  Ideal.map_mul _ _ _
-      _ = Ideal.span (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q) ''
-            {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ) (y ρ) ^ m}) *
-            (transformIdeal y ρ L m).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-          congrArg (· * _) (Ideal.map_span _ _)
-      _ = Ideal.span {algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)
-            (algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ) (y ρ) ^ m)} *
-            (transformIdeal y ρ L m).map
-              (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)) :=
-          congrArg (fun S : Set (Z.blowUp.presheaf.stalk q) => Ideal.span S * _)
-            (Set.image_singleton
-                (f := algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)))
-      _ = _ := congrArg (fun z : Z.blowUp.presheaf.stalk q => Ideal.span {z} * _)
-            ((map_pow _ _ m).trans (congrArg (· ^ m) hψy))
+    map_eq_span_pow_mul_map_of_comp_eq _ _ hψφ L (y ρ) m _ (span_pow_mul_transformIdeal y ρ hD)
   have hmem := (congrArg (fun J : Ideal (Z.blowUp.presheaf.stalk q) =>
     t * Z.blowUpπ.stalkMap q (y ρ) ^ m ∈ J) hideal).mp h1
   obtain ⟨w, hw, hwt⟩ := Ideal.mem_span_singleton_mul.mp hmem
@@ -338,8 +312,8 @@ theorem stalkIdeal_markedTransform_logDerivative_le_of_mem [CharZero k]
       Ideal.logDerivative k
         ((⨆ i : ℕ, ((S.stalkIdeal (Z.blowUpπ q)).map
           (algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ))).colon
-            ((Ideal.span {algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
-                (y ρ)} ^ i :
+            ((Ideal.span (singleton <| algebraMap (X.presheaf.stalk (Z.blowUpπ q)) (chartRing y ρ)
+                (y ρ)) ^ i :
               Ideal (chartRing y ρ)) : Set (chartRing y ρ))).map
           (algebraMap (chartRing y ρ) (Z.blowUp.presheaf.stalk q)))
         ((transformIdeal y ρ (I.stalkIdeal (Z.blowUpπ q)) (m + 1)).map

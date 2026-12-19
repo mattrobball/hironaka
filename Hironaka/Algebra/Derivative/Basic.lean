@@ -215,8 +215,8 @@ theorem derivative_span_eq_of_span {ι : Type*} (der : ι → Derivation k A A)
         obtain ⟨i, rfl⟩ := hδ'
         exact Ideal.subset_span (Or.inr (Set.mem_iUnion.mpr ⟨i, ⟨s, hs, rfl⟩⟩))
       | zero => simp
-      | add δ₁ δ₂ _ _ h1 h2 => rw [Derivation.add_apply]; exact Ideal.add_mem _ h1 h2
-      | smul a δ' _ h' => rw [Derivation.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h'
+      | add δ₁ δ₂ _ _ h1 h2 => rw [_root_.add_apply]; exact Ideal.add_mem _ h1 h2
+      | smul a δ' _ h' => rw [_root_.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h'
     induction hf using Submodule.span_induction with
     | mem s hs => exact hδS s hs
     | zero => simp

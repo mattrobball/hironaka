@@ -69,7 +69,7 @@ theorem isOpen_coverSet (i : D.J) :
     · rintro ⟨u, hu, rfl⟩
       exact ⟨u.2, hu⟩
   rw [h]
-  exact (D.U i).isOpen.isOpenMap_subtype_val _
+  exact (D.U i).isOpen.isOpenMap_subtypeVal _
     ((S.A i).isOpen.preimage (D.C i).f.1.base.hom.continuous)
 
 /-- The open `U'_i = {x ∈ U_i | f_i x ∈ A_i}`. -/

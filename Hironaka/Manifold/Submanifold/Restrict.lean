@@ -65,7 +65,7 @@ theorem IsClosedSubmanifold.contMDiff_val (hY : IsClosedSubmanifold ψ Y c) :
 
 /-- The restriction of germs of functions along the inclusion `Y → M`. -/
 def germRestrict (Y : Set M) (a : Y) : (𝓝 (a : M)).Germ 𝕜 →+* (𝓝 a).Germ 𝕜 :=
-  germCompRingHom (Subtype.val : Y → M) continuous_subtype_val.continuousAt
+  germCompRingHom (Subtype.val : Y → M) continuous_subtypeVal.continuousAt
 
 /-- `germRestrict` sends the germ of `f` at `a` to the germ of `f ∘ Subtype.val` (unfolding
 lemma). -/
@@ -82,7 +82,7 @@ theorem IsClosedSubmanifold.germRestrict_mem_range (hY : IsClosedSubmanifold ψ 
   obtain ⟨U, hU, f, rfl⟩ := (structureSheaf 𝕜 E M).presheaf.exists_germ_eq s
   rw [stalkToGerm_structureSheaf_germ, germRestrict_coe]
   refine (mem_range_stalkToGerm_iff _ _ _ _ _).mpr ⟨_, rfl,
-    ⟨Subtype.val ⁻¹' (U : Set M), U.2.preimage continuous_subtype_val⟩, hU, ?_⟩
+    ⟨Subtype.val ⁻¹' (U : Set M), U.2.preimage continuous_subtypeVal⟩, hU, ?_⟩
   exact (contMDiffOn_extendBy0 𝓘(𝕜, E) ω M f).comp hY.contMDiff_val.contMDiffOn fun _ hy => hy
 
 /-- `𝒪_{Y,a}` is isomorphic to the ring of germs of analytic functions on `Y` at `a`, the range of

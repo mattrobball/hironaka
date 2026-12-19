@@ -16,9 +16,9 @@ A derivation `D` of a commutative ring `R` lowers the powers of any ideal by one
 `n`, a map `R/Iⁿ⁺¹ → R/Iⁿ`, and these maps are compatible with the transition maps of the
 inverse system defining the `I`-adic completion `R̂ = AdicCompletion I R`; assembling them gives
 a derivation `D̂` of `R̂` with `D̂ ∘ ι = ι ∘ D` for the canonical map `ι : R → R̂`
-(`Derivation.adicCompletion`, `Derivation.adicCompletion_of`).  This is the completion of a
-derivation behind Kollár's identity `D(Î) = D(I)^` [Kol07, Lemma 74(5)], needed for the
-coordinate derivations `∂ᵢ` of a regular local ring; it needs no hypothesis on `D`, `I`
+(`Derivation.hironakaAdicCompletion`, `Derivation.hironakaAdicCompletion_of`).  This is the
+completion of a derivation behind Kollár's identity `D(Î) = D(I)^` [Kol07, Lemma 74(5)], needed
+for the coordinate derivations `∂ᵢ` of a regular local ring; it needs no hypothesis on `D`, `I`
 or `R`, so it is stated for an arbitrary derivation over an arbitrary base ring `k`.
 
 ## Conventions
@@ -97,7 +97,8 @@ theorem adicCompletionFun_val (x : AdicCompletion I R) (n : ℕ) :
 
 /-- The extension of a derivation `D` of `R` to the `I`-adic completion `R̂`, computed level by
 level from `D(Iⁿ⁺¹) ⊆ Iⁿ`: the completed derivation of [Kol07, Lemma 74(5)]. -/
-noncomputable def adicCompletion : Derivation k (AdicCompletion I R) (AdicCompletion I R) where
+noncomputable def hironakaAdicCompletion :
+    Derivation k (AdicCompletion I R) (AdicCompletion I R) where
   toFun := D.adicCompletionFun I
   map_add' x y := by
     apply AdicCompletion.ext
@@ -149,12 +150,12 @@ noncomputable def adicCompletion : Derivation k (AdicCompletion I R) (AdicComple
 
 @[simp]
 theorem adicCompletion_val (x : AdicCompletion I R) (n : ℕ) :
-    (D.adicCompletion I x).val n = D.adicLevel I n (x.val (n + 1)) :=
+    (D.hironakaAdicCompletion I x).val n = D.adicLevel I n (x.val (n + 1)) :=
   rfl
 
 /-- The extended derivation restricts to `D` along the canonical map `R → R̂`. -/
-theorem adicCompletion_of (f : R) :
-    D.adicCompletion I (AdicCompletion.of I R f) = AdicCompletion.of I R (D f) := by
+theorem hironakaAdicCompletion_of (f : R) :
+    D.hironakaAdicCompletion I (AdicCompletion.of I R f) = AdicCompletion.of I R (D f) := by
   apply AdicCompletion.ext
   intro n
   rw [adicCompletion_val, AdicCompletion.of_apply, AdicCompletion.of_apply, Submodule.mkQ_apply,
@@ -162,9 +163,9 @@ theorem adicCompletion_of (f : R) :
 
 /-- `D̂ ∘ ι = ι ∘ D` for the algebra map `ι : R → R̂`. -/
 theorem adicCompletion_algebraMap (f : R) :
-    D.adicCompletion I (algebraMap R (AdicCompletion I R) f) =
+    D.hironakaAdicCompletion I (algebraMap R (AdicCompletion I R) f) =
       algebraMap R (AdicCompletion I R) (D f) := by
   rw [AdicCompletion.algebraMap_apply, AdicCompletion.algebraMap_apply]
-  exact adicCompletion_of I D f
+  exact hironakaAdicCompletion_of I D f
 
 end Derivation

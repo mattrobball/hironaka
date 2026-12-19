@@ -71,7 +71,7 @@ isomorphism `κ(P) ≃ κ(L)`. -/
 noncomputable def residueFieldAlgEquivOfBijective
     (hbij : Function.Bijective (ResidueField.map (algebraMap P L))) :
     ResidueField P ≃ₐ[k] ResidueField L :=
-  AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective (ResidueField.map (algebraMap P L)) hbij)
+  AlgEquiv.ofCommutes (RingEquiv.ofBijective (ResidueField.map (algebraMap P L)) hbij)
     fun c => by
       change ResidueField.map (algebraMap P L) (algebraMap k (ResidueField P) c) =
         algebraMap k (ResidueField L) c
@@ -111,8 +111,7 @@ theorem linearIndependent_tmul_of_bijective_residueField_map
   have hΦ : ∀ (r : ResidueField L) (m : ResidueField P ⊗[P] Ω[P⁄k]),
       Φ (e.symm r • m) = r • Φ m := by
     intro r m
-    induction m using TensorProduct.induction_on with
-    | zero => simp only [smul_zero, map_zero]
+    induction m using TensorProduct.inductionOn with
     | tmul a w =>
       rw [TensorProduct.smul_tmul']
       change E (e.symm r • a) ⊗ₜ[P] w = r • (E a ⊗ₜ[P] w)
@@ -144,7 +143,8 @@ variable {k : Type u} [Field k] {S : Type u} [CommRing S] [Algebra k S]
 finite type `k`-algebra `S` is smooth at `𝔮`: the implication (2) ⇒ (1) of [Sta, Tag 00TV],
 proved through Mathlib's Jacobian criterion, [Sta, Tag 00NR] and [Sta, Tag 00TU] as in the
 module docstring. -/
-theorem IsSmoothAt.of_isRegularLocalRing [Algebra.FiniteType k S] (𝔮 : Ideal S) [𝔮.IsPrime]
+theorem IsSmoothAt.of_isRegularLocalRing_of_formallySmooth_residueField
+    [Algebra.FiniteType k S] (𝔮 : Ideal S) [𝔮.IsPrime]
     [IsRegularLocalRing (Localization.AtPrime 𝔮)] [Algebra.FormallySmooth k 𝔮.ResidueField] :
     Algebra.IsSmoothAt k 𝔮 := by
   classical
@@ -257,7 +257,7 @@ theorem IsSmoothAt.of_isRegularLocalRing_of_perfectField [PerfectField k] [Algeb
     (𝔮 : Ideal S) [𝔮.IsPrime] [IsRegularLocalRing (Localization.AtPrime 𝔮)] :
     Algebra.IsSmoothAt k 𝔮 :=
   have : Algebra.EssFiniteType k 𝔮.ResidueField := Algebra.EssFiniteType.comp k S _
-  IsSmoothAt.of_isRegularLocalRing 𝔮
+  IsSmoothAt.of_isRegularLocalRing_of_formallySmooth_residueField 𝔮
 
 end Kernel
 

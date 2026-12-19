@@ -238,7 +238,7 @@ theorem _root_.Hironaka.BlowUp.reesAlgebra.ofPolynomial_monomial_mem_grading (n 
   refine reesAlgebra.mem_grading_of_coe_eq_monomial (c := r * g ^ n) ?_
   rw [Hironaka.BlowUp.reesAlgebra.coe_ofPolynomial]
   ext m
-  rw [comp_C_mul_X_coeff, coeff_monomial, coeff_monomial]
+  rw [comp_C_mul_X_coeff, coeff_monomial_apply, coeff_monomial_apply]
   split_ifs with h
   · subst h
     rfl

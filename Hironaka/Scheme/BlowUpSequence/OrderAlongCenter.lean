@@ -35,6 +35,7 @@ import Mathlib.Algebra.Order.Module.Field
 import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
+import Mathlib.RingTheory.Localization.LocalizationLocalization
 /-!
 # The order of an ideal along a smooth center of any shape
 
@@ -336,7 +337,7 @@ theorem not_pow_succ_dvd_comap_of_smooth {η : X} (hη : η ∈ Z.support.generi
     have h : (I.comap (Scheme.IdealSheafData.blowUpπ Z)).comap φ ≤ ((Z.comap
         (Scheme.IdealSheafData.blowUpπ Z)) ^ (m + 1)).comap φ :=
       comap_mono φ hle
-    rwa [comap_pow, ← comap_comp, ← comap_comp, H.w, comap_comp, comap_comp,
+    rwa [hironaka_comap_pow, ← comap_comp, ← comap_comp, H.w, comap_comp, comap_comp,
       comap_fromSpecStalk_eq_specIdealSheaf, comap_fromSpecStalk_eq_specIdealSheaf] at h
   -- `Z_η = 𝔪_η`: `η` is the generic point of its own component
   have hP : (Z.stalkIdeal η).IsPrime := isPrime_stalkIdeal_of_smooth f n Z hη.1
@@ -378,7 +379,8 @@ theorem not_pow_succ_dvd_comap_of_smooth {η : X} (hη : η ∈ Z.support.generi
       (((specIdealSheaf (Z.stalkIdeal η)).comap (affineBlowUp.π (Z.stalkIdeal η))) ^ (m + 1)).comap
         (affineBlowUp.chart (Z.stalkIdeal η) ⟨y ρ, hmem⟩) :=
     comap_mono (affineBlowUp.chart (Z.stalkIdeal η) ⟨y ρ, hmem⟩) h1
-  rw [comap_pow, ← comap_comp, ← comap_comp, affineBlowUp.chart_π, comap_specIdealSheaf_Spec_map,
+  rw [hironaka_comap_pow, ← comap_comp, ← comap_comp, affineBlowUp.chart_π,
+    comap_specIdealSheaf_Spec_map,
     comap_specIdealSheaf_Spec_map, ← specIdealSheaf_pow, specIdealSheaf_le_iff] at h2
   -- an element of `I_η` of order `m`
   have hordI : IsLocalRing.ord (I.stalkIdeal η) = m := by

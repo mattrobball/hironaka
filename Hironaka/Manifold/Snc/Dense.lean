@@ -64,7 +64,7 @@ theorem dense_setOf_coord_ne_zero (i : Fin n) : Dense {z : E | ψ z i ≠ 0} := 
   have := NormedField.nhdsWithin_isUnit_neBot (α := 𝕜)
   have hint : interior (S : Set E) = ∅ := by
     by_contra h
-    exact hne (Submodule.eq_top_of_nonempty_interior' S (Set.nonempty_iff_ne_empty.mpr h))
+    exact hne (Submodule.eq_top_of_nonempty_interior' S (Set.ne_empty_iff_nonempty.mp h))
   have hd := interior_eq_empty_iff_dense_compl.mp hint
   convert hd using 1
   ext z
@@ -75,7 +75,7 @@ finite-dimensional, hence complete and a Baire space). -/
 theorem dense_setOf_forall_coord_ne_zero {J : Type*} [Finite J] (c : J → Fin n) :
     Dense {z : E | ∀ j, ψ z (c j) ≠ 0} := by
   have : FiniteDimensional 𝕜 E := ψ.symm.toLinearEquiv.finiteDimensional
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   have h := dense_iInter_of_isOpen (f := fun j : J => {z : E | ψ z (c j) ≠ 0})
     (fun j => isOpen_ne.preimage ((continuous_apply (c j)).comp ψ.continuous))
     (fun j => dense_setOf_coord_ne_zero ψ (c j))
@@ -103,7 +103,8 @@ theorem IsSnc.exists_notMem_support_of_mem_nhds (hF : F.IsSnc ψ) {a : M} {N : S
   have hWo : IsOpen (N' ∩ V ∩ φ.source) := (hN'o.inter hVo).inter φ.open_source
   have haW : a ∈ N' ∩ V ∩ φ.source := ⟨⟨haN', haV⟩, haφ⟩
   have himg : IsOpen (φ '' (N' ∩ V ∩ φ.source)) :=
-    (φ.isOpen_image_iff_of_subset_source fun _ hx => hx.2).mpr hWo
+    (φ.isOpen_image_iff_of_subset_source (s := N' ∩ V ∩ φ.source)
+      fun _ hx => hx.2).mpr hWo
   obtain ⟨z, hz, x, hxW, rfl⟩ :=
     (dense_setOf_forall_coord_ne_zero ψ c).exists_mem_open himg ⟨φ a, a, haW, rfl⟩
   have hz' : ∀ j, ψ (φ x) (c j) ≠ 0 := hz

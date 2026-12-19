@@ -70,25 +70,6 @@ variable {X U : Scheme.{u}}
 
 section StalkExt
 
-/-- Off the support the stalk ideal is the unit ideal: some section of `J` over an affine
-neighbourhood is a unit at `x` (Mathlib's `mem_zeroLocus_iff`, `mem_basicOpen`). -/
-theorem stalkIdeal_eq_top_of_notMem_support (J : X.IdealSheafData) {x : X}
-    (hx : x ∉ J.support) : J.stalkIdeal x = ⊤ := by
-  obtain ⟨V, hxV⟩ := exists_affineOpens_mem x
-  rw [mem_support_iff_of_mem hxV, mem_zeroLocus_iff] at hx
-  push Not at hx
-  obtain ⟨s, hs, hxs⟩ := hx
-  rw [stalkIdeal_eq_map_germ J V hxV]
-  exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hs)
-    ((Scheme.mem_basicOpen X s x hxV).mp hxs)
-
-/-- Monotonicity of the stalk ideal. -/
-theorem stalkIdeal_mono {I J : X.IdealSheafData} (h : I ≤ J) (x : X) :
-    I.stalkIdeal x ≤ J.stalkIdeal x := by
-  obtain ⟨V, hxV⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ I V hxV, stalkIdeal_eq_map_germ J V hxV]
-  exact Ideal.map_mono (ideal_mono h V)
-
 /-- An ideal sheaf is bounded by another as soon as its stalk ideals are: on an affine open `V`
 the stalk at the point of a maximal ideal `𝔪` of `Γ(V)` is the localization at `𝔪`, and an ideal
 is determined by its localizations at the maximal ideals (`Ideal.le_of_localization_maximal`). -/

@@ -6,6 +6,7 @@ Authors: Chris Elliott (Resolution): formalization performed by Claude Fable 5.1
 module
 
 public import Hironaka.Algebra.Derivative.Basic
+public import TauCeti.RingTheory.Derivation.Basic
 import Mathlib.Data.Nat.Choose.Multinomial
 
 /-!
@@ -23,24 +24,6 @@ manifolds for the stalk maps of local analytic isomorphisms
 
 @[expose] public section
 
-namespace Derivation
-
-variable {k A B : Type*} [CommRing k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
-
-/-- The conjugate `e ∘ δ ∘ e⁻¹` of a `k`-derivation of `A` along a `k`-algebra isomorphism
-`e : A ≃ₐ[k] B`, a `k`-derivation of `B`. -/
-def conjAlgEquiv (e : A ≃ₐ[k] B) (δ : Derivation k A A) : Derivation k B B :=
-  Derivation.mk' (e.toLinearMap ∘ₗ δ.toLinearMap ∘ₗ e.symm.toLinearMap) fun a b => by
-    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, map_mul]
-    change e (δ (e.symm a * e.symm b)) = a • e (δ (e.symm b)) + b • e (δ (e.symm a))
-    rw [Derivation.leibniz]
-    simp only [smul_eq_mul, map_add, map_mul, AlgEquiv.apply_symm_apply]
-
-theorem conjAlgEquiv_apply (e : A ≃ₐ[k] B) (δ : Derivation k A A) (b : B) :
-    δ.conjAlgEquiv e b = e (δ (e.symm b)) := rfl
-
-end Derivation
-
 namespace Ideal
 
 variable {k A B : Type*} [CommRing k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
@@ -54,7 +37,7 @@ theorem derivative_map_algEquiv (e : A ≃ₐ[k] B) (J : Ideal A) :
     refine ⟨Ideal.map_mono (le_derivative J), fun δ g hg => ?_⟩
     obtain ⟨f, hf, rfl⟩ := (Ideal.mem_map_iff_of_surjective e e.surjective).mp hg
     have h : δ (e f) = e ((δ.conjAlgEquiv e.symm) f) := by
-      simp [Derivation.conjAlgEquiv_apply]
+      simp
     rw [h]
     exact Ideal.mem_map_of_mem _ (derivation_apply_mem_derivative _ hf)
   · rw [Ideal.map_le_iff_le_comap, derivative_le_iff]
@@ -62,7 +45,7 @@ theorem derivative_map_algEquiv (e : A ≃ₐ[k] B) (J : Ideal A) :
       fun δ f hf => ?_⟩
     rw [Ideal.mem_comap]
     have h : e (δ f) = (δ.conjAlgEquiv e) (e f) := by
-      simp [Derivation.conjAlgEquiv_apply]
+      simp
     rw [h]
     exact derivation_apply_mem_derivative _ (Ideal.mem_map_of_mem _ hf)
 

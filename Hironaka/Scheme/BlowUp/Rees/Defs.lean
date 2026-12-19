@@ -18,7 +18,7 @@ the polynomials all of whose coefficients of index `j ≠ i` vanish. Mathlib's p
 `X` plays the role of Hauser's `t`. The pieces are independent and span, since a polynomial is the
 sum of its monomials and is determined by its coefficients (the degree-`n` component of `p` is
 `(coeff n p) tⁿ`, `reesAlgebra.component`), and degrees add under products; so the Rees algebra is
-a graded `R`-algebra, `reesAlgebra.gradedAlgebra`, by Mathlib's constructor
+a graded `R`-algebra, `reesAlgebra.hironakaGradedAlgebra`, by Mathlib's constructor
 `DirectSum.IsInternal.gradedAlgebra`.
 
 The degree-zero piece is `R` itself, embedded by `g ↦ g · t⁰` (`reesAlgebra.gradingZeroEquiv`).
@@ -80,8 +80,8 @@ theorem reesAlgebra.coeff_mem_pow (p : reesAlgebra I) (n : ℕ) : (p : R[X]).coe
 theorem reesAlgebra.eq_monomial_of_mem_grading {n : ℕ} {p : reesAlgebra I}
     (hp : p ∈ reesAlgebra.grading I n) :
     (p : R[X]) = monomial n ((p : R[X]).coeff n) ∧ (p : R[X]).coeff n ∈ I ^ n := by
-  refine ⟨Polynomial.ext fun j => ?_, reesAlgebra.coeff_mem_pow p n⟩
-  rw [coeff_monomial]
+  refine ⟨AddMonoidAlgebra.ext (Finsupp.ext fun j => ?_), reesAlgebra.coeff_mem_pow p n⟩
+  rw [coeff_monomial_apply]
   split_ifs with h
   · rw [h]
   · exact reesAlgebra.coeff_eq_zero_of_mem_grading hp (Ne.symm h)
@@ -89,7 +89,7 @@ theorem reesAlgebra.eq_monomial_of_mem_grading {n : ℕ} {p : reesAlgebra I}
 /-- An element of the Rees algebra that is a monomial of degree `i` lies in the `i`-th piece. -/
 theorem reesAlgebra.mem_grading_of_coe_eq_monomial {i : ℕ} {p : reesAlgebra I} {c : R}
     (hp : (p : R[X]) = monomial i c) : p ∈ reesAlgebra.grading I i :=
-  fun j hj => by rw [hp, coeff_monomial, if_neg (Ne.symm hj)]
+  fun j hj => by rw [hp, coeff_monomial_apply, ite_eq_right (Ne.symm hj)]
 
 /-- The `n`-th piece consists of the monomials `c tⁿ`, `c ∈ I ^ n`. -/
 theorem reesAlgebra.mem_grading_iff_exists {n : ℕ} {p : reesAlgebra I} :
@@ -148,7 +148,7 @@ variable (I : Ideal R)
 
 /-- `1 = 1 · t⁰` has degree `0`, and the product `c tⁱ · d tʲ = cd tⁱ⁺ʲ` of elements of degrees
 `i` and `j` has degree `i + j` (`Polynomial.monomial_mul_monomial`). -/
-instance reesAlgebra.gradedMonoid : SetLike.GradedMonoid (reesAlgebra.grading I) where
+instance reesAlgebra.hironakaGradedMonoid : SetLike.GradedMonoid (reesAlgebra.grading I) where
   one_mem := reesAlgebra.mem_grading_of_coe_eq_monomial (c := (1 : R)) (by simp)
   mul_mem := fun {i j p q} hp hq => by
     obtain ⟨c, -, hc⟩ := reesAlgebra.mem_grading_iff_exists.mp hp
@@ -171,12 +171,12 @@ theorem reesAlgebra.isInternal_grading : DirectSum.IsInternal (reesAlgebra.gradi
     simp_rw [DirectSum.coeAddMonoidHom_of]
     refine Subtype.ext ?_
     rw [AddSubmonoidClass.coe_finsetSum]
-    exact (as_sum_support (p : R[X])).symm
+    exact (Polynomial.as_sum_support (p : R[X])).symm
 
 /-- **The grading on the Rees algebra**, `reesAlgebra I = ⨁ᵢ Iⁱ tⁱ` as a graded `R`-algebra
 [Hau14, Definition 4.6], from Mathlib's constructor `DirectSum.IsInternal.gradedAlgebra` applied
 to `reesAlgebra.isInternal_grading`. -/
-noncomputable instance reesAlgebra.gradedAlgebra : GradedAlgebra (reesAlgebra.grading I) :=
+noncomputable instance reesAlgebra.hironakaGradedAlgebra : GradedAlgebra (reesAlgebra.grading I) :=
   (reesAlgebra.isInternal_grading I).gradedAlgebra
 
 end Instances

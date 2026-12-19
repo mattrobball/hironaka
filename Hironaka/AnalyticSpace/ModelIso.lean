@@ -134,7 +134,7 @@ theorem Ψ₀_Ψ₀inv (w : D.V) : D.Ψ₀ (D.Ψ₀inv w) = w := by
 
 theorem continuous_Θ_restrict : Continuous fun v : D.G' => D.Θ v := by
   have h1 : Continuous fun v : D.G' => (⟨embedCompl D.σ v.1.down⟩ : Kn.{u} K n) :=
-    D.continuous_embed.comp continuous_subtype_val
+    D.continuous_embed.comp continuous_subtypeVal
   exact D.e.continuousOn_symm.comp_continuous h1 fun v => v.2.1
 
 /-- The inclusion `V → Kⁿ`, `w ↦ w`, is inducing (three subtype layers). -/
@@ -302,7 +302,7 @@ theorem Fsec_of_mem (Ω : Opens ((localModel K n G f).restrictOpen D.V))
     {v : Kn.{u} K (n - c)} (h : v ∈ D.pullOpens Ω) :
     D.Fsec Ω s v = evalFiber G f (D.ptOf h).1 (s.1 (D.ptOf h)) := by
   unfold Fsec
-  rw [dif_pos h]
+  rw [dite_eq_left h]
 
 
 /-- The open of `K^{n−c}` under an open `T ⊆ S` of the local model: the points `v ∈ G'` with
@@ -606,7 +606,7 @@ theorem contMDiffOn_π : ContMDiffOn 𝓘(K, Kn.{u} K n) 𝓘(K, Kn.{u} K (n - c
 theorem π_Θ {v : Kn.{u} K (n - c)} (hv : v ∈ D.G') : D.π (D.Θ v) = v := by
   unfold π
   rw [D.e_Θ hv]
-  exact ULift.ext _ _ (projCompl_embedCompl D.σ v.down)
+  exact ULift.ext (projCompl_embedCompl D.σ v.down)
 
 theorem Θ_mem_source {v : Kn.{u} K (n - c)} (hv : v ∈ D.G') : D.Θ v ∈ D.e.source :=
   D.e.map_target hv.1
@@ -617,7 +617,7 @@ analytic: `e.source ∩ π⁻¹(Ω₀)`. -/
 def pullOpen (Ω₀ : Opens D.G') : Opens (Kn.{u} K n) :=
   ⟨D.e.source ∩ D.π ⁻¹' (Subtype.val '' (Ω₀ : Set D.G')),
     D.contMDiffOn_π.continuousOn.isOpen_inter_preimage D.e.open_source
-      (D.G'.isOpen.isOpenMap_subtype_val _ Ω₀.isOpen)⟩
+      (D.G'.isOpen.isOpenMap_subtypeVal _ Ω₀.isOpen)⟩
 
 theorem mem_pullOpen {Ω₀ : Opens D.G'} {y : Kn.{u} K n} :
     y ∈ D.pullOpen Ω₀ ↔ y ∈ D.e.source ∧ ∃ hy : D.π y ∈ D.G', (⟨D.π y, hy⟩ : D.G') ∈ Ω₀ := by

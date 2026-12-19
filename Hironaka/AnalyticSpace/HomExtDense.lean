@@ -79,7 +79,7 @@ theorem isNonsingular_restrictOpen {X : AnalyticSpace.{u} K} (hX : X.IsNonsingul
 /-- The preimage of a dense set under the open immersion `X|_U ⟶ X` is dense. -/
 theorem dense_preimage_toFun_ofRestrict (X : KLocallyRingedSpace.{u} K) (U : Opens X) {D : Set X}
     (hD : Dense D) : Dense (KLocallyRingedSpace.Hom.toFun (ofRestrict X U) ⁻¹' D) :=
-  hD.preimage U.isOpen.isOpenMap_subtype_val
+  hD.preimage U.isOpen.isOpenMap_subtypeVal
 
 /-! ### Sections of the model `(G, 𝒜_G)` -/
 
@@ -146,7 +146,7 @@ theorem eq_zero_of_pullbackΓ_ofRestrict_eq_zero_of_dense_analyticSpaceOfOpen
     have hg : g ∈ closure (O : Set (analyticSpaceOfOpen K n G)) := hO g
     have h1 : q.1 ∈ closure (Subtype.val '' (O : Set (analyticSpaceOfOpen K n G))) := by
       rw [← hgq]
-      exact map_mem_closure continuous_subtype_val hg fun _ h => Set.mem_image_of_mem _ h
+      exact map_mem_closure continuous_subtypeVal hg fun _ h => Set.mem_image_of_mem _ h
     rw [IsInducing.subtypeVal.closure_eq_preimage_closure_image]
     refine Set.mem_preimage.mpr (closure_mono ?_ h1)
     rintro _ ⟨o, ho, rfl⟩
@@ -191,7 +191,7 @@ theorem eq_zero_of_pullbackΓ_ofRestrict_eq_zero_of_dense {Z : AnalyticSpace.{u}
     have hinv : KLocallyRingedSpace.Hom.toFun e.inv = ⇑(KIso.homeomorph e.symm) :=
       funext fun q => (KIso.homeomorph_apply e.symm q).symm
     rw [hinv]
-    exact V.isOpen.isOpenMap_subtype_val.comp (KIso.homeomorph e.symm).isOpenMap
+    exact V.isOpen.isOpenMap_subtypeVal.comp (KIso.homeomorph e.symm).isOpenMap
   -- the pulled-back section vanishes on the dense open `f⁻¹D`, hence vanishes
   set O : Opens (analyticSpaceOfOpen K d G') := (Opens.map f.1.base).obj D with hO
   have hOd : Dense (O : Set (analyticSpaceOfOpen K d G')) := hD.preimage hopen

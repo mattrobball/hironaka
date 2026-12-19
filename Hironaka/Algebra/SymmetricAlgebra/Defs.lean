@@ -20,8 +20,9 @@ of `M` in degree one into the direct sum `⨁ₙ ι(M)ⁿ`, a commutative algebr
 the direct sum. The degree-zero piece is `R` (`SymmetricAlgebra.gradingZeroEquiv`).
 
 A ring map `φ : R → S` and a `φ`-semilinear map `f : M → N` induce the graded ring map
-`SymmetricAlgebra.gradedMap φ f : Sym_R M → Sym_S N`, `ι m ↦ ι (f m)`; these are the transition
-maps of the projective bundle `P(E) = Proj_X (Sym E)` of a quasi-coherent sheaf [Sta, Tag 01OB].
+`SymmetricAlgebra.hironakaGradedMap φ f : Sym_R M → Sym_S N`, `ι m ↦ ι (f m)`; these are the
+transition maps of the projective bundle `P(E) = Proj_X (Sym E)` of a quasi-coherent sheaf
+[Sta, Tag 01OB].
 -/
 
 @[expose] public section
@@ -98,7 +99,8 @@ noncomputable def gradingZeroEquiv : R ≃+* grading R M 0 :=
 variable {S : Type u} {N : Type u} [CommRing S] [AddCommGroup N] [Module S N]
 
 /-- The `R`-algebra structure of `Sym_S N` along `φ : R → S`, under which a `φ`-semilinear map
-`M → N` followed by `ι` is `R`-linear; the auxiliary structure of `SymmetricAlgebra.gradedMap`. -/
+`M → N` followed by `ι` is `R`-linear; the auxiliary structure of
+`SymmetricAlgebra.hironakaGradedMap`. -/
 noncomputable abbrev algebraOfRingHom (φ : R →+* S) : Algebra R (SymmetricAlgebra S N) :=
   ((algebraMap S (SymmetricAlgebra S N)).comp φ).toAlgebra
 
@@ -117,7 +119,8 @@ noncomputable def ιₛₗ (φ : R →+* S) (f : M →ₛₗ[φ] N) :
 /-- **The graded map of symmetric algebras** induced by a ring map `φ : R → S` and a
 `φ`-semilinear map `f : M → N`: the ring map `Sym_R M → Sym_S N` with `ι m ↦ ι (f m)` and
 `r ↦ φ r`, which sends `Symⁿ M` into `Symⁿ N`. -/
-noncomputable def gradedMap (φ : R →+* S) (f : M →ₛₗ[φ] N) : grading R M →+*ᵍ grading S N where
+noncomputable def hironakaGradedMap (φ : R →+* S) (f : M →ₛₗ[φ] N) :
+    grading R M →+*ᵍ grading S N where
   toRingHom :=
     letI := algebraOfRingHom (N := N) φ
     (lift (ιₛₗ φ f)).toRingHom

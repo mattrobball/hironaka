@@ -22,11 +22,13 @@ the comparison of smooth and regular points in this directory.
 
 The reduction to the affine local statement ("the question is local", as in the proof of
 [Sta, Tag 038X]): for `f : X ⟶ Spec k` and an affine open `U ∋ x`, the ring of sections
-`S = Γ(X, U)` is a `k`-algebra through `k ≅ Γ(Spec k, ⊤) → Γ(X, U)` (`Scheme.Hom.sectionsAlgebra`),
+`S = Γ(X, U)` is a `k`-algebra through `k ≅ Γ(Spec k, ⊤) → Γ(X, U)`
+(`Scheme.Hom.hironaka_sectionsAlgebra`),
 of finite type when `f` is locally of finite type; with `𝔮 = hU.primeIdealOf ⟨x, hx⟩` the prime
 of `x`, the point `x` lies in `f.smoothLocus` iff `S` is smooth at `𝔮` over `k` in Mathlib's sense
 `Algebra.IsSmoothAt k 𝔮 := Algebra.FormallySmooth k (Localization.AtPrime 𝔮)`
-(`mem_smoothLocus_iff_isSmoothAt`, from Mathlib's `formallySmooth_stalkMap_iff` applied to the
+(`hironaka_mem_smoothLocus_iff_isSmoothAt`, from Mathlib's `formallySmooth_stalkMap_iff` applied to
+the
 affine open `⊤` of `Spec k`, and the invariance of formal smoothness under the isomorphism
 `k ≅ Γ(Spec k, ⊤)` of base rings). The stalk of `Spec k` at its unique point is `k`
 (`isIso_toStalk_Spec_of_field`, as in the proof of Mathlib's
@@ -90,24 +92,27 @@ variable {k : Type u} [CommRing k]
 
 /-- For `f : X ⟶ Spec k`, the `k`-algebra structure on the sections of `X` over an open `U`, by
 `k ≅ Γ(Spec k, ⊤) → Γ(X, U)` (`Scheme.ΓSpecIso` followed by `f.appLE ⊤ U`): the ring `S` of an
-affine open `U = Spec S` becomes a `k`-algebra. Not an instance: the structure depends on `f`. -/
+affine open `U = Spec S` becomes a `k`-algebra. Not an instance: the structure depends on `f`.
+Tau Ceti's `Scheme.Hom.sectionsAlgebra` has the same value but does not expose it (proofs
+here unfold it), so Hironaka keeps its own under the `hironaka_` prefix (bump-tc-20261123;
+clashfix-20261023 convention). -/
 @[instance_reducible]
-noncomputable def Scheme.Hom.sectionsAlgebra (f : X ⟶ Spec (.of k)) (U : X.Opens) :
+noncomputable def Scheme.Hom.hironaka_sectionsAlgebra (f : X ⟶ Spec (.of k)) (U : X.Opens) :
     Algebra k Γ(X, U) :=
   ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U le_top).hom.toAlgebra
 
 theorem Scheme.Hom.algebraMap_sectionsAlgebra (f : X ⟶ Spec (.of k)) (U : X.Opens) :
-    letI := f.sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U
     algebraMap k Γ(X, U) = ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U le_top).hom :=
   rfl
 
 /-- For `f : X ⟶ Spec k` locally of finite type and `U` an affine open, `Γ(X, U)` is a
-`k`-algebra of finite type (for the structure `Scheme.Hom.sectionsAlgebra`). -/
+`k`-algebra of finite type (for the structure `Scheme.Hom.hironaka_sectionsAlgebra`). -/
 theorem Scheme.Hom.finiteType_sectionsAlgebra (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f]
     {U : X.Opens} (hU : IsAffineOpen U) :
-    letI := f.sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U
     Algebra.FiniteType k Γ(X, U) := by
-  let := f.sectionsAlgebra U
+  let := f.hironaka_sectionsAlgebra U
   exact (f.finiteType_appLE (isAffineOpen_top _) hU le_top).comp
     (RingHom.FiniteType.of_surjective (Scheme.ΓSpecIso (.of k)).inv.hom
       (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective)
@@ -118,11 +123,11 @@ open `U ∋ x` with `𝔮 = hU.primeIdealOf ⟨x, hx⟩` the prime of `x`, the p
 locus of `f` iff `Γ(X, U)` is smooth at `𝔮` over `k`: `Algebra.IsSmoothAt k 𝔮`, i.e. `Γ(X, U)_𝔮`
 is formally smooth over `k`. Mathlib's `formallySmooth_stalkMap_iff` for the affine open `⊤` of
 `Spec k`, then the base ring `Γ(Spec k, ⊤)` is replaced by `k` along `Scheme.ΓSpecIso`. -/
-theorem Scheme.Hom.mem_smoothLocus_iff_isSmoothAt (f : X ⟶ Spec (.of k))
+theorem Scheme.Hom.hironaka_mem_smoothLocus_iff_isSmoothAt (f : X ⟶ Spec (.of k))
     [LocallyOfFinitePresentation f] {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) :
-    letI := f.sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U
     x ∈ f.smoothLocus ↔ Algebra.IsSmoothAt k (hU.primeIdealOf ⟨x, hx⟩).asIdeal := by
-  let := f.sectionsAlgebra U
+  let := f.hironaka_sectionsAlgebra U
   let := (f.appLE ⊤ U le_top).hom.toAlgebra
   rw [Scheme.Hom.mem_smoothLocus, formallySmooth_stalkMap_iff ⊤ (isAffineOpen_top _) U hU le_top hx]
   change Algebra.FormallySmooth Γ(Spec (.of k), ⊤) (Localization.AtPrime _) ↔

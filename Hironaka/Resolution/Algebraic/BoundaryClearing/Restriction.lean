@@ -179,7 +179,7 @@ theorem stalkIdeal_centerS_eq_bot {y : (T.E.component j).subscheme}
     (hy : y ∈ (centerS T m j).support) : (centerS T m j).stalkIdeal y = ⊥ := by
   have hx : (T.E.component j).subschemeι y ∈ (Zminus1 T.I m (T.E.component j)).support :=
     (mem_support_comap_iff_apply _ _ y).mp hy
-  have hk := ker_stalkMap_of_isClosedImmersion (T.E.component j).subschemeι y
+  have hk := Scheme.Hom.ker_stalkMap_of_isClosedImmersion (T.E.component j).subschemeι y
   rw [Scheme.IdealSheafData.ker_subschemeι] at hk
   change ((Zminus1 T.I m (T.E.component j)).comap (T.E.component j).subschemeι).stalkIdeal y = ⊥
   rw [stalkIdeal_comap, stalkIdeal_Zminus1_eq T m j hx, ← hk]

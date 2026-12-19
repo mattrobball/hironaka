@@ -19,7 +19,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 * `toAffineSpace f U v : U ⟶ 𝔸ⁿ_k`, for `n` sections `v` of an open `U ⊆ X`, is the morphism over
   `k` whose coordinate functions are the `v i`: `U ⟶ Spec Γ(X, U)` followed by `Spec` of the
   `k`-algebra map `k[t] → Γ(X, U)`, `t_i ↦ v i` (`MvPolynomial.aeval v`; the `k`-algebra structure
-  on `Γ(X, U)` is `Scheme.Hom.sectionsAlgebra f U`, through `f`). Kollár's "local coordinates
+  on `Γ(X, U)` is `Scheme.Hom.hironaka_sectionsAlgebra f U`, through `f`). Kollár's "local
+  coordinates
   `(x_1, …, x_n)`" read as a morphism to affine space ([Kol07, Definition 24] and
   [Kol07, Definition 60]; [Sta, Tag 054L]). Mathlib's `AffineSpace.homOfVector` is not used:
   `𝔸(Fin n; S)` forces the index type and the scheme into one universe.
@@ -48,7 +49,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}}
 `v 0, …, v (n-1) ∈ Γ(X, U)` (Kollár's local coordinates as a morphism to affine space). -/
 noncomputable def toAffineSpace (f : X ⟶ Spec (.of k)) {n : ℕ} (U : X.Opens)
     (v : Fin n → Γ(X, U)) : (U : Scheme.{u}) ⟶ Spec (.of (MvPolynomial (Fin n) k)) :=
-  letI := f.sectionsAlgebra U
+  letI := f.hironaka_sectionsAlgebra U
   U.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (MvPolynomial.aeval v).toRingHom)
 
 /-- The coordinate subspace `L = V(t_0, …, t_{r-1}) ⊆ 𝔸ⁿ_k` as an ideal sheaf on

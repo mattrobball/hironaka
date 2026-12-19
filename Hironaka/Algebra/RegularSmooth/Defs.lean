@@ -18,7 +18,7 @@ and asks of the resolving scheme `X̃` that it be "non-singular in the sense tha
 of `X̃` are regular" [Hir64, Introduction, p. 112]. Accordingly a scheme `X` is *regular at* a point
 `x` (`x` is a simple point) when the stalk `𝒪_{X,x}` is a regular local ring; `X` is *regular* (the
 class `IsRegular X`, like Mathlib's `IsReduced X`) when it is regular at every point; the *singular
-locus* `X.singularLocus` is the set of points at which `X` is not regular.
+locus* `X.nonRegularLocus` is the set of points at which `X` is not regular.
 -/
 
 @[expose] public section
@@ -40,8 +40,9 @@ def IsRegularAt (x : X) : Prop :=
 multiple points, "the singular locus of an algebraic scheme V is by definition the set of multiple
 points of V" [Hir64, Ch. I, p. 163]; the complement of "the open subscheme of X which consists of
 the simple points of X" [Hir64, Introduction, p. 112]. It is closed when `X` is locally of finite
-type over a perfect field. -/
-def singularLocus : Set X :=
+type over a perfect field. (Named `nonRegularLocus`: Tau Ceti's `Scheme.singularLocus` is another
+notion, the Fitting ideal sheaf of the differentials of a relative curve.) -/
+def nonRegularLocus : Set X :=
   {x | ¬ X.IsRegularAt x}
 
 end Scheme

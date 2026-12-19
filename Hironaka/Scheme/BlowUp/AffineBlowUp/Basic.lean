@@ -18,7 +18,8 @@ The affine blow-up `affineBlowUp I = Proj Rees(I)` of `Spec R` along `I`, with i
 and proper when `I` is finitely generated [Sta, Tag 02NS]. Both are inherited from Mathlib's
 instances on `Proj`, `Scheme.IsSeparated (Proj 𝒜)` and `IsProper (Proj.toSpecZero 𝒜)` under
 `Algebra.FiniteType (𝒜 0) A`: the Rees algebra of a finitely generated ideal is of finite type
-(`reesAlgebra.finiteType_of_fg`), and the second factor of `π` is an isomorphism. The hypothesis
+(`reesAlgebra.hironaka_finiteType_of_fg`), and the second factor of `π` is an isomorphism. The
+hypothesis
 `I.FG` enters only here: finiteness belongs to properness, not to the construction; for `R`
 Noetherian it is automatic.
 
@@ -47,9 +48,9 @@ instance affineBlowUp.isSeparated_π : IsSeparated (affineBlowUp.π I) := by
 
 /-- For `I` finitely generated the blow-up map is proper [Sta, Tag 02NS]: `Proj.toSpecZero` is
 proper because `reesAlgebra I` is of finite type over its degree-zero part
-(`reesAlgebra.finiteType_of_fg`), and the second factor is an isomorphism. -/
+(`reesAlgebra.hironaka_finiteType_of_fg`), and the second factor is an isomorphism. -/
 theorem affineBlowUp.isProper_π (hI : I.FG) : IsProper (affineBlowUp.π I) := by
-  have := reesAlgebra.finiteType_of_fg I hI
+  have := reesAlgebra.hironaka_finiteType_of_fg I hI
   have h₁ : IsProper (Proj.toSpecZero (reesAlgebra.grading I)) := inferInstance
   have h₂ : IsProper (Spec.map (reesAlgebra.gradingZeroEquiv I).symm.toCommRingCatIso.hom) :=
     inferInstance

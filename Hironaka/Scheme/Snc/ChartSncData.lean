@@ -72,7 +72,7 @@ theorem algebraMap_v_eq_chartCoord_mul {i : Fin n} (hi : i.val < r) (hij : i ≠
 /-- The chart functions are étale coordinates of the chart ring over `k` (the `k`-algebra structures
 through `f`). -/
 theorem etale_aeval_chartCoord :
-    letI := f.sectionsAlgebra E.U.1
+    letI := f.hironaka_sectionsAlgebra E.U.1
     letI : Algebra k (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) :=
       ((algebraMap Γ(X, E.U) _).comp (algebraMap k Γ(X, E.U))).toAlgebra
     (MvPolynomial.aeval (R := k) (chartCoord E hj)).toRingHom.Etale :=
@@ -93,20 +93,21 @@ transform is `(y_c y_j)`, `(y_c)`, `(y_j)` or `(1)`. -/
 theorem totalTransformData_chart (hjq : chartCoord E hj j ∈ q) {ι : Type*}
     (D : ι → X.IdealSheafData) (c' : {i : ι // x₀ ∈ (D i).support} → Fin n)
     (hc'inj : Function.Injective c') (T : ι → Ideal (Localization.AtPrime q))
-    (hT : ∀ i (h : x₀ ∈ (D i).support), T i = span {algebraMap
+    (hT : ∀ i (h : x₀ ∈ (D i).support), T i = span (singleton <| algebraMap
       (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (Localization.AtPrime q)
       (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj))
-        (E.v (c' ⟨i, h⟩)))})
+        (E.v (c' ⟨i, h⟩)))))
     (hT' : ∀ i, x₀ ∉ (D i).support → T i = ⊤) :
-    TotalTransformData (span {algebraMap (affineBlowUpAlgebra E.centerIdeal (E.coord j hj))
+    TotalTransformData (span (singleton <| algebraMap (affineBlowUpAlgebra E.centerIdeal (E.coord
+      j hj))
       (Localization.AtPrime q)
-      (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j))}) T ∧
-    ∀ i (h : x₀ ∈ (D i).support), T i ≤ span {algebraMap
+      (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j)))) T ∧
+    ∀ i (h : x₀ ∈ (D i).support), T i ≤ span (singleton <| algebraMap
       (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (Localization.AtPrime q)
-      (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j))} →
+      (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j))) →
       (c' ⟨i, h⟩).val < r := by
   classical
-  let _ := f.sectionsAlgebra E.U.1
+  let _ := f.hironaka_sectionsAlgebra E.U.1
   let _ : Algebra k (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) :=
     ((algebraMap Γ(X, E.U) _).comp (algebraMap k Γ(X, E.U))).toAlgebra
   have hy : (MvPolynomial.aeval (R := k) (chartCoord E hj)).toRingHom.Etale :=
@@ -125,16 +126,16 @@ theorem totalTransformData_chart (hjq : chartCoord E hj j ∈ q) {ι : Type*}
       a i = σ ⟨c' ⟨i, h⟩, hq⟩ := fun i h hq => by
     change (if h : x₀ ∈ (D i).support then
       (if hq : chartCoord E hj (c' ⟨i, h⟩) ∈ q then σ ⟨c' ⟨i, h⟩, hq⟩ else j') else j') = _
-    rw [dif_pos h, dif_pos hq]
+    rw [dite_eq_left h, dite_eq_left hq]
   have ha_of_not : ∀ i (h : x₀ ∈ (D i).support), chartCoord E hj (c' ⟨i, h⟩) ∉ q → a i = j' :=
     fun i h hq => by
       change (if h : x₀ ∈ (D i).support then
         (if hq : chartCoord E hj (c' ⟨i, h⟩) ∈ q then σ ⟨c' ⟨i, h⟩, hq⟩ else j') else j') = _
-      rw [dif_pos h, dif_neg hq]
+      rw [dite_eq_left h, dite_eq_right hq]
   have ha_notMem : ∀ i, x₀ ∉ (D i).support → a i = j' := fun i h => by
     change (if h : x₀ ∈ (D i).support then
       (if hq : chartCoord E hj (c' ⟨i, h⟩) ∈ q then σ ⟨c' ⟨i, h⟩, hq⟩ else j') else j') = _
-    rw [dif_neg h]
+    rw [dite_eq_right h]
   have ha_not : ∀ i, a i ≠ j' → ∃ (h : x₀ ∈ (D i).support) (hq : chartCoord E hj (c' ⟨i, h⟩) ∈ q),
       c' ⟨i, h⟩ ≠ j ∧ a i = σ ⟨c' ⟨i, h⟩, hq⟩ := by
     intro i hi

@@ -111,7 +111,7 @@ theorem pderivEnd'_pow_mem_Dpow {I : Ideal (MvPowerSeries (Fin n) K)}
   induction b with
   | zero => simpa using hf
   | succ b ih =>
-    rw [pow_succ', Module.End.mul_apply, RegularCoords.Dpow_succ]
+    rw [pow_succ', mul_apply_eq_comp, RegularCoords.Dpow_succ]
     exact (RegularCoords.stdMvPowerSeries K n).pderiv_mem_D ih i
 
 /-- `∂^α f ∈ D^{|α|}(I)` for `f ∈ I` (each Taylor term lies in `D^{|α|}(I) B^{|α|}`). -/
@@ -121,7 +121,7 @@ theorem pderivPowSeries_mem_Dpow {I : Ideal (MvPowerSeries (Fin n) K)} (α : Fin
   induction α using Finsupp.induction generalizing f with
   | zero => simpa [pderivPowSeries_zero] using hf
   | single_add a b g _ _ ih =>
-    rw [pderivPowSeries_add, Module.End.mul_apply, pderivPowSeries_single, map_add,
+    rw [pderivPowSeries_add, mul_apply_eq_comp, pderivPowSeries_single, map_add,
       Finsupp.degree_single, ← RegularCoords.Dpow_Dpow]
     exact pderivEnd'_pow_mem_Dpow (ih hf) a b
 
@@ -280,14 +280,15 @@ theorem mul_pderiv_mem_sup_pow {I B : Ideal (MvPowerSeries (Fin n) K)}
     (hB : B ≤ maximalIdeal (MvPowerSeries (Fin n) K)) (h1 : IsInvariantOnePlus I B)
     {b : MvPowerSeries (Fin n) K} (hb : b ∈ B) {f : MvPowerSeries (Fin n) K} (hf : f ∈ I)
     (i : Fin n) {N : ℕ} (hN : 1 ≤ N) :
-    b * MvPowerSeries.pderiv K i f ∈ I ⊔ maximalIdeal (MvPowerSeries (Fin n) K) ^ (N + 1) := by
+    b * MvPowerSeries.pderiv (R := K) i f ∈
+      I ⊔ maximalIdeal (MvPowerSeries (Fin n) K) ^ (N + 1) := by
   classical
   obtain ⟨q₀, hq₀⟩ := exists_onePlus_shift B hB i hb
   -- `u j = (b^j / j!) ∂ᵢ^j f`
   set u : ℕ → MvPowerSeries (Fin n) K := fun j =>
     ((j.factorial : ℚ)⁻¹ • (pderivEnd' i ^ j) f) * b ^ j with hu
   have hu0 : u 0 = f := by simp [hu]
-  have hu1 : u 1 = b * MvPowerSeries.pderiv K i f := by simp [hu, mul_comm]
+  have hu1 : u 1 = b * MvPowerSeries.pderiv (R := K) i f := by simp [hu, mul_comm]
   set J := I ⊔ maximalIdeal (MvPowerSeries (Fin n) K) ^ (N + 1) with hJ
   obtain ⟨lam, hinj, hlam⟩ := exists_admissible_scalars q₀ N
   -- the Taylor sums `w k := ∑_{j=1}^{N} lam k ^ j • u j` lie in `J`
@@ -337,7 +338,7 @@ theorem, `b ∂ᵢ f ∈ I` for `b ∈ B`, `f ∈ I` and every coordinate `i`. -
 theorem mul_pderiv_mem_of_isInvariantOnePlus {I B : Ideal (MvPowerSeries (Fin n) K)}
     (hB : B ≤ maximalIdeal (MvPowerSeries (Fin n) K)) (h1 : IsInvariantOnePlus I B)
     {b : MvPowerSeries (Fin n) K} (hb : b ∈ B) {f : MvPowerSeries (Fin n) K} (hf : f ∈ I)
-    (i : Fin n) : b * MvPowerSeries.pderiv K i f ∈ I := by
+    (i : Fin n) : b * MvPowerSeries.pderiv (R := K) i f ∈ I := by
   refine mem_of_forall_mem_sup_pow fun s => ?_
   rcases s with _ | s
   · simp

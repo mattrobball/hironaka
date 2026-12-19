@@ -21,12 +21,11 @@ restricted to an affine base: `affineBlowUp I` and `affineBlowUp.π I`. The map 
 `CommRingCat` so that Mathlib's instances see an isomorphism; `Spec.map` reverses the direction.
 
 For `φ : R → S` with `I S = J`, the graded map `Rees(I) → Rees(J)` induces, through Mathlib's
-`Proj.map`, the morphism of affine blow-ups
-`affineBlowUp.mapOfEq φ : affineBlowUp J ⟶ affineBlowUp I` over `Spec.map φ` (the functoriality of
-`Proj` in the graded ring, [Sta, Tags 01OF and 01LH]); `affineBlowUp.mapHom` is the same morphism
-for a morphism of `CommRingCat`. It is functorial, from `Proj.map_id` and `Proj.map_comp`, and lies
-over `Spec.map φ`, from `Proj.map_toSpecZero` and the degree-zero identifications `R ≅ (Rees I)₀`,
-`S ≅ (Rees J)₀`.
+`Proj.map`, the morphism of affine blow-ups `affineBlowUp.mapOfEq φ : affineBlowUp J ⟶ affineBlowUp
+I` over `Spec.map φ` (the functoriality of `Proj` in the graded ring, [Sta, Tags 01OF and 01LH]);
+`affineBlowUp.mapHom` is the same morphism for a morphism of `CommRingCat`. It is functorial, from
+`Proj.map_id` and `Proj.map_comp`, and lies over `Spec.map φ`, from `Proj.hironaka_map_toSpecZero`
+and the degree-zero identifications `R ≅ (Rees I)₀`, `S ≅ (Rees J)₀`.
 
 The blow-up of a scheme `X` along an ideal sheaf `I` is `Proj_X (⨁ₙ Iⁿ)`, obtained by gluing the
 affine blow-ups `Proj Rees(I(U))` over the affine opens `U` of `X` along the canonical isomorphisms
@@ -116,13 +115,13 @@ theorem affineBlowUp.mapOfEq_eq_comp {φ : R →+* S} {ψ : S →+* T} {χ : R �
   exact affineBlowUp.mapOfEq_comp φ ψ hJ hK hK'
 
 /-- Over the base: `mapOfEq φ` lies over `Spec.map φ` — the blow-up map is induced by `R → Rees(I)`
-[Hau14, Definition 4.7], naturally in `R`; from `Proj.map_toSpecZero` and the degree-zero
+[Hau14, Definition 4.7], naturally in `R`; from `Proj.hironaka_map_toSpecZero` and the degree-zero
 identifications `reesAlgebra.gradingZeroEquiv`. -/
 theorem affineBlowUp.mapOfEq_π (φ : R →+* S) (hJ : I.map φ = J) :
     affineBlowUp.mapOfEq φ hJ ≫ affineBlowUp.π I =
       affineBlowUp.π J ≫ Spec.map (CommRingCat.ofHom φ) := by
   unfold affineBlowUp.mapOfEq affineBlowUp.π
-  rw [Category.assoc, Proj.map_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp]
+  rw [Category.assoc, Proj.hironaka_map_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 1
   congr 1
   refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)

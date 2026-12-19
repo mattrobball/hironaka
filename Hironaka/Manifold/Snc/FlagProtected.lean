@@ -142,6 +142,42 @@ theorem exists_finset_linearIndependent_sum_of_subset {c s : ℕ} (e : Fin c →
     rw [hcomp]
     exact hli'.comp f hfinj
 
+/-- If `d_j = ∑_k G_{jk} e_k` and the family `d` together with the `e_k`, `k ∈ K`, is linearly
+independent, where `τ` enumerates the complement of `K`, then the minor `(G_{j, τ j'})` is
+invertible. -/
+private theorem isUnit_of_linearIndependent_sum_elim {c s : ℕ} (e : Fin c → V) (d : Fin s → V)
+    (G : Fin s → Fin c → 𝕜) (hDh : ∀ j, d j = ∑ k, G j k • e k) (K : Finset (Fin c))
+    (τ : Fin s ↪ Fin c) (hmapK : Finset.univ.map τ = Kᶜ)
+    (hli : LinearIndependent 𝕜 (Sum.elim d fun k : K => e k)) :
+    IsUnit (Matrix.of fun j j' => G j (τ j') : Matrix (Fin s) (Fin s) 𝕜) := by
+  classical
+  set Gm : Matrix (Fin s) (Fin s) 𝕜 := Matrix.of fun j j' => G j (τ j') with hGm
+  rw [← Matrix.vecMul_injective_iff_isUnit]
+  have hker : ∀ v : Fin s → 𝕜, Matrix.vecMul v Gm = 0 → v = 0 := by
+    intro v hv
+    have hv' : ∀ j', ∑ j, v j * G j (τ j') = 0 := fun j' => congrFun hv j'
+    have hsum : ∑ x : Fin s ⊕ K,
+        (Sum.elim v fun k : K => -(∑ j, v j * G j k)) x •
+          Sum.elim d (fun k : K => e k) x = 0 := by
+      rw [Fintype.sum_sum_type]
+      simp only [Sum.elim_inl, Sum.elim_inr]
+      have hA : ∑ j, v j • d j = ∑ k, (∑ j, v j * G j k) • e k := by
+        simp_rw [hDh, Finset.smul_sum, smul_smul]
+        rw [Finset.sum_comm]
+        simp_rw [Finset.sum_smul]
+      rw [hA, ← Finset.sum_add_sum_compl K, ← hmapK, Finset.sum_map]
+      have hB : ∑ j', (∑ j, v j * G j (τ j')) • e (τ j') = 0 :=
+        Finset.sum_eq_zero fun j' _ => by rw [hv' j', zero_smul]
+      rw [hB, add_zero, Finset.sum_coe_sort K fun k => -(∑ j, v j * G j k) • e k]
+      simp only [neg_smul, Finset.sum_neg_distrib, add_neg_cancel]
+    have := Fintype.linearIndependent_iff.mp hli _ hsum
+    funext j
+    exact this (Sum.inl j)
+  intro v w hvw
+  have hvw' : Matrix.vecMul v Gm = Matrix.vecMul w Gm := hvw
+  have := hker (v - w) (by rw [Matrix.sub_vecMul, hvw', sub_self])
+  exact sub_eq_zero.mp this
+
 end LinearAlgebra
 
 /-! ### Flag charts with prescribed kept centre coordinates -/
@@ -149,6 +185,91 @@ end LinearAlgebra
 variable {𝕜 : Type} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {n : ℕ}
   {ψ : E ≃L[𝕜] (Fin n → 𝕜)} {M : Type u} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold 𝓘(𝕜, E) ω M] {Y S Z H : Set M} {c s : ℕ}
+
+omit [IsManifold 𝓘(𝕜, E) ω M] in
+/-- An analytic function vanishing on `Y` near `a ∈ Y` is, near `a`, a combination
+`f = ∑ k, g_k · z_k` of the centre coordinates `z_k = ψ_{σ k} ∘ φ` of a chart `φ` adapted to `Y`,
+with coefficients `g_k` analytic near `a`
+(from `IsClosedSubmanifold.stalkIdeal_idealSheaf_eq_span`). -/
+private theorem exists_sum_mul_coord_of_forall_eq_zero (hY : IsClosedSubmanifold ψ Y c)
+    {φ : OpenPartialHomeomorph M E} {σ : Fin c ↪ Fin n} (hφ : IsAdaptedChart ψ Y φ σ) {a : M}
+    (ha : a ∈ Y) (haφ : a ∈ φ.source) {f : M → 𝕜} (U : Opens M) (haU : a ∈ U)
+    (hfU : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω f U) (hf0 : ∀ x ∈ U, x ∈ Y → f x = 0) :
+    ∃ g : Fin c → M → 𝕜, (∀ k, ∃ W : Opens M, a ∈ W ∧ ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (g k) W) ∧
+      ∀ᶠ x in 𝓝 a, f x = ∑ k, g k x * ψ (φ x) (σ k) := by
+  classical
+  set hsec := sectionOfContMDiffOn f U hfU with hhsec
+  have hmem : (structureSheaf 𝕜 E M).presheaf.germ U a haU hsec ∈ hY.idealSheaf.stalkIdeal a := by
+    rw [hY.germ_mem_stalkIdeal_idealSheaf_iff U ha haU]
+    filter_upwards [(continuous_subtypeVal.isOpen_preimage _ U.2).mem_nhds
+      (show (⟨a, ha⟩ : Y) ∈ {y : Y | (y : M) ∈ U} from haU)] with y hyU
+    rw [extendSection_of_mem 𝕜 E _ hyU, sectionOfContMDiffOn_apply]
+    exact hf0 y hyU y.2
+  rw [hY.stalkIdeal_idealSheaf_eq_span ha hφ haφ, Submodule.mem_span_range_iff_exists_fun] at hmem
+  obtain ⟨cf, hcf⟩ := hmem
+  have hg : ∀ k, ∃ g : M → 𝕜, stalkToGerm 𝓘(𝕜, E) ω M a (cf k) = ↑g ∧
+      ∃ W : Opens M, a ∈ W ∧ ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω g W := fun k =>
+    (mem_range_stalkToGerm_iff 𝓘(𝕜, E) ω M a _).mp ⟨_, rfl⟩
+  choose g hgc W haW hgW using hg
+  refine ⟨g, fun k => ⟨W k, haW k, hgW k⟩, ?_⟩
+  have h1 := congrArg (stalkToGerm 𝓘(𝕜, E) ω M a) hcf
+  rw [map_sum, stalkToGerm_structureSheaf_germ] at h1
+  simp only [smul_eq_mul, map_mul, hgc, stalkToGerm_coord, ← Germ.coe_mul] at h1
+  rw [germ_coe_sum, Germ.coe_eq] at h1
+  filter_upwards [h1, U.2.mem_nhds haU, φ.open_source.mem_nhds haφ] with x hx hxU hxφ
+  rw [Finset.sum_apply] at hx
+  have hx' : extendSection 𝕜 E hsec x = f x := by
+    rw [extendSection_of_mem 𝕜 E _ hxU, sectionOfContMDiffOn_apply]
+  rw [← hx', ← hx]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Pi.mul_apply, extendSection_of_mem 𝕜 E _ hxφ]
+  rfl
+
+omit [IsManifold 𝓘(𝕜, E) ω M] in
+/-- If `f = ∑ k, g_k · z_k` near `a ∈ Y`, with `g_k` analytic near `a` and `z_k = ψ_{σ k} ∘ φ` the
+centre coordinates of a chart `φ` adapted to `Y`, then the differential of `f` at `a`, read in
+`φ`, is `∑ k, g_k(a) · ψ_{σ k}`. -/
+private theorem fderiv_comp_symm_eq_sum_of_eventuallyEq {φ : OpenPartialHomeomorph M E}
+    {σ : Fin c ↪ Fin n} (hφ : IsAdaptedChart ψ Y φ σ) {a : M} (ha : a ∈ Y) (haφ : a ∈ φ.source)
+    {f : M → 𝕜} {g : Fin c → M → 𝕜} {W : Fin c → Opens M} (haW : ∀ k, a ∈ W k)
+    (hgW : ∀ k, ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (g k) (W k))
+    (hrep : ∀ᶠ x in 𝓝 a, f x = ∑ k, g k x * ψ (φ x) (σ k)) :
+    fderiv 𝕜 (f ∘ φ.symm) (φ a) = ∑ k, g k a • coordFunctional ψ (σ k) := by
+  have hcd : ∀ k, DifferentiableAt 𝕜 (fun v : E => ψ v (σ k)) (φ a) := fun k =>
+    (coordFunctional ψ (σ k)).differentiableAt
+  have hcf' : ∀ k, fderiv 𝕜 (fun v : E => ψ v (σ k)) (φ a) = coordFunctional ψ (σ k) := fun k =>
+    (coordFunctional ψ (σ k)).fderiv
+  have hgd : ∀ k, DifferentiableAt 𝕜 (g k ∘ φ.symm) (φ a) := by
+    intro k
+    have h2 : IsOpen (φ.target ∩ φ.symm ⁻¹' (W k : Set M)) :=
+      φ.isOpen_inter_preimage_symm (W k).2
+    have h1 : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (g k ∘ φ.symm) (φ.target ∩ φ.symm ⁻¹' (W k : Set M)) :=
+      (hgW k).comp ((contMDiffOn_symm_of_mem_maximalAtlas hφ.1).mono Set.inter_subset_left)
+        fun v hv => hv.2
+    have h3 : φ a ∈ φ.target ∩ φ.symm ⁻¹' (W k : Set M) :=
+      ⟨φ.map_source haφ, by rw [Set.mem_preimage, φ.left_inv haφ]; exact haW k⟩
+    exact (contMDiffAt_iff_contDiffAt.mp (h1.contMDiffAt (h2.mem_nhds h3))).differentiableAt
+      (by simp)
+  have hrep' : (f ∘ φ.symm) =ᶠ[𝓝 (φ a)] fun v => ∑ k, (g k ∘ φ.symm) v * ψ v (σ k) := by
+    filter_upwards [(φ.tendsto_symm haφ).eventually hrep,
+      φ.open_target.mem_nhds (φ.map_source haφ)] with v hv hvT
+    rw [Function.comp_apply, hv]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    change g k (φ.symm v) * ψ (φ (φ.symm v)) (σ k) = g k (φ.symm v) * ψ v (σ k)
+    rw [φ.right_inv hvT]
+  rw [hrep'.fderiv_eq]
+  have hsumfun : (fun v : E => ∑ k, (g k ∘ φ.symm) v * ψ v (σ k)) =
+      ∑ k, fun v : E => (g k ∘ φ.symm) v * ψ v (σ k) := by
+    ext v
+    simp [Finset.sum_apply]
+  rw [hsumfun, fderiv_sum (A := fun k => fun v : E => (g k ∘ φ.symm) v * ψ v (σ k))
+    fun k _ => (hgd k).mul (hcd k)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  change fderiv 𝕜 ((g k ∘ φ.symm) * fun v : E => ψ v (σ k)) (φ a) = _
+  rw [fderiv_mul (hgd k) (hcd k), hcf' k]
+  have h0 : ψ (φ a) (σ k) = 0 := (hφ.2 a haφ).1 ha k
+  refine ContinuousLinearMap.ext fun v => ?_
+  simp [h0, Function.comp_apply, φ.left_inv haφ]
 
 /-- The flag chart with a prescribed set `P` of kept centre coordinates: let `φ₀` be a chart adapted
 to `Y` and `φ₁` a chart adapted to `S ⊇ Y`, both containing `a ∈ Y`, and `P` a set of centre indices
@@ -182,83 +303,20 @@ theorem exists_adaptedChart_flag_protected (hY : IsClosedSubmanifold ψ Y c) (hY
   -- (A) `h_j = ∑_k g_{jk} z_k` near `a`, with `g_{jk}` analytic near `a`
   have hrepr : ∀ j, ∃ g : Fin c → M → 𝕜,
       (∀ k, ∃ U : Opens M, a ∈ U ∧ ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (g k) U) ∧
-        ∀ᶠ x in 𝓝 a, hfun j x = ∑ k, g k x * z k x := by
-    intro j
-    have hhV : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (hfun j) V :=
-      (coordFunctional ψ (σ₁ j)).contMDiff.comp_contMDiffOn
-        ((contMDiffOn_of_mem_maximalAtlas hφ₁.1).mono fun x hx => hx.2)
-    set hsec := sectionOfContMDiffOn (hfun j) V hhV with hhsec
-    have hmem : (structureSheaf 𝕜 E M).presheaf.germ V a haV hsec ∈ hY.idealSheaf.stalkIdeal a := by
-      rw [hY.germ_mem_stalkIdeal_idealSheaf_iff V ha haV]
-      filter_upwards [(continuous_subtype_val.isOpen_preimage _ V.2).mem_nhds
-        (show (⟨a, ha⟩ : Y) ∈ {y : Y | (y : M) ∈ V} from haV)] with y hyV
-      rw [extendSection_of_mem 𝕜 E _ hyV, sectionOfContMDiffOn_apply]
-      exact (hφ₁.2 _ hyV.2).1 (hYS y.2) j
-    rw [hY.stalkIdeal_idealSheaf_eq_span ha hφ₀ haφ₀, Submodule.mem_span_range_iff_exists_fun]
-      at hmem
-    obtain ⟨cf, hcf⟩ := hmem
-    have hg : ∀ k, ∃ g : M → 𝕜, stalkToGerm 𝓘(𝕜, E) ω M a (cf k) = ↑g ∧
-        ∃ U : Opens M, a ∈ U ∧ ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω g U := fun k =>
-      (mem_range_stalkToGerm_iff 𝓘(𝕜, E) ω M a _).mp ⟨_, rfl⟩
-    choose g hgc U haU hgU using hg
-    refine ⟨g, fun k => ⟨U k, haU k, hgU k⟩, ?_⟩
-    have h1 := congrArg (stalkToGerm 𝓘(𝕜, E) ω M a) hcf
-    rw [map_sum, stalkToGerm_structureSheaf_germ] at h1
-    simp only [smul_eq_mul, map_mul, hgc, stalkToGerm_coord, ← Germ.coe_mul] at h1
-    rw [germ_coe_sum, Germ.coe_eq] at h1
-    filter_upwards [h1, V.2.mem_nhds haV] with x hx hxV
-    rw [Finset.sum_apply] at hx
-    have hx' : extendSection 𝕜 E hsec x = hfun j x := by
-      rw [extendSection_of_mem 𝕜 E _ hxV, sectionOfContMDiffOn_apply]
-    rw [← hx', ← hx]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Pi.mul_apply, extendSection_of_mem 𝕜 E _ hxV.1]
-    rfl
+        ∀ᶠ x in 𝓝 a, hfun j x = ∑ k, g k x * z k x := fun j =>
+    exists_sum_mul_coord_of_forall_eq_zero hY hφ₀ ha haφ₀ V haV
+      ((coordFunctional ψ (σ₁ j)).contMDiff.comp_contMDiffOn
+        ((contMDiffOn_of_mem_maximalAtlas hφ₁.1).mono fun x hx => hx.2))
+      fun y hyV hyY => (hφ₁.2 _ hyV.2).1 (hYS hyY) j
   choose g hgU hrep using hrepr
   choose U haU hgU using hgU
   -- (B) the differentials in the chart `φ₀`
-  have hcd : ∀ k, DifferentiableAt 𝕜 (fun v : E => ψ v (σ₀ k)) (φ₀ a) := fun k =>
-    (coordFunctional ψ (σ₀ k)).differentiableAt
   have hcf : ∀ k, fderiv 𝕜 (fun v : E => ψ v (σ₀ k)) (φ₀ a) = coordFunctional ψ (σ₀ k) := fun k =>
     (coordFunctional ψ (σ₀ k)).fderiv
-  have hgd : ∀ j k, DifferentiableAt 𝕜 (g j k ∘ φ₀.symm) (φ₀ a) := by
-    intro j k
-    have h2 : IsOpen (φ₀.target ∩ φ₀.symm ⁻¹' (U j k : Set M)) :=
-      φ₀.isOpen_inter_preimage_symm (U j k).2
-    have h1 : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜) ω (g j k ∘ φ₀.symm)
-        (φ₀.target ∩ φ₀.symm ⁻¹' (U j k : Set M)) :=
-      (hgU j k).comp ((contMDiffOn_symm_of_mem_maximalAtlas hφ₀.1).mono Set.inter_subset_left)
-        fun v hv => hv.2
-    have h3 : φ₀ a ∈ φ₀.target ∩ φ₀.symm ⁻¹' (U j k : Set M) :=
-      ⟨φ₀.map_source haφ₀, by rw [Set.mem_preimage, φ₀.left_inv haφ₀]; exact haU j k⟩
-    exact (contMDiffAt_iff_contDiffAt.mp (h1.contMDiffAt (h2.mem_nhds h3))).differentiableAt
-      (by simp)
   set e : Fin c → E →L[𝕜] 𝕜 := fun k => coordFunctional ψ (σ₀ k) with hedef
   set d : Fin s → E →L[𝕜] 𝕜 := fun j => fderiv 𝕜 (hfun j ∘ φ₀.symm) (φ₀ a) with hddef
-  have hDh : ∀ j, d j = ∑ k, g j k a • e k := by
-    intro j
-    have hrep' : (hfun j ∘ φ₀.symm) =ᶠ[𝓝 (φ₀ a)]
-        fun v => ∑ k, (g j k ∘ φ₀.symm) v * ψ v (σ₀ k) := by
-      filter_upwards [(φ₀.tendsto_symm haφ₀).eventually (hrep j),
-        φ₀.open_target.mem_nhds (φ₀.map_source haφ₀)] with v hv hvT
-      rw [Function.comp_apply, hv]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      change g j k (φ₀.symm v) * ψ (φ₀ (φ₀.symm v)) (σ₀ k) = g j k (φ₀.symm v) * ψ v (σ₀ k)
-      rw [φ₀.right_inv hvT]
-    change fderiv 𝕜 (hfun j ∘ φ₀.symm) (φ₀ a) = _
-    rw [hrep'.fderiv_eq]
-    have hsumfun : (fun v : E => ∑ k, (g j k ∘ φ₀.symm) v * ψ v (σ₀ k)) =
-        ∑ k, fun v : E => (g j k ∘ φ₀.symm) v * ψ v (σ₀ k) := by
-      ext v
-      simp [Finset.sum_apply]
-    rw [hsumfun, fderiv_sum (A := fun k => fun v : E => (g j k ∘ φ₀.symm) v * ψ v (σ₀ k))
-      fun k _ => (hgd j k).mul (hcd k)]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    change fderiv 𝕜 ((g j k ∘ φ₀.symm) * fun v : E => ψ v (σ₀ k)) (φ₀ a) = _
-    rw [fderiv_mul (hgd j k) (hcd k), hcf k]
-    have h0 : ψ (φ₀ a) (σ₀ k) = 0 := (hφ₀.2 a haφ₀).1 ha k
-    refine ContinuousLinearMap.ext fun v => ?_
-    simp [h0, Function.comp_apply, φ₀.left_inv haφ₀, hedef]
+  have hDh : ∀ j, d j = ∑ k, g j k a • e k := fun j =>
+    fderiv_comp_symm_eq_sum_of_eventuallyEq hφ₀ ha haφ₀ (haU j) (hgU j) (hrep j)
   have hfdz : ∀ k, fderiv 𝕜 (z k ∘ φ₀.symm) (φ₀ a) = e k := by
     intro k
     have hev : (z k ∘ φ₀.symm) =ᶠ[𝓝 (φ₀ a)] fun v => ψ v (σ₀ k) := by
@@ -336,32 +394,8 @@ theorem exists_adaptedChart_flag_protected (hY : IsClosedSubmanifold ψ Y c) (hY
   obtain ⟨e₀, σ, he₀, hae₀, -, hZad, hz'e⟩ := exists_adaptedChart_zeroSet' E ψ z' a hz'c hz'0 hind
   set Gτ : M → Matrix (Fin s) (Fin s) 𝕜 := fun x => Matrix.of fun j j' => g j (τ j') x with hGτ
   -- invertibility of `Gτ a` from the independence of the exchanged family
-  have hGa : IsUnit (Gτ a) := by
-    rw [← Matrix.vecMul_injective_iff_isUnit]
-    have hker : ∀ v : Fin s → 𝕜, Matrix.vecMul v (Gτ a) = 0 → v = 0 := by
-      intro v hv
-      have hv' : ∀ j', ∑ j, v j * g j (τ j') a = 0 := fun j' => congrFun hv j'
-      have hsum : ∑ x : Fin s ⊕ K,
-          (Sum.elim v fun k : K => -(∑ j, v j * g j k a)) x •
-            Sum.elim d (fun k : K => e k) x = 0 := by
-        rw [Fintype.sum_sum_type]
-        simp only [Sum.elim_inl, Sum.elim_inr]
-        have hA : ∑ j, v j • d j = ∑ k, (∑ j, v j * g j k a) • e k := by
-          simp_rw [hDh, Finset.smul_sum, smul_smul]
-          rw [Finset.sum_comm]
-          simp_rw [Finset.sum_smul]
-        rw [hA, ← Finset.sum_add_sum_compl K, ← hmapK, Finset.sum_map]
-        have hB : ∑ j', (∑ j, v j * g j (τ j') a) • e (τ j') = 0 :=
-          Finset.sum_eq_zero fun j' _ => by rw [hv' j', zero_smul]
-        rw [hB, add_zero, Finset.sum_coe_sort K fun k => -(∑ j, v j * g j k a) • e k]
-        simp only [neg_smul, Finset.sum_neg_distrib, add_neg_cancel]
-      have := Fintype.linearIndependent_iff.mp hli _ hsum
-      funext j
-      exact this (Sum.inl j)
-    intro v w hvw
-    have hvw' : Matrix.vecMul v (Gτ a) = Matrix.vecMul w (Gτ a) := hvw
-    have := hker (v - w) (by rw [Matrix.sub_vecMul, hvw', sub_self])
-    exact sub_eq_zero.mp this
+  have hGa : IsUnit (Gτ a) :=
+    isUnit_of_linearIndependent_sum_elim e d (fun j k => g j k a) hDh K τ hmapK hli
   have hdet_a : (Gτ a).det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).mp hGa).ne_zero
   -- the open neighbourhood `N` of `a`
   have hN : ∀ᶠ x in 𝓝 a, x ∈ V ∧ (∀ j, hfun j x = ∑ k, g j k x * z k x) ∧
@@ -458,7 +492,7 @@ theorem fderiv_comp_symm_mem_span_of_forall_eq_zero (hY : IsClosedSubmanifold ψ
   set hsec := sectionOfContMDiffOn f U hfU with hhsec
   have hmem : (structureSheaf 𝕜 E M).presheaf.germ U a haU hsec ∈ hY.idealSheaf.stalkIdeal a := by
     rw [hY.germ_mem_stalkIdeal_idealSheaf_iff U ha haU]
-    filter_upwards [(continuous_subtype_val.isOpen_preimage _ U.2).mem_nhds
+    filter_upwards [(continuous_subtypeVal.isOpen_preimage _ U.2).mem_nhds
       (show (⟨a, ha⟩ : Y) ∈ {y : Y | (y : M) ∈ U} from haU)] with y hyU
     rw [extendSection_of_mem 𝕜 E _ hyU, sectionOfContMDiffOn_apply]
     exact hf0 y hyU y.2

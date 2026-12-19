@@ -105,7 +105,7 @@ theorem isProperMap_restrictMap (hS : IsClosedSubmanifold ψ S s) (h : IsBlowUp 
       (strictTransform_subset_preimage h.contMDiff.continuous hS.isClosed)) :=
   isProperMap_of_comp_of_t2 (hS'.restrictMap hS π h.contMDiff
     (strictTransform_subset_preimage h.contMDiff.continuous hS.isClosed)).contMDiff.continuous
-    continuous_subtype_val (h.isProperMap.restrict hS'.isClosed)
+    continuous_subtypeVal (h.isProperMap.restrict hS'.isClosed)
 
 omit [IsManifold 𝓘(𝕜, E) ω M] in
 /-- The restricted blow-down is a bijection `S' ∖ π⁻¹(Y) → S ∖ Y` (the ambient bijection of
@@ -174,7 +174,7 @@ theorem restrictInvFun_of_mem (Ψ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, 
     restrictInvFun hS hS' Ψ hΨ p₀ y =
       ⟨Ψ.invFun (y : S).1, invFun_mem_strictTransform Ψ hΨ hy.1 (y : S).2 hy.2⟩ := by
   unfold restrictInvFun
-  exact dif_pos hy
+  exact dite_eq_left hy
 
 /-- The local inverse of `π` at a point of `S'` off the centre, restricted to the submanifolds:
 a partial diffeomorphism of the bundled `S'` and `S` agreeing with the restricted blow-down on
@@ -218,15 +218,15 @@ def restrictPartialDiffeomorph (Ψ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜,
     exact Subtype.ext ((hΨ hm).trans (Ψ.right_inv hy'.1))
   open_source :=
     (Ψ.open_source.inter (hY.isClosed.isOpen_compl.preimage h.contMDiff.continuous)).preimage
-      continuous_subtype_val
-  open_target := (Ψ.open_target.inter hY.isClosed.isOpen_compl).preimage continuous_subtype_val
+      continuous_subtypeVal
+  open_target := (Ψ.open_target.inter hY.isClosed.isOpen_compl).preimage continuous_subtypeVal
   contMDiffOn_toFun := (hS'.restrictMap hS π h.contMDiff
     (strictTransform_subset_preimage h.contMDiff.continuous hS.isClosed)).contMDiff.contMDiffOn
   contMDiffOn_invFun := by
     intro y hy
     have hy' : (y : S).1 ∈ Ψ.target ∧ (y : S).1 ∉ Y := hy
     have hT : IsOpen {y : hS.toAnalyticManifold | (y : S).1 ∈ Ψ.target ∧ (y : S).1 ∉ Y} :=
-      (Ψ.open_target.inter hY.isClosed.isOpen_compl).preimage continuous_subtype_val
+      (Ψ.open_target.inter hY.isClosed.isOpen_compl).preimage continuous_subtypeVal
     refine ContMDiffAt.contMDiffWithinAt ?_
     refine hS'.contMDiffAt_of_val ?_
     have hev : (Subtype.val ∘ restrictInvFun hS hS' Ψ hΨ p₀) =ᶠ[nhds y]

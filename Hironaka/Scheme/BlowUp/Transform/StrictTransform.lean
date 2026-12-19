@@ -40,8 +40,8 @@ ideal, `Jˢ` the strict transform (the `E`-power torsion saturation of `J* = J.c
 
 ## Generic lemmas on ideal sheaves used along the way
 
-* `comap_mul`, `comap_pow`: the inverse image ideal sheaf is multiplicative (the affine formula
-  for inverse images on a cover).
+* `hironaka_comap_mul`, `hironaka_comap_pow`: the inverse image ideal sheaf is multiplicative (the
+  affine formula for inverse images on a cover).
 * `comap_iSup`: `comap` preserves suprema (it is a lower adjoint).
 * `comap_colon_le`, `comap_saturate_le`: colons and saturations pull back into colons and
   saturations.
@@ -84,22 +84,22 @@ theorem exists_affineOpens_le_preimage (f : Y ⟶ X) (y : Y) :
 
 /-- The inverse image ideal sheaf is multiplicative ([Sta, Tag 080A]: the ideal of the exceptional
 divisor of a composite of blow-ups is the product of the two inverse images), by the affine formula
-`ideal_comap_of_le` on a cover. -/
-theorem comap_mul (I K : X.IdealSheafData) (f : Y ⟶ X) :
+`hironaka_ideal_comap_of_le` on a cover. -/
+theorem hironaka_comap_mul (I K : X.IdealSheafData) (f : Y ⟶ X) :
     (I * K).comap f = I.comap f * K.comap f := by
   choose U V hyV hVU using exists_affineOpens_le_preimage f
   refine ext_of_iSup_eq_top V ?_ fun y => ?_
   · exact top_le_iff.mp fun z _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨z, hyV z⟩
-  · rw [ideal_comap_of_le _ f (U y) (V y) (hVU y), ideal_mul, Pi.mul_apply, ideal_mul,
-      Pi.mul_apply, ideal_comap_of_le I f (U y) (V y) (hVU y),
-      ideal_comap_of_le K f (U y) (V y) (hVU y), Ideal.map_mul]
+  · rw [hironaka_ideal_comap_of_le _ f (U y) (V y) (hVU y), ideal_mul, Pi.mul_apply, ideal_mul,
+      Pi.mul_apply, hironaka_ideal_comap_of_le I f (U y) (V y) (hVU y),
+      hironaka_ideal_comap_of_le K f (U y) (V y) (hVU y), Ideal.map_mul]
 
 /-- The power form: `f⁻¹(K^n)·𝒪_Y = (f⁻¹K·𝒪_Y)^n`. -/
-theorem comap_pow (K : X.IdealSheafData) (f : Y ⟶ X) (n : ℕ) :
+theorem hironaka_comap_pow (K : X.IdealSheafData) (f : Y ⟶ X) (n : ℕ) :
     (K ^ n).comap f = K.comap f ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, comap_mul, ih, pow_succ]
+  | succ n ih => rw [pow_succ, hironaka_comap_mul, ih, pow_succ]
 
 theorem comap_iSup {ι : Sort*} (I : ι → X.IdealSheafData) (f : Y ⟶ X) :
     (⨆ i, I i).comap f = ⨆ i, (I i).comap f :=
@@ -107,14 +107,14 @@ theorem comap_iSup {ι : Sort*} (I : ι → X.IdealSheafData) (f : Y ⟶ X) :
 
 theorem comap_colon_le (I K : X.IdealSheafData) (f : Y ⟶ X) :
     (I.colon K).comap f ≤ (I.comap f).colon (K.comap f) := by
-  rw [le_colon_iff_mul_le, ← comap_mul]
+  rw [le_colon_iff_mul_le, ← hironaka_comap_mul]
   exact comap_mono f (colon_mul_le I K)
 
 theorem comap_saturate_le (I K : X.IdealSheafData) (f : Y ⟶ X) :
     (I.saturate K).comap f ≤ (I.comap f).saturate (K.comap f) := by
   rw [saturate, comap_iSup]
   refine iSup_mono fun i => ?_
-  rw [← comap_pow]
+  rw [← hironaka_comap_pow]
   exact comap_colon_le I (K ^ i) f
 
 /-- An invertible ideal sheaf has no torsion: `(⊥ : E ^ i) = ⊥`. -/
@@ -222,7 +222,7 @@ theorem isInvertible_comap_subschemeι_of_colon_eq {E S : X.IdealSheafData} (hE 
       exact (hker u).mpr hu
     exact mem_nonZeroDivisors_iff.mpr ⟨fun w hw => key w (by rw [mul_comm]; exact hw), key⟩
   · -- `(E.comap ι)(V) = (ē)`
-    rw [ideal_comap_of_le E ι U V le_rfl, hEe, Ideal.map_span, Set.image_singleton,
+    rw [hironaka_ideal_comap_of_le E ι U V le_rfl, hEe, Ideal.map_span, Set.image_singleton,
       Scheme.Hom.appLE_eq_app]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

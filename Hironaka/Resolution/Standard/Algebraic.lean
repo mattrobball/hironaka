@@ -26,7 +26,7 @@ integral scheme `X`, separated and of finite type over a field `k` of characteri
 blow-up `π : X' → X` along an ideal sheaf supported exactly on the singular locus, with `X'` smooth
 over `k`; `π` is proper and an isomorphism over the smooth locus of `X`. It is stated with Mathlib's
 definitions and two that Mathlib lacks, effective Cartier ideal sheaves and blow-ups given by their
-universal property, defined from Mathlib's alone (`Scheme.IdealSheafData.IsEffectiveCartier`,
+universal property, defined from Mathlib's alone (`Scheme.IdealSheafData.IsEffectiveCartierIdeal`,
 `Scheme.Hom.IsBlowUpAlong`, in `Hironaka.Scheme.BlowUp.BlowUpAlong.Defs`, a module importing Mathlib
 only), so that the challenge file `Challenge/Standard.lean` imports Mathlib only and repeats the two
 definitions word for word. They are the library's `Scheme.IdealSheafData.IsInvertible` and
@@ -41,7 +41,7 @@ property of the blow-up (`Scheme.IdealSheafData.blowUp.isBlowUp`, read through
 (`Scheme.IdealSheafData.blowUp.isProper_π`) and an isomorphism over the complement of the support of
 `D` (`Scheme.IdealSheafData.blowUp.isIso_π_restrict_compl_support`), which is the smooth locus of
 `X` since over the perfect field `k` the singular locus is the complement of the smooth locus
-(`Scheme.singularLocus_eq_compl_smoothLocus`, [Sta, Tag 00TV]); and `D.blowUp` is regular, hence
+(`Scheme.nonRegularLocus_eq_compl_smoothLocus`, [Sta, Tag 00TV]); and `D.blowUp` is regular, hence
 smooth over `k` (`Scheme.smooth_iff_isRegular`).
 -/
 
@@ -84,13 +84,13 @@ theorem exists_isBlowUpAlong_smooth {k : Type u} [Field k] [CharZero k]
   let Xk : AlgScheme k := MorphismProperty.Over.mk ⊤ f ⟨inferInstance, inferInstance⟩
   have : IsIntegral Xk.left := ‹IsIntegral X›
   obtain ⟨D, hsupp, hreg⟩ : ∃ D : X.IdealSheafData,
-      (D.support : Set X) = X.singularLocus ∧ IsRegular D.blowUp :=
+      (D.support : Set X) = X.nonRegularLocus ∧ IsRegular D.blowUp :=
     exists_support_eq_singularLocus_isRegular_blowUp Xk
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hprop : IsProper D.blowUpπ := Scheme.IdealSheafData.blowUp.isProper_π (X := X) D
   -- the centre is the complement of the smooth locus
   have hsupp' : (D.support : Set X) = (f.smoothLocus : Set X)ᶜ :=
-    hsupp.trans (Scheme.singularLocus_eq_compl_smoothLocus f)
+    hsupp.trans (Scheme.nonRegularLocus_eq_compl_smoothLocus f)
   have hU : D.support.compl = f.smoothLocus := by
     ext x
     change x ∉ (D.support : Set X) ↔ x ∈ (f.smoothLocus : Set X)

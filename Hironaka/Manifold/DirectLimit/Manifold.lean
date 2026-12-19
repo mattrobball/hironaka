@@ -275,7 +275,9 @@ instance limitIsManifold : IsManifold 𝓘(𝕜, E) ω c.Limit := by
   have h1 : ContMDiffOn 𝓘(𝕜, E) 𝓘(𝕜, E) ω (c.transition n m)
       (c.toLimit n ⁻¹' Set.range (c.toLimit m) ∩ φ.source ∩ c.transition n m ⁻¹' ψ.source) :=
     (c.contMDiffOn_transition n m).mono fun x hx => hx.1.1
-  rw [contMDiffOn_iff_of_mem_maximalAtlas' (IsManifold.subset_maximalAtlas hφ)
+  rw [contMDiffOn_iff_of_mem_maximalAtlas'
+    (s := c.toLimit n ⁻¹' Set.range (c.toLimit m) ∩ φ.source ∩ c.transition n m ⁻¹' ψ.source)
+    (IsManifold.subset_maximalAtlas hφ)
     (IsManifold.subset_maximalAtlas hψ) (fun x hx => hx.1.2) fun x hx => hx.2] at h1
   simp only [OpenPartialHomeomorph.extend_coe, OpenPartialHomeomorph.extend_coe_symm,
     modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id,

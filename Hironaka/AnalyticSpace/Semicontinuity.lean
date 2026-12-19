@@ -179,7 +179,7 @@ theorem modelIdealAt_ne_top (z : localModel K n G f) : modelIdealAt G f z ≠ �
 
 /-- The underlying point of `Kⁿ` of a point of the local model depends continuously on it. -/
 theorem continuous_localModel_pt : Continuous fun z' : localModel K n G f => z'.1.1 :=
-  continuous_subtype_val.comp continuous_subtype_val
+  continuous_subtypeVal.comp continuous_subtypeVal
 
 /-- The displacement `z' − z` in the coordinates of `Kⁿ` tends to `0` as `z' → z` in the model. -/
 theorem tendsto_localModel_sub (z : localModel K n G f) :
@@ -310,7 +310,7 @@ theorem eventually_dimAt_le (X : AnalyticSpace.{u} K) (x : X) :
     ∀ᶠ y in 𝓝 x, AnalyticSpace.dimAt X y ≤ AnalyticSpace.dimAt X x := by
   obtain ⟨U, hxU, n, k, G, f, W, ⟨e⟩⟩ := X.locallyModel x
   have hφ : Continuous fun y : U => (e.hom.1.base y).1 :=
-    continuous_subtype_val.comp (KIso.homeomorph e).continuous
+    continuous_subtypeVal.comp (KIso.homeomorph e).continuous
   have h := (hφ.tendsto ⟨x, hxU⟩).eventually
     (eventually_ringKrullDim_stalk_localModel_le G f (e.hom.1.base ⟨x, hxU⟩).1)
   rw [nhds_subtype, Filter.eventually_comap] at h

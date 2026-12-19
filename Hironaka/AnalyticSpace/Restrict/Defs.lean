@@ -90,9 +90,9 @@ instance locallyCompactSpace : LocallyCompactSpace X := by
   refine ⟨fun x N hN => ?_⟩
   obtain ⟨U, hxU, hU, -⟩ := exists_nhd_locallyCompact_secondCountable X x
   obtain ⟨t, ht, hts, htc⟩ := hU.local_compact_nhds ⟨x, hxU⟩ (Subtype.val ⁻¹' N)
-    (continuous_subtype_val.continuousAt.preimage_mem_nhds hN)
-  refine ⟨Subtype.val '' t, U.isOpen.isOpenMap_subtype_val.image_mem_nhds ht, ?_,
-    htc.image continuous_subtype_val⟩
+    (continuous_subtypeVal.continuousAt.preimage_mem_nhds hN)
+  refine ⟨Subtype.val '' t, U.isOpen.isOpenMap_subtypeVal.image_mem_nhds ht, ?_,
+    htc.image continuous_subtypeVal⟩
   rintro _ ⟨y, hy, rfl⟩
   exact hts hy
 

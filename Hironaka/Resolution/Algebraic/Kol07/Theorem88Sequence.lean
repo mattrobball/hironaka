@@ -98,9 +98,9 @@ theorem logDerivativeIter_iSup_le {ι : Sort*} (t : ℕ) (K : ι → X.IdealShea
     S.logDerivativeIter f t (⨆ i, K i) ≤ ⨆ i, S.logDerivativeIter f t (K i) := by
   refine Scheme.IdealSheafData.le_of_stalkIdeal_le fun x => ?_
   let _ := f.stalkAlgebra x
-  rw [stalkIdeal_iSup', stalkIdeal_logDerivativeIter f S _ t x]
+  rw [stalkIdeal_iSup, stalkIdeal_logDerivativeIter f S _ t x]
   simp only [stalkIdeal_logDerivativeIter f S _ t x]
-  rw [stalkIdeal_iSup']
+  rw [stalkIdeal_iSup]
   exact Ideal.logDerivativeIter_iSup_le _ t _
 
 end LogSup

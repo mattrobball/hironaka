@@ -221,7 +221,7 @@ theorem nonmonomialPart_markedTransform :
   have h2 : T.I.comap Z.blowUpπ =
       (T.E.totalTransform Z).monomial aM * (nonmonomialPart T.I T.E).comap
           Z.blowUpπ := by
-    rw [← haM, ← comap_mul, monomialPart_mul_nonmonomialPart T.toTriple]
+    rw [← haM, ← hironaka_comap_mul, monomialPart_mul_nonmonomialPart T.toTriple]
   rw [markedTransform, h1, h2]
   exact nonmonomialPart_monomial_mul (blowUpTriple T Z hZ).toTriple aM _ hNπ
 

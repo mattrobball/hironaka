@@ -140,7 +140,7 @@ theorem aeval_chartCoordinates_eq
     rw [MvPolynomial.aeval_X, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, hσ,
       AlgHom.restrictScalars_apply]
     by_cases h : i.val < r ∧ i ≠ j
-    · rw [dif_pos h]
+    · rw [dite_eq_left h]
       have hm : modelHom k (center n r) j (MvPolynomial.X i) =
           frac (a := MvPolynomial.X j) (X_mem_coordinateIdeal k (center n r) h.1) :=
         Subtype.ext (by rw [coe_modelHom, modelAux_X_of_mem k (center n r) j h.1 h.2, coe_frac])
@@ -150,7 +150,7 @@ theorem aeval_chartCoordinates_eq
         change awayFrac _ 1 (E.v i) = awayFrac _ 1 (algebraMap (MvPolynomial (Fin n) k) Γ(X, E.U)
           (MvPolynomial.X i))
         rw [hv i])
-    · rw [dif_neg h]
+    · rw [dite_eq_right h]
       have mem : algebraMap (MvPolynomial (Fin n) k) (Localization.Away (MvPolynomial.X (R := k) j))
           (MvPolynomial.X i) ∈
             affineBlowUpAlgebra (centerIdeal k n r) (MvPolynomial.X (R := k) j) :=
@@ -196,7 +196,7 @@ end Generic
 (otherwise) are étale coordinates: `k[t] → Γ(U)[J/x_j]`, `t_i ↦ y_i`, is étale (the coordinates
 (60.2) of [Kol07, Definition 60], which "give local coordinates on a chart"). -/
 theorem etale_aeval_chartCoordinates :
-    letI := f.sectionsAlgebra E.U.1
+    letI := f.hironaka_sectionsAlgebra E.U.1
     letI : Algebra k (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) :=
       ((algebraMap Γ(X, E.U) _).comp (algebraMap k Γ(X, E.U))).toAlgebra
     (MvPolynomial.aeval (R := k) fun i : Fin n =>
@@ -204,7 +204,7 @@ theorem etale_aeval_chartCoordinates :
         (ratio E.centerIdeal (E.coord j hj) (E.coord i h.1) :
           affineBlowUpAlgebra E.centerIdeal (E.coord j hj))
       else algebraMap Γ(X, E.U) _ (E.v i)).toRingHom.Etale := by
-  let _ := f.sectionsAlgebra E.U.1
+  let _ := f.hironaka_sectionsAlgebra E.U.1
   let φ : MvPolynomial (Fin n) k →+* Γ(X, E.U) := (MvPolynomial.aeval (R := k) E.v).toRingHom
   have hφ : φ.Etale := (etale_toAffineSpace_iff f E.U.2 E.v).mp E.etale
   let _ : Algebra (MvPolynomial (Fin n) k) Γ(X, E.U) := φ.toAlgebra

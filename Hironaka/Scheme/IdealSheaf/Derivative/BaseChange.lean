@@ -65,7 +65,7 @@ an `L`-algebra, and `φ : A → B` the stalk map; to show: `D_L(J B) = D_k(J) B`
   isomorphisms and read as `Algebra.IsPushout` by `CommRingCat.isPushout_iff_isPushout`
   (`isPushout_appLE_of_isPullback_specMap`). The section-level inclusion
   `D_k(I(U)) Γ(p⁻¹U) ⊆ D_L(I(U) Γ(p⁻¹U))` then passes to the stalk through `stalkIdeal_eq_map_germ`,
-  `ideal_comap_of_le` (`Hironaka/Scheme/BlowUp/InverseImage.lean`) and `ideal_derivative`
+  `hironaka_ideal_comap_of_le` (`Hironaka/Scheme/BlowUp/InverseImage.lean`) and `ideal_derivative`
   (`Hironaka/Scheme/IdealSheaf/Derivative/Sheaf.lean`).
 
 Used for the functoriality of order reduction under a change of fields
@@ -160,8 +160,8 @@ theorem ΓSpecIso_inv_comp_appTop_specMap (σ : k →+* L) :
 induced by `g'` restricted along `σ`: the tower `k → L → Γ(Y, V)`. -/
 theorem Scheme.Hom.algebraMap_sectionsAlgebra_comp_specMap (g' : Y ⟶ Spec (.of L)) (σ : k →+* L)
     (V : Y.Opens) :
-    letI := (g' ≫ Spec.map (CommRingCat.ofHom σ)).sectionsAlgebra V
-    letI := g'.sectionsAlgebra V
+    letI := (g' ≫ Spec.map (CommRingCat.ofHom σ)).hironaka_sectionsAlgebra V
+    letI := g'.hironaka_sectionsAlgebra V
     algebraMap k Γ(Y, V) = (algebraMap L Γ(Y, V)).comp σ := by
   have h : (g' ≫ Spec.map (CommRingCat.ofHom σ)).appLE ⊤ V le_top =
       (Spec.map (CommRingCat.ofHom σ)).appTop ≫ g'.appLE ⊤ V le_top :=
@@ -186,12 +186,12 @@ map on sections `f.appLE U V e` (the sections form of `isScalarTower_stalkAlgebr
 `Hironaka/Scheme/IdealSheaf/Derivative/Pullback.lean`). -/
 theorem Scheme.Hom.isScalarTower_sectionsAlgebra_appLE (fX : X ⟶ Spec (.of k)) (f : Y ⟶ X)
     (U : X.Opens) (V : Y.Opens) (e : V ≤ f ⁻¹ᵁ U) :
-    letI := fX.sectionsAlgebra U
-    letI := (f ≫ fX).sectionsAlgebra V
+    letI := fX.hironaka_sectionsAlgebra U
+    letI := (f ≫ fX).hironaka_sectionsAlgebra V
     letI := (f.appLE U V e).hom.toAlgebra
     IsScalarTower k Γ(X, U) Γ(Y, V) :=
-  letI := fX.sectionsAlgebra U
-  letI := (f ≫ fX).sectionsAlgebra V
+  letI := fX.hironaka_sectionsAlgebra U
+  letI := (f ≫ fX).hironaka_sectionsAlgebra V
   letI := (f.appLE U V e).hom.toAlgebra
   IsScalarTower.of_algebraMap_eq' (by
     have h : fX.appLE ⊤ U le_top ≫ f.appLE U V e = (f ≫ fX).appLE ⊤ V le_top :=
@@ -227,8 +227,8 @@ variable {p : Y ⟶ X} {g' : Y ⟶ Spec (.of L)} {f : X ⟶ Spec (.of k)} {σ : 
 `L`-structure induced by `g'` restricted along `σ` (`p ≫ f = g' ≫ Spec σ`). -/
 theorem Scheme.Hom.algebraMap_sectionsAlgebra_of_isPullback_specMap
     (sq : IsPullback p g' f (Spec.map (CommRingCat.ofHom σ))) (V : Y.Opens) :
-    letI := (p ≫ f).sectionsAlgebra V
-    letI := g'.sectionsAlgebra V
+    letI := (p ≫ f).hironaka_sectionsAlgebra V
+    letI := g'.hironaka_sectionsAlgebra V
     algebraMap k Γ(Y, V) = (algebraMap L Γ(Y, V)).comp σ := by
   rw [sq.w]
   exact Scheme.Hom.algebraMap_sectionsAlgebra_comp_specMap g' σ V
@@ -305,13 +305,13 @@ theorem derivative_comap_of_isPullback_specMap [CharZero k]
     have hy : y ∈ p ⁻¹ᵁ U.1 := hxU
     rw [stalkIdeal_eq_map_germ ((derivative f I).comap p) ⟨_, hV⟩ hy,
       stalkIdeal_eq_map_germ (derivative g' (I.comap p)) ⟨_, hV⟩ hy,
-      ideal_comap_of_le (derivative f I) p U ⟨_, hV⟩ le_rfl,
-      ideal_derivative g' (I.comap p) ⟨_, hV⟩, ideal_comap_of_le I p U ⟨_, hV⟩ le_rfl,
+      hironaka_ideal_comap_of_le (derivative f I) p U ⟨_, hV⟩ le_rfl,
+      ideal_derivative g' (I.comap p) ⟨_, hV⟩, hironaka_ideal_comap_of_le I p U ⟨_, hV⟩ le_rfl,
       ideal_derivative f I U]
     refine Ideal.map_mono ?_
-    let _ := f.sectionsAlgebra U.1
-    let _ := g'.sectionsAlgebra (p ⁻¹ᵁ U.1)
-    let _ := (p ≫ f).sectionsAlgebra (p ⁻¹ᵁ U.1)
+    let _ := f.hironaka_sectionsAlgebra U.1
+    let _ := g'.hironaka_sectionsAlgebra (p ⁻¹ᵁ U.1)
+    let _ := (p ≫ f).hironaka_sectionsAlgebra (p ⁻¹ᵁ U.1)
     let _ := (p.appLE U.1 (p ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
     let _ := σ.toAlgebra
     have := Scheme.Hom.isScalarTower_sectionsAlgebra_appLE f p U.1 (p ⁻¹ᵁ U.1) le_rfl

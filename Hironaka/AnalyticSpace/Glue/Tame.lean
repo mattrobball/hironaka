@@ -177,17 +177,17 @@ noncomputable def toMap (P : PairIso Ci Cj V hVi hVj) : Set.Elem (P.Ωi : Set Ci
   fun y => (KLocallyRingedSpace.Hom.toFun P.e.hom y).1
 
 theorem continuous_toMap (P : PairIso Ci Cj V hVi hVj) : Continuous P.toMap :=
-  continuous_subtype_val.comp P.e.hom.1.base.hom.continuous
+  continuous_subtypeVal.comp P.e.hom.1.base.hom.continuous
 
 /-- The inverse transition as a map on its domain, valued in `Y_i`. -/
 noncomputable def invMap (P : PairIso Ci Cj V hVi hVj) : Set.Elem (P.Ωj : Set Cj.Y) → Ci.Y :=
   fun z => (KLocallyRingedSpace.Hom.toFun P.e.inv z).1
 
 theorem continuous_invMap (P : PairIso Ci Cj V hVi hVj) : Continuous P.invMap :=
-  continuous_subtype_val.comp P.e.inv.1.base.hom.continuous
+  continuous_subtypeVal.comp P.e.inv.1.base.hom.continuous
 
 /-- The graph of the transition. -/
-def graph (P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) := graphOn P.toMap P.Ωi
+noncomputable def graph (P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) := graphOn P.toMap P.Ωi
 
 /-- The real graph `{(f_i x, f_j x) : x ∈ V}`. -/
 def realGraph (_P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) :=
@@ -195,7 +195,8 @@ def realGraph (_P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) :=
       KLocallyRingedSpace.Hom.toFun Cj.f ⟨v.1, hVj v.2⟩)}
 
 /-- The pairs of real points outside both domains, `f_i(U_i ∖ V) × f_j(U_j ∖ V)`. -/
-def outer (_P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) := Ci.imageDiff V ×ˢ Cj.imageDiff V
+noncomputable def outer (_P : PairIso Ci Cj V hVi hVj) : Set (Ci.Y × Cj.Y) :=
+  Ci.imageDiff V ×ˢ Cj.imageDiff V
 
 /-- A datum is tame when the closure of its graph avoids `outer`. -/
 def Tame (P : PairIso Ci Cj V hVi hVj) : Prop := Disjoint (closure P.graph) P.outer
@@ -220,7 +221,7 @@ theorem isClosed_realGraph (P : PairIso Ci Cj V hVi hVj) (hV : Ui ⊓ Uj ≤ V) 
     IsClosed P.realGraph := by
   have h := isClosed_image_prodMap_of_eq (Y := Ci.Y) (Y' := Cj.Y) Ci.isClosedEmbedding
     Cj.isClosedEmbedding (a := fun u : X.restrictOpen Ui => u.1)
-    (b := fun w : X.restrictOpen Uj => w.1) continuous_subtype_val continuous_subtype_val
+    (b := fun w : X.restrictOpen Uj => w.1) continuous_subtypeVal continuous_subtypeVal
   convert h using 1
   ext p
   constructor
@@ -297,8 +298,8 @@ theorem PairIso.exists_tame (P : PairIso Ci Cj (Ui ⊓ Uj) inf_le_left inf_le_ri
   have hle : SΩ ≤ P.Ωi := hSΩ
   let S' : Opens Cj.Y := ⟨Subtype.val '' (KLocallyRingedSpace.Hom.toFun P.e.hom '' {y | y.1 ∈ SΩ}),
       by
-    apply P.Ωj.2.isOpenMap_subtype_val
-    exact (KIso.homeomorph P.e).isOpenMap _ (hS.preimage continuous_subtype_val)⟩
+    apply P.Ωj.2.isOpenMap_subtypeVal
+    exact (KIso.homeomorph P.e).isOpenMap _ (hS.preimage continuous_subtypeVal)⟩
   have hS' : (S' : Set Cj.Y) = Subtype.val '' (KLocallyRingedSpace.Hom.toFun P.e.hom ''
       {y | y.1 ∈ SΩ}) := rfl
   have memi : ∀ v : X.restrictOpen (Ui ⊓ Uj),

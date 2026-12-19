@@ -32,7 +32,7 @@ the blow-up sequences of the resolution.
 ## Main declarations
 
 * `stalkIdeal_top`, `stalkIdeal_bot`, `stalkIdeal_mul`, `stalkIdeal_pow`, `ideal_iSup'`,
-  `stalkIdeal_iSup'` / `stalkIdeal_iSup`, `stalkIdeal_finset_prod`, `stalkIdeal_colon_le`,
+  `stalkIdeal_finset_prod`, `stalkIdeal_colon_le`,
   `stalkIdeal_colon_of_isInvertible`, `stalkIdeal_saturate_of_isInvertible`.
 * `le_of_forall_stalkIdeal_le_of_isMaximal`, `le_of_stalkIdeal_le`,
   `le_of_forall_stalkIdeal_le_of_isClosed`, `ext_stalkIdeal`.  The last two but one
@@ -50,50 +50,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
-/-- The stalk of the unit ideal sheaf is the unit ideal. -/
-theorem stalkIdeal_top (x : X) : (⊤ : X.IdealSheafData).stalkIdeal x = ⊤ := by
-  obtain ⟨U, hx⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ _ U hx]
-  exact Ideal.map_top _
-
-/-- The stalk of the zero ideal sheaf is zero. -/
-theorem stalkIdeal_bot (x : X) : (⊥ : X.IdealSheafData).stalkIdeal x = ⊥ := by
-  refine le_bot_iff.mp (iSup₂_le fun U hx => ?_)
-  rw [show (⊥ : X.IdealSheafData).ideal U = ⊥ from rfl, Ideal.map_bot]
-
-/-- The stalk of a product is the product of the stalks. -/
-theorem stalkIdeal_mul (I J : X.IdealSheafData) (x : X) :
-    (I * J).stalkIdeal x = I.stalkIdeal x * J.stalkIdeal x := by
-  obtain ⟨U, hx⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ _ U hx, stalkIdeal_eq_map_germ I U hx, stalkIdeal_eq_map_germ J U hx,
-    ideal_mul, Pi.mul_apply, Ideal.map_mul]
-
-/-- The stalk of a power is the power of the stalk. -/
-theorem stalkIdeal_pow (I : X.IdealSheafData) (n : ℕ) (x : X) :
-    (I ^ n).stalkIdeal x = I.stalkIdeal x ^ n := by
-  obtain ⟨U, hx⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ _ U hx, stalkIdeal_eq_map_germ I U hx, ideal_pow, Pi.pow_apply,
-    Ideal.map_pow]
-
 /-- Mathlib's `ideal_iSup` for a `Sort`-indexed supremum (a bounded supremum `⨆ i ∈ s` is one). -/
 theorem ideal_iSup' {ι : Sort*} (I : ι → X.IdealSheafData) :
     (⨆ i, I i).ideal = ⨆ i, (I i).ideal := by
   have h1 : (⨆ i, I i) = ⨆ i : PLift ι, I i.down := (iSup_plift_down I).symm
   rw [h1, ideal_iSup]
   exact iSup_plift_down fun i => (I i).ideal
-
-/-- The stalk of a `Sort`-indexed supremum is the supremum of the stalks. -/
-theorem stalkIdeal_iSup' {ι : Sort*} (I : ι → X.IdealSheafData) (x : X) :
-    (⨆ i, I i).stalkIdeal x = ⨆ i, (I i).stalkIdeal x := by
-  obtain ⟨U, hx⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ _ U hx, ideal_iSup', iSup_apply, Ideal.map_iSup]
-  exact iSup_congr fun i => (stalkIdeal_eq_map_germ (I i) U hx).symm
-
-/-- The stalk of a supremum is the supremum of the stalks (the `Type`-indexed instance of
-`stalkIdeal_iSup'`). -/
-theorem stalkIdeal_iSup {ι : Type*} (I : ι → X.IdealSheafData) (x : X) :
-    (⨆ i, I i).stalkIdeal x = ⨆ i, (I i).stalkIdeal x :=
-  stalkIdeal_iSup' I x
 
 /-- The stalk of a finite product of ideal sheaves is the product of the stalks
 (`stalkIdeal_mul` iterated; the empty product is the unit ideal, `stalkIdeal_top`). -/

@@ -94,7 +94,7 @@ theorem Zminus1_comap (I : AnalyticManifold.IdealSheaf M) (m : ℕ) {Y : Set M}
       have hopen : IsOpen (⇑h '' φ.source) := hh.isOpenMap _ φ.open_source
       have hmem : (⟨h x, hxY⟩ : Y) ∈ (Subtype.val : Y → M) ⁻¹' (⇑h '' φ.source) :=
         ⟨x, hxφ, rfl⟩
-      filter_upwards [(hopen.preimage continuous_subtype_val).mem_nhds hmem] with y hy
+      filter_upwards [(hopen.preimage continuous_subtypeVal).mem_nhds hmem] with y hy
       obtain ⟨w, hwφ, hwy⟩ := hy
       have hwC : w ∈ connectedComponentIn (⇑h ⁻¹' Y) x :=
         hφC ⟨hwφ, show h w ∈ Y by rw [hwy]; exact y.2⟩
@@ -173,7 +173,7 @@ theorem restrictInvFunOfPreimage_of_mem (Ψ : PartialDiffeomorph 𝓘(𝕜, E) �
         rw [(hΨ hm).trans (Ψ.right_inv hy)]
         exact (y : S).2⟩ := by
   unfold restrictInvFunOfPreimage
-  exact dif_pos hy
+  exact dite_eq_left hy
 
 omit hfd in
 /-- A local inverse of `h` restricted to the bundled hypersurfaces `h⁻¹(S)` and `S` is a partial
@@ -215,15 +215,15 @@ def restrictPartialDiffeomorphOfPreimage (Ψ : PartialDiffeomorph 𝓘(𝕜, E) 
     change h (Ψ.invFun (y : S).1) = (y : S).1
     have hm : Ψ.invFun (y : S).1 ∈ Ψ.source := Ψ.map_target hy
     exact (hΨ hm).trans (Ψ.right_inv hy)
-  open_source := Ψ.open_source.preimage continuous_subtype_val
-  open_target := Ψ.open_target.preimage continuous_subtype_val
+  open_source := Ψ.open_source.preimage continuous_subtypeVal
+  open_target := Ψ.open_target.preimage continuous_subtypeVal
   contMDiffOn_toFun :=
     ((hS.preimage_of_isLocalDiffeomorph hh).restrictMap hS h h.contMDiff
       fun _ hx => hx).contMDiff.contMDiffOn
   contMDiffOn_invFun := by
     intro y hy
     have hT : IsOpen {y : hS.toAnalyticManifold | (y : S).1 ∈ Ψ.target} :=
-      Ψ.open_target.preimage continuous_subtype_val
+      Ψ.open_target.preimage continuous_subtypeVal
     refine ContMDiffAt.contMDiffWithinAt ?_
     refine (hS.preimage_of_isLocalDiffeomorph hh).contMDiffAt_of_val ?_
     have hev : (Subtype.val ∘ restrictInvFunOfPreimage h hh hS Ψ hΨ p₀) =ᶠ[𝓝 y]

@@ -157,7 +157,7 @@ theorem isClosed_padSlice : IsClosed (padSlice.{u} σ G) := by
   rw [h]
   refine isClosed_iInter fun j => isClosed_singleton.preimage ?_
   exact (continuous_apply j.1).comp
-    (continuous_subtype_val.comp (continuous_sigma fun _ => continuous_id))
+    (continuous_subtypeVal.comp (continuous_sigma fun _ => continuous_id))
 
 /-- The complementary coordinates `Fin (n' - n) ↪ Fin n'`, enumerating `(range σ)ᶜ` through
 `complEquiv`. -/
@@ -181,7 +181,7 @@ theorem forall_padCompl_iff {z : Fin n' → 𝕜} :
 `⟨(), z⟩ ↦ z` (the lifted chart of the open `padOpens σ G ⊆ 𝕜ⁿ'`). -/
 theorem chartAt_pieceAmbient_apply (x y : pieceAmbient.{u} 𝕜 (padOpens σ G)) :
     chartAt (Fin n' → 𝕜) x y = (y.2 : Fin n' → 𝕜) := by
-  have e := ChartedSpace.sigma_chartAt (H := Fin n' → 𝕜)
+  have e := ChartedSpace.hironaka_sigma_chartAt (H := Fin n' → 𝕜)
     (M := fun _ : PUnit.{u + 1} => (padOpens σ G : Type))
     (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (padOpens σ G : Type))
   change chartAt (Fin n' → 𝕜) (⟨x.1, x.2⟩ : Σ _ : PUnit.{u + 1}, (padOpens σ G : Type))
@@ -215,7 +215,7 @@ theorem contMDiff_padCoordProj :
       (fun z : padOpens σ G => (⟨(z : Fin n' → 𝕜) ∘ σ, z.2⟩ : G)) := by
     rw [← AnalyticSpace.KLocallyRingedSpace.contMDiff_subtypeVal_comp_iff']
     exact (contMDiff_iff_contDiff.mpr (contDiff_pi.mpr fun i => contDiff_apply 𝕜 _ (σ i))).comp
-      contMDiff_subtype_val
+      contMDiff_subtypeVal
   exact ContMDiff.sigmaDesc (M := fun _ : PUnit.{u + 1} => (padOpens σ G : Type))
     (P := Σ _ : PUnit.{u + 1}, (G : Type))
     (f := fun i => Sigma.mk i ∘ fun z : padOpens σ G => (⟨(z : Fin n' → 𝕜) ∘ σ, z.2⟩ : G))
@@ -236,7 +236,7 @@ theorem contMDiff_padExt :
       (fun w : G => (⟨Function.extend σ (w : Fin n → 𝕜) 0, extend_mem_padOpens σ G w⟩ :
         padOpens σ G)) := by
     rw [← AnalyticSpace.KLocallyRingedSpace.contMDiff_subtypeVal_comp_iff']
-    exact (contMDiff_iff_contDiff.mpr (contDiff_extend σ)).comp contMDiff_subtype_val
+    exact (contMDiff_iff_contDiff.mpr (contDiff_extend σ)).comp contMDiff_subtypeVal
   exact ContMDiff.sigmaDesc (M := fun _ : PUnit.{u + 1} => (G : Type))
     (P := Σ _ : PUnit.{u + 1}, (padOpens σ G : Type))
     (f := fun i => Sigma.mk i ∘ fun w : G =>
@@ -551,9 +551,9 @@ def padSliceHomeo : (padIdeal σ J).support ≃ₜ J.support where
   left_inv z := Subtype.ext (padExt_padCoordProj_of_mem σ G (mem_padSlice_of_mem_cosupport σ J z.2))
   right_inv w := Subtype.ext (padCoordProj_padExt σ G w.1)
   continuous_toFun :=
-    ((contMDiff_padCoordProj σ G).continuous.comp continuous_subtype_val).subtype_mk _
+    ((contMDiff_padCoordProj σ G).continuous.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun :=
-    ((contMDiff_padExt σ G).continuous.comp continuous_subtype_val).subtype_mk _
+    ((contMDiff_padExt σ G).continuous.comp continuous_subtypeVal).subtype_mk _
 
 open AnalyticSpace KLocallyRingedSpace in
 /-- The fibre maps of the slice morphism are bijective: at a point `s w` of the slice,

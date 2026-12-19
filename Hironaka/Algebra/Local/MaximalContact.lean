@@ -118,7 +118,7 @@ theorem exists_coords_x_zero_eq (hs : c.SpansDerivations ℚ) {h : R} (hh : ordE
   refine ⟨i.pos, c₁.reindex (Equiv.swap ⟨0, i.pos⟩ i), ?_, ?_⟩
   · rw [reindex_x, Equiv.swap_apply_left, hi]
   · have := (c₁.reindex (Equiv.swap ⟨0, i.pos⟩ i)).pderiv_x ⟨0, i.pos⟩ ⟨0, i.pos⟩
-    rwa [if_pos rfl, reindex_x, Equiv.swap_apply_left, hi] at this
+    rwa [ite_eq_left rfl, reindex_x, Equiv.swap_apply_left, hi] at this
 
 /-! ### The maximal contact ideal -/
 
@@ -149,7 +149,7 @@ theorem exists_mem_MC_ordElem_eq_one {I : Ideal R} {m : ℕ} (hm : 1 ≤ m) (hI 
   obtain ⟨S, hS, hspan⟩ := Submodule.fg_def.mp (IsNoetherian.noetherian (c.MC I m))
   have hspan' : Ideal.span S = c.MC I m := hspan
   have hne : S.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     rw [← hspan', Ideal.span_empty, ord_bot] at hord
     exact ENat.top_ne_one hord

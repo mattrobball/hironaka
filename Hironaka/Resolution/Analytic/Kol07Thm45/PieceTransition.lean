@@ -444,8 +444,8 @@ local notation "𝔓" => PieceEmbedding.domOpens E
 local notation "𝕊ᶜ" => PieceEmbedding.restrictPiece E hN' hN'i
 local notation "𝕋ᶜ" => PieceEmbedding.restrictPiece E' hN' hN'j
 local notation "𝔖" =>
-  PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece E hN' hN'i) W₁ ∩
-  PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece E' hN' hN'j) W₂
+  min (PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece E hN' hN'i) W₁)
+  (PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece E' hN' hN'j) W₂)
 
 include hbed hN'i hN'j in
 /-- **The local transition over the cover member `P = domOpens_E (g W₁) ⊓ domOpens_E' (g W₂)`**,
@@ -683,8 +683,8 @@ local notation "𝔓" => PieceEmbedding.domOpens (D.embedding i)
 local notation "𝕊ᶜ" => PieceEmbedding.restrictPiece (D.embedding i) hN' hN'i
 local notation "𝕋ᶜ" => PieceEmbedding.restrictPiece (D.embedding j) hN' hN'j
 local notation "𝔖" =>
-  PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece (D.embedding i) hN' hN'i) W'i ∩
-  PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece (D.embedding j) hN' hN'j) W'j
+  min (PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece (D.embedding i) hN' hN'i) W'i)
+  (PieceEmbedding.embPreimage (PieceEmbedding.restrictPiece (D.embedding j) hN' hN'j) W'j)
 
 include hbed hN'i hN'j in
 /-- **The local transition over the cover member `P = domOpens_i (g W'i) ⊓ domOpens_j (g W'j)`**

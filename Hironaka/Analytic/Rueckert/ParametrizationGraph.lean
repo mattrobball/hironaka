@@ -18,6 +18,7 @@ import Hironaka.Analytic.Rueckert.ParametrizationDivision
 import Hironaka.Analytic.Rueckert.PolyEvalFunction
 import Hironaka.Analytic.Rueckert.RootBranch
 import Hironaka.Analytic.Rueckert.UFD
+import Mathlib.Analysis.Analytic.Constructions
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -99,10 +100,10 @@ theorem pow_mul_eval_sub_clearPoly_mem_span (e : Fin d ↪ Fin n) (i i₀ : Fin 
     (Qf B : Polynomial (Conv ℂ d)) (A : Conv ℂ d) :
     convEmbed ℂ e A ^ Qf.natDegree * (Qf.map (convEmbed ℂ e).toRingHom).eval (convX ℂ i) -
         ((clearPoly Qf B A).map (convEmbed ℂ e).toRingHom).eval (convX ℂ i₀) ∈
-      Ideal.span {convEmbed ℂ e A * convX ℂ i -
-        (B.map (convEmbed ℂ e).toRingHom).eval (convX ℂ i₀)} := by
-  set I : Ideal (Conv ℂ n) := Ideal.span {convEmbed ℂ e A * convX ℂ i -
-    (B.map (convEmbed ℂ e).toRingHom).eval (convX ℂ i₀)} with hI
+      Ideal.span (singleton <| convEmbed ℂ e A * convX ℂ i -
+        (B.map (convEmbed ℂ e).toRingHom).eval (convX ℂ i₀)) := by
+  set I : Ideal (Conv ℂ n) := Ideal.span (singleton <| convEmbed ℂ e A * convX ℂ i -
+    (B.map (convEmbed ℂ e).toRingHom).eval (convX ℂ i₀)) with hI
   rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, map_pow, mk_eval_map_eq_eval₂,
     mk_eval_map_eq_eval₂]
   have hrel : ((Ideal.Quotient.mk I).comp (convEmbed ℂ e).toRingHom) A *
@@ -148,7 +149,8 @@ noncomputable def clearElt (A : Conv ℂ d) (B Qf : Fin n → Polynomial (Conv �
   convEmbed ℂ e A ^ (Qf i).natDegree * polyElt e i (Qf i) - polyElt e i₀ (clearPoly (Qf i) (B i) A)
 
 /-- The generating set of the ideal `J` of `ParametrizationDivision.lean`. -/
-def gensSet (Q : Polynomial (Conv ℂ d)) (A : Conv ℂ d) (B Qf : Fin n → Polynomial (Conv ℂ d)) :
+noncomputable def gensSet (Q : Polynomial (Conv ℂ d)) (A : Conv ℂ d)
+    (B Qf : Fin n → Polynomial (Conv ℂ d)) :
     Set (Conv ℂ n) :=
   {polyElt e i₀ Q} ∪ Set.range (fun i : {i : Fin n // i ∉ Set.range e} => polyElt e i (Qf i)) ∪
     Set.range (fun i : {i : Fin n // i ∉ Set.range e} => relElt e i₀ A B i)
@@ -345,6 +347,38 @@ theorem eventually_graphFacts (Q : Polynomial (Conv ℂ d)) (hQdeg : 0 < Q.natDe
 
 end Facts
 
+/-- Evaluation of a polynomial over `Conv ℂ d` is analytic in the base point and the variable
+at `(u, t)` when its coefficients are analytic at `u`. -/
+private theorem analyticAt_eval_specialize_prod (Q : Polynomial (Conv ℂ d)) {u : Fin d → ℂ}
+    (t : ℂ) (h : ∀ k ∈ Finset.range (Q.natDegree + 1),
+      AnalyticAt ℂ (evalSeries (Q.coeff k : MvPowerSeries (Fin d) ℂ)) u) :
+    AnalyticAt ℂ (fun p : (Fin d → ℂ) × ℂ => (specialize Q p.1).eval p.2) (u, t) := by
+  have hfun : (fun p : (Fin d → ℂ) × ℂ => (specialize Q p.1).eval p.2) = fun p =>
+      ∑ k ∈ Finset.range (Q.natDegree + 1),
+        evalSeries (Q.coeff k : MvPowerSeries (Fin d) ℂ) p.1 * p.2 ^ k := by
+    funext p; exact eval_specialize Q p.1 p.2
+  rw [hfun]
+  refine (Finset.analyticAt_fun_sum _ fun k hk =>
+    (AnalyticAt.comp (g := evalSeries (Q.coeff k : MvPowerSeries (Fin d) ℂ)) (f := Prod.fst)
+      (x := (u, t)) (h k hk) analyticAt_fst).mul
+      (analyticAt_snd.pow k)).congr (Eventually.of_forall fun p => ?_)
+  simp only [Pi.mul_apply, Pi.pow_apply, Function.comp_apply]
+
+/-- Evaluation of a polynomial over `Conv ℂ d` at an analytic function `τ` is analytic at `u`
+when its coefficients are analytic at `u`. -/
+private theorem analyticAt_eval_specialize_comp (B : Polynomial (Conv ℂ d)) {u : Fin d → ℂ}
+    {τ : (Fin d → ℂ) → ℂ} (hτ : AnalyticAt ℂ τ u) (h : ∀ k ∈ Finset.range (B.natDegree + 1),
+      AnalyticAt ℂ (evalSeries (B.coeff k : MvPowerSeries (Fin d) ℂ)) u) :
+    AnalyticAt ℂ (fun v => (specialize B v).eval (τ v)) u := by
+  have hfun : (fun v => (specialize B v).eval (τ v)) = fun v =>
+      ∑ k ∈ Finset.range (B.natDegree + 1),
+        evalSeries (B.coeff k : MvPowerSeries (Fin d) ℂ) v * τ v ^ k := by
+    funext v; exact eval_specialize B v (τ v)
+  rw [hfun]
+  refine (Finset.analyticAt_fun_sum _ fun k hk => (h k hk).mul (hτ.pow k)).congr
+    (Eventually.of_forall fun v => ?_)
+  simp only [Pi.mul_apply, Pi.pow_apply]
+
 /-- The local parametrization theorem [GR84, Chapter 3, §1], the graph structure off the
 discriminant: for a prime `P` with the data of the primitive normalization, near every point `x`
 of the zero-set germ of `comap σ P` with `(A · Res(Q, Q'))(x ∘ e) ≠ 0` the zero set is the graph
@@ -417,17 +451,8 @@ theorem exists_graph_of_isPrime (P : Ideal (Conv ℂ n)) [P.IsPrime] {d : ℕ} (
     eval_derivative_ne_zero_of_isCoprime (hx.cop hResu₀) hQ0
   -- the root branch
   have hΦ₂ : AnalyticAt ℂ (fun p : (Fin d → ℂ) × ℂ => (specialize Q p.1).eval p.2) (x ∘ e, x i₀)
-    := by
-    have hfun : (fun p : (Fin d → ℂ) × ℂ => (specialize Q p.1).eval p.2) = fun p =>
-        ∑ k ∈ Finset.range (Q.natDegree + 1),
-          evalSeries (Q.coeff k : MvPowerSeries (Fin d) ℂ) p.1 * p.2 ^ k := by
-      funext p; exact eval_specialize Q p.1 p.2
-    rw [hfun]
-    refine (Finset.analyticAt_sum _ fun k hk =>
-      (AnalyticAt.comp (g := evalSeries (Q.coeff k : MvPowerSeries (Fin d) ℂ)) (f := Prod.fst)
-        (x := (x ∘ e, x i₀)) (hx.an (Q.coeff k) (mem_coeffFinset_Q Q A B hk)) analyticAt_fst).mul
-        (analyticAt_snd.pow k)).congr (Eventually.of_forall fun p => ?_)
-    simp only [Finset.sum_apply, Pi.mul_apply, Pi.pow_apply, Function.comp_apply]
+    := analyticAt_eval_specialize_prod Q (x i₀) fun k hk =>
+      hx.an (Q.coeff k) (mem_coeffFinset_Q Q A B hk)
   have hder : HasDerivAt (fun t => (specialize Q (x ∘ e)).eval t)
       ((derivative (specialize Q (x ∘ e))).eval (x i₀)) (x i₀) :=
     Polynomial.hasDerivAt (specialize Q (x ∘ e)) (x i₀)
@@ -440,24 +465,18 @@ theorem exists_graph_of_isPrime (P : Ideal (Conv ℂ n)) [P.IsPrime] {d : ℕ} (
     with hφ
   have hφ_base : ∀ u k, φ u (e k) = u k := fun u k => by
     have h : ∃ k', e k' = e k := ⟨k, rfl⟩
-    simp only [hφ, dif_pos h]
+    simp only [hφ, dite_eq_left h]
     congr 1
     exact e.injective (Classical.choose_spec h)
   have hφ_i₀ : ∀ u, φ u i₀ = τ u := fun u => by
     have h : ¬ ∃ k, e k = i₀ := fun ⟨k, hk⟩ => hi₀ ⟨k, hk⟩
-    simp only [hφ, dif_neg h, if_true]
+    simp only [hφ, dite_eq_right h, ite_true]
   have hφ_fib : ∀ u i, i ∉ Set.range e → i ≠ i₀ → φ u i = Bf i u / Af u := fun u i hi hii => by
     have h : ¬ ∃ k, e k = i := fun ⟨k, hk⟩ => hi ⟨k, hk⟩
-    simp only [hφ, dif_neg h, if_neg hii]
-  have hBf_an : ∀ i, AnalyticAt ℂ (Bf i) (x ∘ e) := fun i => by
-    have hfun : Bf i = fun u => ∑ k ∈ Finset.range ((B i).natDegree + 1),
-        evalSeries ((B i).coeff k : MvPowerSeries (Fin d) ℂ) u * τ u ^ k := by
-      funext u; exact eval_specialize (B i) u (τ u)
-    rw [hfun]
-    refine (Finset.analyticAt_sum _ fun k hk =>
-      (hx.an ((B i).coeff k) (mem_coeffFinset_B Q A B i hk)).mul (hτan.pow k)).congr
-      (Eventually.of_forall fun u => ?_)
-    simp only [Finset.sum_apply, Pi.mul_apply, Pi.pow_apply]
+    simp only [hφ, dite_eq_right h, ite_eq_right hii]
+  have hBf_an : ∀ i, AnalyticAt ℂ (Bf i) (x ∘ e) := fun i =>
+    analyticAt_eval_specialize_comp (B i) hτan fun k hk =>
+      hx.an ((B i).coeff k) (mem_coeffFinset_B Q A B i hk)
   have hAf_an : AnalyticAt ℂ Af (x ∘ e) := hx.an A (mem_coeffFinset_A Q A B)
   refine ⟨φ, ?_, ?_, fun u => funext fun k => hφ_base u k, ?_⟩
   · -- analyticity of the graph map

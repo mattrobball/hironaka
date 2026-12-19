@@ -12,7 +12,7 @@ public import Mathlib.AlgebraicGeometry.AffineScheme
 # Regular points of a scheme: basic facts
 
 Hironaka's simple points (`X.IsRegularAt x`: the stalk `𝒪_{X,x}` is a regular local ring), the
-non-singular schemes (`IsRegular X`) and the singular locus `X.singularLocus`
+non-singular schemes (`IsRegular X`) and the singular locus `X.nonRegularLocus`
 [Hir64, Introduction, p. 112; Ch. I, p. 163], in which the main theorems are stated: their
 unfolding lemmas, and the characterization of `IsRegular X` as the emptiness of the singular locus.
 Over a field these notions are compared with Mathlib's smooth locus in
@@ -39,7 +39,7 @@ variable {X : Scheme.{u}}
 theorem isRegularAt_iff {x : X} : X.IsRegularAt x ↔ IsRegularLocalRing (X.presheaf.stalk x) :=
   Iff.rfl
 
-theorem mem_singularLocus_iff {x : X} : x ∈ X.singularLocus ↔ ¬ X.IsRegularAt x :=
+theorem mem_nonRegularLocus_iff {x : X} : x ∈ X.nonRegularLocus ↔ ¬ X.IsRegularAt x :=
   Iff.rfl
 
 /-- The affine-local form of regularity at a point: on an affine open `U ∋ x` with
@@ -65,7 +65,7 @@ variable {X : Scheme.{u}}
 theorem isRegular_iff : IsRegular X ↔ ∀ x : X, X.IsRegularAt x :=
   ⟨fun h => h.isRegularAt, fun h => ⟨h⟩⟩
 
-theorem isRegular_iff_singularLocus_eq_empty : IsRegular X ↔ X.singularLocus = ∅ := by
-  simp only [isRegular_iff, Set.eq_empty_iff_forall_notMem, Scheme.mem_singularLocus_iff, not_not]
+theorem isRegular_iff_nonRegularLocus_eq_empty : IsRegular X ↔ X.nonRegularLocus = ∅ := by
+  simp only [isRegular_iff, Set.eq_empty_iff_forall_notMem, Scheme.mem_nonRegularLocus_iff, not_not]
 
 end AlgebraicGeometry

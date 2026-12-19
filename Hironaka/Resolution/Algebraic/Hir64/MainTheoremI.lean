@@ -172,12 +172,12 @@ theorem not_exists_restrictedCenterHasPointOver_BR_of_mem_smoothLocus {x : X}
     ((finiteAffineCover X).f ((finiteAffineCover X).idx x)) hw hx
 
 /-- Every point of every centre of `BR X` lies over the singular locus of `X`, the complement of
-the smooth locus (`Scheme.singularLocus_eq_compl_smoothLocus`). -/
+the smooth locus (`Scheme.nonRegularLocus_eq_compl_smoothLocus`). -/
 theorem stageMap_mem_singularLocus_of_mem_center_BR
     (i : Fin ((BRFunctor k).seq X).length) (z : ((BRFunctor k).seq X).stage i.castSucc)
     (hz : z ∈ (((BRFunctor k).seq X).center i).support) :
-    ((BRFunctor k).seq X).stageMap i.castSucc z ∈ X.singularLocus := by
-  rw [Scheme.singularLocus_eq_compl_smoothLocus (X ↘ Spec (CommRingCat.of k))]
+    ((BRFunctor k).seq X).stageMap i.castSucc z ∈ X.nonRegularLocus := by
+  rw [Scheme.nonRegularLocus_eq_compl_smoothLocus (X ↘ Spec (CommRingCat.of k))]
   intro hx
   exact not_exists_restrictedCenterHasPointOver_BR_of_mem_smoothLocus X hx
     ⟨i, (restrictedCenterHasPointOver_bot_iff _ i _).2 ⟨z, hz, rfl⟩⟩
@@ -186,7 +186,7 @@ theorem stageMap_mem_singularLocus_of_mem_center_BR
 of `X` in a centre whose support lies in `Sing X` (`AlgebraicGeometry.exists_blowUp_composite_iso`:
 the support of the centre is the union of the images of the centres of the sequence). -/
 theorem resolution_eq_single_blowUp :
-    ∃ K : X.IdealSheafData, (K.support : Set X) ⊆ X.singularLocus ∧
+    ∃ K : X.IdealSheafData, (K.support : Set X) ⊆ X.nonRegularLocus ∧
       ∃ e : ((BRFunctor k).seq X).last ≅ K.blowUp,
         e.hom ≫ K.blowUpπ = ((BRFunctor k).seq X).composite := by
   have : IsNoetherian X := (X ↘ Spec (CommRingCat.of k)).isNoetherian_of_field
@@ -219,7 +219,7 @@ transformation `D.blowUp` of `X` with centre `D` is non-singular. If `X` is non-
 empty subscheme (`D = ⊤`) and `D.blowUpπ` is an isomorphism.
 
 Relation to the source.
-* **Translation.** `(D.support : Set X.left) = X.left.singularLocus` is Hironaka's (i), "the set
+* **Translation.** `(D.support : Set X.left) = X.left.nonRegularLocus` is Hironaka's (i), "the set
   of points of $D$ is exactly the singular locus of $X$"; `IsRegular D.blowUp` is his (ii), the
   non-singularity of the result of the monoidal transformation of $X$ with centre $D$.
 * **Interpretation.** Hironaka's "say reduced and irreducible" is read as a hypothesis
@@ -236,7 +236,7 @@ Relation to the source.
 theorem exists_support_eq_singularLocus_isRegular_blowUp {k : Type u} [Field k]
     [CharZero k] (X : AlgScheme k) [IsIntegral X.left] :
     ∃ D : X.left.IdealSheafData,
-      (D.support : Set X.left) = X.left.singularLocus ∧ IsRegular D.blowUp := by
+      (D.support : Set X.left) = X.left.nonRegularLocus ∧ IsRegular D.blowUp := by
   have hX : X.left.IsReducedEquidimensional k :=
     Hironaka.Resolution.isReducedEquidimensional_of_isIntegral X.left
   exact Hironaka.Resolution.exists_center_support_eq_singularLocus X.left

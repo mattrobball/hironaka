@@ -53,7 +53,7 @@ theorem weierstrassPolynomial_zero_eq_one {R : Type*} [CommRing R] (c : Fin 0 â†
 theorem eq_weierstrassPolynomial_coeff_of_monic {R : Type*} [CommRing R]
     {Q : Polynomial R} (hQ : Q.Monic) :
     Q = weierstrassPolynomial Q.natDegree fun j => Q.coeff (Q.natDegree - 1 - j) := by
-  refine Polynomial.ext fun n => ?_
+  refine AddMonoidAlgebra.ext <| Finsupp.ext fun n => ?_
   by_cases hn : n < Q.natDegree
   Â· rw [coeff_weierstrassPolynomial_of_lt _ _ hn]
     change Q.coeff n = Q.coeff (Q.natDegree - 1 - (Q.natDegree - 1 - n))

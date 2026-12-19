@@ -333,7 +333,7 @@ theorem formallyEquivalentAt_of_etaleNbhdPair (f : X ⟶ Spec (.of k)) [Smooth f
   have ha' := bijective_completionMap_stalkHom' Q
   unfold FormallyEquivalentAt
   let _inst : Algebra k (X.presheaf.stalk p) := f.stalkAlgebra p
-  refine ⟨AlgEquiv.ofRingEquiv (f := (Q.formalAutomorphism ha ha').symm)
+  refine ⟨AlgEquiv.ofCommutes (e := (Q.formalAutomorphism ha ha').symm)
     (Q.formalAutomorphism_symm_algebraMap f hf ha ha'), ?_, ?_, ?_, ?_⟩
   · exact Q.map_formalAutomorphism_symm_completionIdeal ha ha' H H' h1
   · exact Q.map_formalAutomorphism_symm_completionIdeal ha ha' I I h2

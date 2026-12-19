@@ -8,6 +8,7 @@ module
 public import Hironaka.Algebra.Derivative.Basic
 public import Mathlib.RingTheory.Smooth.Basic
 import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.RingTheory.Finiteness.Projective
 import Mathlib.RingTheory.Kaehler.JacobiZariski
 
 /-!
@@ -67,7 +68,7 @@ theorem exists_retraction_mapBaseChange [Algebra.FormallySmooth A B] :
     rw [Subsingleton.elim y 0, map_zero]
   have hsurj : Function.Surjective (map k A B B) := map_surjective k A B
   obtain ⟨s, hs⟩ := Module.projective_lifting_property (map k A B B) LinearMap.id hsurj
-  have h01 := ((exact_mapBaseChange_map k A B).split_tfae hinj hsurj).out 0 1
+  have h01 := ((exact_mapBaseChange_map k A B).split_tfae hinj hsurj).out 1 2
   exact h01.mp ⟨s, hs⟩
 
 /-- For `B` formally smooth over `A`, every `k`-derivation `δ` of `A` extends to a `k`-derivation
@@ -117,7 +118,7 @@ theorem mem_span_range_compDer_of_projective [Module.Finite A (Ω[A⁄k])]
       rw [LinearMap.map_smul, LinearMap.map_smul, Algebra.smul_def, mul_comm]
     have hc : (⇑(∑ i, ℓ (g (Pi.single i 1)) • (Algebra.linearMap A B).compDer (der i)) : A → B) =
         ∑ i, ⇑(ℓ (g (Pi.single i 1)) • (Algebra.linearMap A B).compDer (der i)) :=
-      map_sum Derivation.coeFnAddMonoidHom _ _
+      map_sum (FunLike.coeAddMonoidHom (Derivation _ A B) A fun _ => B) _ _
     rw [hL, hc, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rfl
@@ -173,8 +174,8 @@ theorem derivative_map_le_of_forall_mem_span
         obtain ⟨δ, rfl⟩ := hd
         exact Ideal.mem_map_of_mem _ (derivation_apply_mem_derivative δ hf)
       | zero => simp
-      | add d₁ d₂ _ _ h1 h2 => rw [Derivation.add_apply]; exact Ideal.add_mem _ h1 h2
-      | smul b d _ hd => rw [Derivation.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ hd
+      | add d₁ d₂ _ _ h1 h2 => rw [_root_.add_apply]; exact Ideal.add_mem _ h1 h2
+      | smul b d _ hd => rw [_root_.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ hd
     exact hspan _ (h (δ'.compAlgebraMap A))
   change x ∈ Ideal.span (algebraMap A B '' (J : Set A)) at hx
   induction hx using Submodule.span_induction with

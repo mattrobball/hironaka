@@ -307,7 +307,7 @@ theorem isOpen_restrictAmbient (hV' : IsOpen V') :
         {y : X.restrictSet V | Subtype.val y ∉ V'})) := by
   have hT : IsClosed (E.ambientPoint '' {y : X.restrictSet V | Subtype.val y ∉ V'}) :=
     E.isClosed_image_ambientPoint_of_isClosed
-      (hV'.isClosed_compl.preimage continuous_subtype_val)
+      (hV'.isClosed_compl.preimage continuous_subtypeVal)
   have heq : (E.G : Set (Fin n → 𝕜)) \
       ((fun y => pieceCoord E.G (E.ambientPoint y)) '' {y : X.restrictSet V | Subtype.val y ∉ V'}) =
         pieceCoord E.G '' (E.ambientPoint '' {y : X.restrictSet V | Subtype.val y ∉ V'})ᶜ := by
@@ -464,7 +464,7 @@ theorem restrictAmbientKIso_hom_comp_ofRestrict (hV' : IsOpen V') :
         (coordPreimage (E.restrictAmbient hV') E.G) =
       ofManifoldHom
         (Subtype.val : coordPreimage (E.restrictAmbient hV') E.G → pieceAmbient 𝕜 E.G)
-        contMDiff_subtype_val := by
+        contMDiff_subtypeVal := by
     rw [← ofManifold_restrictOpen_iso_hom_comp, Iso.inv_hom_id_assoc]
   exact (Category.assoc _ _ _).trans
     ((congrArg (fun g => ofManifoldHom (⇑(pieceAmbientInclDiffeo (E.restrictAmbient_le hV')))

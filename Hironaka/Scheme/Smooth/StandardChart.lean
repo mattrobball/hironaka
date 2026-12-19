@@ -119,7 +119,7 @@ theorem ideal_eq_centerIdeal (E : EtaleCoordinatesAdapted f n r Z x) :
   have e : (⊤ : (E.U.1 : Scheme.{u}).Opens) ≤ E.U.1.ι ⁻¹ᵁ E.U.1 := by
     intro y _
     exact y.2
-  have h1 := Z.ideal_comap_of_le E.U.1.ι E.U ⟨⊤, isAffineOpen_top _⟩ e
+  have h1 := Z.hironaka_ideal_comap_of_le E.U.1.ι E.U ⟨⊤, isAffineOpen_top _⟩ e
   have h2 := ideal_comap_specIdealSheaf
     (affineBlowUpAlgebra.coordinateIdeal k {j : Fin n | j.val < r}) (toAffineSpace f E.U.1 E.v)
     ⟨⊤, isAffineOpen_top _⟩

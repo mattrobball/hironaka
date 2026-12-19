@@ -58,13 +58,16 @@ theorem convNorm_wQ_le (ρ : Radius (m + 1)) (d : ℕ) (F : MvPowerSeries (Fin (
         rw [coeff_wQ, key ν, ENNReal.coe_mul]
         ring
     _ ≤ _ :=
-        mul_le_mul' le_rfl (ENNReal.tsum_comp_le_tsum_of_injective (add_left_injective _) _)
+        mul_le_mul' le_rfl <| tsum_comp_le_tsum_of_injective
+          (f := fun ν : Fin (m + 1) →₀ ℕ => ν + Finsupp.single 0 d)
+          (add_left_injective (Finsupp.single 0 d))
+          (fun μ => ‖coeff μ F‖ₑ * (monomialEval ρ μ : ℝ≥0∞))
 
 /-- The remainder piece: `‖wR d F‖_ρ ≤ ‖F‖_ρ`. -/
 theorem convNorm_wR_le (ρ : Radius (m + 1)) (d : ℕ) (F : MvPowerSeries (Fin (m + 1)) K) :
     ConvNorm ρ (wR d F) ≤ ConvNorm ρ F := by
   unfold ConvNorm
-  refine ENNReal.tsum_le_tsum fun ν => mul_le_mul' ?_ le_rfl
+  refine tsum_le_tsum fun ν => mul_le_mul' ?_ le_rfl
   rw [coeff_wR]
   split_ifs
   · exact le_rfl
@@ -147,7 +150,7 @@ theorem convNorm_tailScale_le (ρ : Fin (m + 1) → ℝ≥0) {t : ℝ≥0} (ht :
     ConvNorm (fun k => if k = 0 then ρ 0 else t * ρ k) h ≤ t * ConvNorm ρ h := by
   unfold ConvNorm
   rw [← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun ν => ?_
+  refine tsum_le_tsum fun ν => ?_
   by_cases hν : ∀ j, j ≠ 0 → ν j = 0
   · rw [eq_single_zero_of_tail_eq_zero hν, h0 (ν 0)]
     simp
@@ -183,7 +186,7 @@ theorem exists_radius_convNorm_le {ρ : Radius (m + 1)} {h : MvPowerSeries (Fin 
     · exact ρ.pos 0
     · exact mul_pos htpos (ρ.pos k)
   · dsimp only
-    exact if_pos rfl
+    exact ite_eq_left rfl
   · intro k
     dsimp only
     split_ifs with hk

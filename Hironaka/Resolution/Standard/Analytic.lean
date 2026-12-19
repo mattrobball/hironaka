@@ -84,7 +84,7 @@ def analyticSection (hf : AnalyticOnNhd ℝ f U) :
     have h1 : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ω
         (fun x : ↥(⊤ : Opens ((AnalyticManifold.of ℝ (EuclideanSpace ℝ (Fin n))).restrict U)) =>
           (x.1.1 : EuclideanSpace ℝ (Fin n))) :=
-      contMDiff_subtype_val.comp contMDiff_subtype_val
+      contMDiff_subtypeVal.comp contMDiff_subtypeVal
     have h2 : ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ) ω f U :=
       contMDiffOn_iff_contDiffOn.mpr hf.contDiffOn_of_completeSpace
     exact h2.comp_contMDiff h1 fun x => x.1.2⟩
@@ -118,7 +118,7 @@ theorem isNonzeroEverywhere_principal_analyticSection (hf : AnalyticOnNhd ℝ f 
     filter_upwards [h1] with y hy
     rwa [extendSection_of_mem _ _ _ (Opens.mem_top y)] at hy
   have hev' : ∀ᶠ z in 𝓝 x.1, f z = 0 := by
-    rw [← map_nhds_subtype_coe_eq_nhds x.2 (U.isOpen.mem_nhds x.2), Filter.eventually_map]
+    rw [← map_nhds_subtypeVal_eq_nhds x.2 (U.isOpen.mem_nhds x.2), Filter.eventually_map]
     exact hev
   exact hf₀ x.1 x.2 (hev'.mono fun y hy => not_not.mpr hy)
 

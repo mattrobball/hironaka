@@ -55,7 +55,7 @@ pushed-forward sequence. Throughout, `cosupp(A, c)` is the order-`≥ c` locus
   read from the bottom of item 90 upwards, with the marks `m(m − j)` throughout:
   `cosupp(J_i, m) = cosupp(J_i^{m−j}, m(m−j))` (`cosupp_pow` on the stage `S_i`, smooth of relative
   dimension `n − 1`) `= cosupp T_*^{-1}((I|_S)^{m−j}, m(m−j))` (the power rule, equality under the
-  order hypothesis on `T`) `= cosupp T_*^{-1}((I^{m−j})|_S, m(m−j))` (`comap_pow`)
+  order hypothesis on `T`) `= cosupp T_*^{-1}((I^{m−j})|_S, m(m−j))` (`hironaka_comap_pow`)
   `⊆ cosupp T_*^{-1}(((D^j I)^m)|_S, m(m−j))` (D-balancedness `(D^j I)^m ⊆ I^{m−j}` restricted to
   `S`, monotonicity) `⊆ cosupp((T_*^{-1}((D^j I)|_S, m−j))^m, m(m−j))` (the unconditional power
   inclusion `pow_markedTransformSeq_le`, no order hypothesis on `(D^j I)|_S` needed)
@@ -204,7 +204,7 @@ theorem cosupp_markedTransformSeq_subset_iInter (hI : I.IsDBalanced f m) (hS : I
   -- Step 3 (D-balancedness restricted to `S`): `(D^j I)^m ≤ I^{m−j}`.
   have hle : ((I.derivativeIter f j) ^ m).comap S.subschemeι ≤
       (I.comap S.subschemeι) ^ (m - j) := by
-    rw [← IdealSheafData.comap_pow]
+    rw [← IdealSheafData.hironaka_comap_pow]
     exact IdealSheafData.comap_mono S.subschemeι (hI j hj)
   have h3 : ((m * (m - j) : ℕ) : ℕ∞) ≤
       (T.markedTransformSeq (((I.derivativeIter f j) ^ m).comap S.subschemeι) (m * (m - j))
@@ -215,7 +215,7 @@ theorem cosupp_markedTransformSeq_subset_iInter (hI : I.IsDBalanced f m) (hS : I
       T.markedTransformSeq (((I.derivativeIter f j) ^ m).comap S.subschemeι) (m * (m - j)) i := by
     have := pow_markedTransformSeq_le ((I.derivativeIter f j).comap S.subschemeι)
       (((I.derivativeIter f j).comap S.subschemeι) ^ m) (m - j) m T le_rfl i
-    rwa [Nat.mul_comm (m - j) m, ← IdealSheafData.comap_pow] at this
+    rwa [Nat.mul_comm (m - j) m, ← IdealSheafData.hironaka_comap_pow] at this
   have h5 : ((m * (m - j) : ℕ) : ℕ∞) ≤
       ((T.markedTransformSeq ((I.derivativeIter f j).comap S.subschemeι) (m - j) i) ^ m).ord y :=
     h3.trans (IdealSheafData.ord_anti h4 y)

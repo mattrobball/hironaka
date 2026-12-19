@@ -75,7 +75,7 @@ theorem IsClosedSubmanifold.locallyConnectedSpace' (hY : IsClosedSubmanifold ψ 
 codimension. -/
 theorem IsClosedSubmanifold.connectedComponent' (hY : IsClosedSubmanifold ψ Y c) (a : Y) :
     IsClosedSubmanifold ψ (Subtype.val '' connectedComponent a) c := by
-  refine ⟨hY.isClosed.isClosedMap_subtype_val _ isClosed_connectedComponent, fun b hb => ?_⟩
+  refine ⟨hY.isClosed.isClosedMap_subtypeVal _ isClosed_connectedComponent, fun b hb => ?_⟩
   obtain ⟨b', hb', rfl⟩ := hb
   obtain ⟨φ, σ, hbs, h⟩ := hY.exists_adaptedChart b' b'.2
   obtain ⟨V, hV, hVo, hVc, -⟩ := h.exists_preconnected_mem_nhds b'.2 hbs univ_mem

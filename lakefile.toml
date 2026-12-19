@@ -9,7 +9,8 @@ license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 defaultTargets = ["Hironaka"]
-enableArtifactCache = true
+# This migration copy builds in a sandbox with a read-only toolchain cache.
+enableArtifactCache = false
 
 [leanOptions]
 pp.unicode.fun = true
@@ -18,12 +19,23 @@ autoImplicit = false
 weak.linter.mathlibStandardSet = true
 # The copyright block of every file is checked by scripts/check_header.py, so Mathlib's header style check is off.
 weak.linter.style.header = false
+# Keep the existing numeric projections when Mathlib enables the new style linter.
+weak.linter.style.numericProjections = false
 maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.33.1"
+rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+
+# Tau Ceti, pinned to the upstream commit the project uses (bump-tc-20261123). Hironaka uses Tau Ceti's
+# `Scheme.IdealSheafData.stalkIdeal` (and its lemmas), `IdealSheafData.sup_eq_top_iff_disjoint_support`
+# and `PartialDiffeomorph.restrOpen` instead of keeping its own copies, so that the project, which
+# imports both libraries, sees one declaration under each name.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "0651fdbae946dc0d39bc67d6cef4ef5110c3f379"
 
 [[lean_lib]]
 name = "Hironaka"

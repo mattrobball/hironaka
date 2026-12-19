@@ -59,7 +59,7 @@ of image opens on sheaves. -/
 def restrictInclHom {V W : Opens X} (h : V ≤ W) :
     (X.restrict V.isOpenEmbedding).toPresheafedSpace ⟶
       (X.restrict W.isOpenEmbedding).toPresheafedSpace where
-  base := TopCat.ofHom ⟨fun p => ⟨p.1, h p.2⟩, (continuous_subtype_val.subtype_mk _)⟩
+  base := TopCat.ofHom ⟨fun p => ⟨p.1, h p.2⟩, (continuous_subtypeVal.subtype_mk _)⟩
   c :=
     { app := fun V' => X.presheaf.map (homOfLE (by
         rintro x ⟨p, hp, rfl⟩

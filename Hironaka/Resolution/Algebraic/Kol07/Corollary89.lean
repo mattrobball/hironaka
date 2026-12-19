@@ -104,7 +104,7 @@ theorem cosupp_iSup_eq_iInter {ι : Sort*} (A : ι → X.IdealSheafData) (c : �
   ext x
   rw [Set.mem_iInter]
   change (c : ℕ∞) ≤ (⨆ i, A i).ord x ↔ ∀ i, (c : ℕ∞) ≤ (A i).ord x
-  simp only [IdealSheafData.le_ord_iff, IdealSheafData.stalkIdeal_iSup', iSup_le_iff]
+  simp only [IdealSheafData.le_ord_iff, IdealSheafData.stalkIdeal_iSup, iSup_le_iff]
 
 end Cosupp
 
@@ -235,7 +235,7 @@ theorem cosupp_markedTransformSeq_inter_eq_iInter (hS : IsSmoothDivisor S)
         ((B.pullback S.subschemeι).stageMap (B.pullbackStageIdx S.subschemeι i) ≫
           (S.subschemeι ≫ f)) (m - 1 - j)).ord y := by
     rw [h891]
-    simp only [IdealSheafData.le_ord_iff, IdealSheafData.stalkIdeal_iSup', iSup_le_iff]
+    simp only [IdealSheafData.le_ord_iff, IdealSheafData.stalkIdeal_iSup, iSup_le_iff]
   -- the right side, summand by summand: 74.3 at the mark `m − j` on `S_i`
   have hR : ∀ j, j < m → (((m - j : ℕ) : ℕ∞) ≤ ((B.pullback S.subschemeι).markedTransformSeq
         ((I.derivativeIter f j).comap S.subschemeι) (m - j)

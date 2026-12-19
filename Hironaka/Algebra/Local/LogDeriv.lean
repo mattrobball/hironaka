@@ -46,13 +46,13 @@ variable {R : Type*} [CommRing R] [IsRegularLocalRing R] [Algebra ℚ R] {n : �
 def preservingDer (J : Ideal R) : Submodule R (Derivation ℚ R R) where
   carrier := {δ | ∀ f ∈ J, δ f ∈ J}
   add_mem' {δ₁ δ₂} h₁ h₂ f hf := by
-    rw [Derivation.add_apply]
+    rw [_root_.add_apply]
     exact J.add_mem (h₁ f hf) (h₂ f hf)
   zero_mem' f _ := by
-    rw [Derivation.zero_apply]
+    rw [_root_.zero_apply]
     exact J.zero_mem
   smul_mem' a {δ} h f hf := by
-    rw [Derivation.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
     exact J.mul_mem_left a (h f hf)
 
 omit [IsRegularLocalRing R] in
@@ -64,7 +64,7 @@ theorem mem_preservingDer {J : Ideal R} {δ : Derivation ℚ R R} :
 theorem pderiv_mem_span_x_of_ne' (i : Fin n) {j : Fin n} (hj : j ≠ i) {f : R}
     (hf : f ∈ Ideal.span {c.x i}) : c.pderiv j f ∈ Ideal.span {c.x i} := by
   obtain ⟨g, rfl⟩ := Ideal.mem_span_singleton.mp hf
-  rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, c.pderiv_x, if_neg hj, mul_zero, add_zero]
+  rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, c.pderiv_x, ite_eq_right hj, mul_zero, add_zero]
   exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
 
 /-- `Der(−log E)`, the derivations in the span of the `∂ᵢ` that preserve every `⟨xᵢ⟩`, `i ∈ E`
@@ -86,9 +86,9 @@ theorem mem_logDerE {E : Finset (Fin n)} {δ : Derivation ℚ R R} :
 theorem sum_smul_pderiv_apply_x (a : Fin n → R) (i : Fin n) :
     (∑ l, a l • c.pderiv l) (c.x i) = a i := by
   rw [Derivation.finset_sum_apply]
-  simp only [Derivation.smul_apply, smul_eq_mul, c.pderiv_x]
-  rw [Finset.sum_eq_single i (fun l _ hl => by rw [if_neg hl, mul_zero]) (by simp)]
-  rw [if_pos rfl, mul_one]
+  simp only [_root_.smul_apply, smul_eq_mul, c.pderiv_x]
+  rw [Finset.sum_eq_single i (fun l _ hl => by rw [ite_eq_right hl, mul_zero]) (by simp)]
+  rw [ite_eq_left rfl, mul_one]
 
 /-- `δ = ∑ᵢ aᵢ ∂ᵢ` preserves every `⟨xᵢ⟩`, `i ∈ E`, iff `aᵢ ∈ ⟨xᵢ⟩` for every `i ∈ E`. -/
 theorem sum_smul_pderiv_mem_logDerE_iff (E : Finset (Fin n)) (a : Fin n → R) :
@@ -104,7 +104,7 @@ theorem sum_smul_pderiv_mem_logDerE_iff (E : Finset (Fin n)) (a : Fin n → R) :
     intro i hi f hf
     rw [Derivation.finset_sum_apply]
     refine Ideal.sum_mem _ fun l _ => ?_
-    rw [Derivation.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
     by_cases hl : l = i
     · rw [hl]
       exact Ideal.mul_mem_right _ _ (ha i hi)
@@ -125,7 +125,7 @@ theorem x_smul_pderiv_mem_logDerE (E : Finset (Fin n)) (i : Fin n) :
     c.x i • c.pderiv i ∈ c.logDerE E := by
   refine c.mem_logDerE.mpr ⟨Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩), ?_⟩
   intro l _ f hf
-  rw [Derivation.smul_apply, smul_eq_mul]
+  rw [_root_.smul_apply, smul_eq_mul]
   by_cases hil : i = l
   · subst hil
     exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
@@ -304,7 +304,7 @@ theorem DlogE_eq_iSup_logDerE (E : Finset (Fin n)) (I : Ideal R) :
   · intro i _ f hf
     refine Ideal.mem_sup_right (Ideal.mem_iSup_of_mem (c.x i • c.pderiv i)
       (Ideal.mem_iSup_of_mem (c.x_smul_pderiv_mem_logDerE E i) (Ideal.subset_span ⟨f, hf, ?_⟩)))
-    rw [Derivation.smul_apply, smul_eq_mul]
+    rw [_root_.smul_apply, smul_eq_mul]
   · intro j hj f hf
     exact Ideal.mem_sup_right (Ideal.mem_iSup_of_mem (c.pderiv j)
       (Ideal.mem_iSup_of_mem (c.pderiv_mem_logDerE hj) (Ideal.subset_span ⟨f, hf, rfl⟩)))
@@ -314,12 +314,12 @@ theorem DlogE_eq_iSup_logDerE (E : Finset (Fin n)) (I : Ideal R) :
     induction hδ using Submodule.span_induction with
     | mem δ hgen =>
       rcases hgen with ⟨i, hi, rfl⟩ | ⟨j, hj, rfl⟩
-      · rw [Derivation.smul_apply, smul_eq_mul]
+      · rw [_root_.smul_apply, smul_eq_mul]
         exact c.x_mul_pderiv_mem_DlogE hi hf
       · exact c.pderiv_mem_DlogE hj hf
-    | zero => rw [Derivation.zero_apply]; exact Ideal.zero_mem _
-    | add δ₁ δ₂ _ _ h₁ h₂ => rw [Derivation.add_apply]; exact Ideal.add_mem _ h₁ h₂
-    | smul a δ _ h => rw [Derivation.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h
+    | zero => rw [_root_.zero_apply]; exact Ideal.zero_mem _
+    | add δ₁ δ₂ _ _ h₁ h₂ => rw [_root_.add_apply]; exact Ideal.add_mem _ h₁ h₂
+    | smul a δ _ h => rw [_root_.smul_apply, smul_eq_mul]; exact Ideal.mul_mem_left _ _ h
 
 /-- Kollár's image definition of `D(−log S)(I)` [Kol07, 87] agrees with the generator
 description. -/

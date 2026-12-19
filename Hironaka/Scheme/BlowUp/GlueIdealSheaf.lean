@@ -19,10 +19,10 @@ import Hironaka.Scheme.IdealSheaf.StalkIdeal
 Given an open cover `𝒰` of `X` and closed subschemes `V(I i) ⊆ 𝒰.X i` that agree on the
 overlaps — `(I i).comap (pullback.fst) = (I j).comap (pullback.snd)` on `𝒰.X i ×_X 𝒰.X j` — there
 is a unique closed subscheme `Z ⊆ X` with `Z ∩ 𝒰.X i = V(I i)`, i.e. a unique ideal sheaf
-`glue 𝒰 I compat` with `(glue 𝒰 I compat).comap (𝒰.f i) = I i`.  This is the gluing of the local
-centres in Kollár's construction of a blow-up sequence functor from its restrictions to the
-members of a cover: "the subschemes `Z'₀ᵢ ⊂ Uᵢ` glue together to a subscheme `Z₀ ⊂ X`"
-[Kol07, Proposition 37, proof].
+`hironakaGlue 𝒰 I compat` with `(hironakaGlue 𝒰 I compat).comap (𝒰.f i) = I i`.  This is the
+gluing of the local centres in Kollár's construction of a blow-up sequence functor from its
+restrictions to the members of a cover: "the subschemes `Z'₀ᵢ ⊂ Uᵢ` glue together to a
+subscheme `Z₀ ⊂ X`" [Kol07, Proposition 37, proof].
 
 ## The construction
 
@@ -47,7 +47,8 @@ a kernel.
    glues the `Z_p` to a scheme `glueScheme` over `X` (`glueι`) whose restriction to each member
    `V_p` is `Z_p` (`isPullback_natTrans_ι_toBase`).
 3. *The ideal sheaf.*  `glueι` is a closed immersion because it is one over every member of an
-   open cover (closed immersions are local on the target), and `glue 𝒰 I compat := glueι.ker`.
+   open cover (closed immersions are local on the target), and
+   `hironakaGlue 𝒰 I compat := glueι.ker`.
    Its inverse image on `𝒰.X i` is `I i`: on every affine open `V ⊆ 𝒰.X i` both sides pull back
    to the kernel of `Z_{(i,V)} ⟶ V`, which is `(I i).comap V.ι` (`ker_fst_of_isClosedImmersion`,
    `ker_subschemeι`), and an ideal sheaf is determined by its restrictions to an open cover, itself
@@ -346,10 +347,11 @@ instance isClosedImmersion_glueι : IsClosedImmersion (glueι I compat) :=
 
 /-- **The glued ideal sheaf**, the kernel of the closed immersion of the glued subscheme
 [Kol07, Proposition 37, proof]. -/
-noncomputable def glue : X.IdealSheafData := (glueι I compat).ker
+noncomputable def hironakaGlue : X.IdealSheafData := (glueι I compat).ker
 
 /-- On a member `V_p` the glued ideal sheaf restricts to `Z_p`'s ideal. -/
-theorem glue_comap_toX (p : GlueIdx 𝒰) : (glue I compat).comap p.toX = GlueIdx.ideal I p := by
+theorem glue_comap_toX (p : GlueIdx 𝒰) :
+    (hironakaGlue I compat).comap p.toX = GlueIdx.ideal I p := by
   have H := (glueRelData I compat).isPullback_natTrans_ι_toBase p
   have : IsClosedImmersion (glueRelData I compat).toBase := isClosedImmersion_glueι I compat
   have h1 := (ker_fst_of_isClosedImmersion (glueRelData I compat).toBase ((glueCover 𝒰).f p)).symm
@@ -360,19 +362,19 @@ theorem glue_comap_toX (p : GlueIdx 𝒰) : (glue I compat).comap p.toX = GlueId
 
 /-- **`Z ∩ 𝒰.X i = V(I i)`** — the glued ideal sheaf restricts to `I i` on each member of the
 cover. -/
-theorem glue_comap (i : 𝒰.I₀) : (glue I compat).comap (𝒰.f i) = I i := by
+theorem glue_comap (i : 𝒰.I₀) : (hironakaGlue I compat).comap (𝒰.f i) = I i := by
   refine ext_stalkIdeal fun u => ?_
   obtain ⟨V, huV⟩ := exists_affineOpens_mem u
   have h := glue_comap_toX I compat ⟨i, V⟩
-  change (glue I compat).comap (V.1.ι ≫ 𝒰.f i) = (I i).comap V.1.ι at h
+  change (hironakaGlue I compat).comap (V.1.ι ≫ 𝒰.f i) = (I i).comap V.1.ι at h
   rw [comap_comp] at h
-  have := stalkIdeal_eq_of_comap_eq V.1.ι (J := (glue I compat).comap (𝒰.f i)) (K := I i) h
+  have := stalkIdeal_eq_of_comap_eq V.1.ι (J := (hironakaGlue I compat).comap (𝒰.f i)) (K := I i) h
     ⟨u, huV⟩
   rwa [Opens.ι_apply] at this
 
 /-- **Uniqueness** — an ideal sheaf restricting to `I i` on every member is the glued one. -/
 theorem glue_unique (J : X.IdealSheafData) (hJ : ∀ i, J.comap (𝒰.f i) = I i) :
-    J = glue I compat :=
+    J = hironakaGlue I compat :=
   ext_of_openCover 𝒰 fun i => by rw [hJ, glue_comap]
 
 end Data

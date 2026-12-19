@@ -272,7 +272,7 @@ theorem blowUp : Refines (extendComp ρ Y L S_Y S_L) (Y.blowUp S_Y) (L.blowUp S_
         · by_cases he : (W.filter fun c => ρ c ∈ T₁') = ∅
           · exact Or.inl he
           · exact Or.inr (Y.mem_nerve_of_subset hW (Finset.filter_subset _ _)
-              (Finset.nonempty_iff_ne_empty.mpr he))
+              (Finset.ne_empty_iff_nonempty.mp he))
         · exact h3 (Q.image ρ) (image_mem_center' hSL hQ)
             (hT₁e ▸ Finset.image_subset_image hQT)
       · rw [Finset.image_insert, extendComp_newComp ρ Y L S_Y S_L hQS,

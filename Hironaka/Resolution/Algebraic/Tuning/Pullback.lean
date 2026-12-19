@@ -20,13 +20,13 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Functoriality of the tuned ideal under smooth pull-back and change of fields
 
 [Kol07, Lemma 74 (4)]: "if `f : Y → X` is smooth, then `D(f^* I) = f^*(D(I))`"
-(`derivativeIter_comap_of_smooth`). The maximal coefficient ideal
-`W_s(I) = ∑_{wt(e) ≥ s} ∏_j (D^j I)^{e_j}` of [Kol07, Definition 98] is built from the derivative
-ideals by sums, products and powers, all of which commute with pull-back (`comap_iSup`,
-`comap_finset_prod`, `comap_pow`); hence `W_s(g^* I) = g^* W_s(I)` for a smooth morphism `g : Y → X`
-of smooth `k`-schemes (`W_comap_of_smooth`), the structure morphism of `Y` being `g ≫ f`. This is
-what Step 2.3 of [Kol07, 104] and Step 3 of the proof of [Kol07, Theorem 103] need; compare [Wlo05,
-Lemma 2.9.3] for the analogous statement about Włodarczyk's coefficient ideal.
+(`derivativeIter_comap_of_smooth`). The maximal coefficient ideal `W_s(I) = ∑_{wt(e) ≥ s} ∏_j (D^j
+I)^{e_j}` of [Kol07, Definition 98] is built from the derivative ideals by sums, products and
+powers, all of which commute with pull-back (`comap_iSup`, `comap_finset_prod`,
+`hironaka_comap_pow`); hence `W_s(g^* I) = g^* W_s(I)` for a smooth morphism `g : Y → X` of smooth
+`k`-schemes (`W_comap_of_smooth`), the structure morphism of `Y` being `g ≫ f`. This is what Step
+2.3 of [Kol07, 104] and Step 3 of the proof of [Kol07, Theorem 103] need; compare [Wlo05, Lemma
+2.9.3] for the analogous statement about Włodarczyk's coefficient ideal.
 
 The same computation, with the derivative ideals commuting with a change of the base field along
 `σ : k → L` in characteristic zero (`derivativeIter_comap_of_isPullback_specMap` of
@@ -57,7 +57,7 @@ theorem W_comap_of_smooth (I : X.IdealSheafData) (m s : ℕ) :
   refine iSup_congr fun _ => ?_
   rw [comap_finset_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [comap_pow, derivativeIter_comap_of_smooth f g j I]
+  rw [hironaka_comap_pow, derivativeIter_comap_of_smooth f g j I]
 
 section BaseChange
 
@@ -75,7 +75,7 @@ theorem W_comap_of_isPullback_specMap [CharZero k]
   refine iSup_congr fun _ => ?_
   rw [comap_finset_prod]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [comap_pow, derivativeIter_comap_of_isPullback_specMap sq j I]
+  rw [hironaka_comap_pow, derivativeIter_comap_of_isPullback_specMap sq j I]
 
 end BaseChange
 

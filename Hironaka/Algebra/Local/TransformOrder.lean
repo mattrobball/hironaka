@@ -114,7 +114,7 @@ theorem ordElem_le_of_completionMap_eq_subst
   have hΨr : Ψ (X r) = algebraMap B (AdicCompletion (maximalIdeal B) B) (φ (x r)) := by
     have h := hΨ (X r)
     rw [cohenEquiv_X, completionMap_algebraMap, subst_X (hasSubst_chartSubst r),
-      chartSubst, if_neg (lt_irrefl r)] at h
+      chartSubst, ite_eq_right (lt_irrefl r)] at h
     exact h.symm
   -- `Ψ G' = ι' g`, cancelling `ι' (φ (x r)) ^ m` in the domain `B̂`
   have hcancel : algebraMap B (AdicCompletion (maximalIdeal B) B) (φ (x r)) ^ m * Ψ G' =
@@ -129,7 +129,7 @@ theorem ordElem_le_of_completionMap_eq_subst
     rw [← hΨr]
     refine (map_ne_zero_iff Ψ Ψ.injective).mpr fun hX => ?_
     have h := congrArg (coeff (Finsupp.single r 1)) hX
-    rw [coeff_X, if_pos rfl, map_zero] at h
+    rw [coeff_X, ite_eq_left rfl, map_zero] at h
     exact one_ne_zero h
   have hΨG : Ψ G' = algebraMap B (AdicCompletion (maximalIdeal B) B) g :=
     mul_left_cancel₀ (pow_ne_zero m hne) hcancel
@@ -154,7 +154,7 @@ theorem exists_mem_ordElem_eq_of_ord_eq {I : Ideal R} {m : ℕ} (hord : ord I = 
     ∃ f ∈ I, ordElem f = m := by
   obtain ⟨S, hS⟩ := I.fg_of_isNoetherianRing
   have hne : (S : Set R).Nonempty := by
-    rw [Finset.coe_nonempty, Finset.nonempty_iff_ne_empty]
+    rw [Finset.coe_nonempty, ← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [← hS, Finset.coe_empty, Ideal.span_empty, ord_eq_top_iff.mpr rfl] at hord
     exact ENat.top_ne_natCast m hord

@@ -25,9 +25,9 @@ induced by the restriction maps of the structure sheaf, along which `I(U) = I(V)
 `Proj Rees(J) ⟶ Proj Rees(I)`.
 
 Mathlib's `Proj.map` comes with its chart compatibility `awayι_comp_map` but not with its
-compatibility with the structure map `toSpecZero`; `Proj.map_toSpecZero` below proves it for any
-graded ring map, by the affine cover of `Proj` and `awayι_toSpecZero`: on `Spec (B_{f s})₀` both
-composites are `Spec` of the ring map `𝒜₀ → (B_{f s})₀`, `x ↦ f(x)/1`.
+compatibility with the structure map `toSpecZero`; `Proj.hironaka_map_toSpecZero` below proves it
+for any graded ring map, by the affine cover of `Proj` and `awayι_toSpecZero`: on `Spec (B_{f s})₀`
+both composites are `Spec` of the ring map `𝒜₀ → (B_{f s})₀`, `x ↦ f(x)/1`.
 
 ## Boundary cases
 
@@ -144,8 +144,8 @@ theorem AlgebraicGeometry.Away.map_fromZeroRingHom (f : 𝒜 →+*ᵍ ℬ) (s : 
 
 variable (f : 𝒜 →+*ᵍ ℬ) (hf : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f)
 
-/-- The chart-by-chart statement of `Proj.map_toSpecZero`: on the chart `D₊(f x)` of `Proj ℬ`
-both composites are `Spec` of the ring map `𝒜₀ → (B_{f x})₀`, `x ↦ f(x)/1`. -/
+/-- The chart-by-chart statement of `Proj.hironaka_map_toSpecZero`: on the chart `D₊(f x)` of `Proj
+  ℬ` both composites are `Spec` of the ring map `𝒜₀ → (B_{f x})₀`, `x ↦ f(x)/1`. -/
 theorem AlgebraicGeometry.Proj.awayι_map_toSpecZero (i : ℕ+) (x : 𝒜 i) :
     Proj.awayι ℬ (f x) (f.2 x.2) i.pos ≫ Proj.map f hf ≫ Proj.toSpecZero 𝒜 =
       Proj.awayι ℬ (f x) (f.2 x.2) i.pos ≫ Proj.toSpecZero ℬ ≫
@@ -162,7 +162,7 @@ square `Proj ℬ → Proj 𝒜` over `Spec ℬ₀ → Spec 𝒜₀` commutes (Ma
 `Proj.awayι_comp_map`; this is its consequence for `Proj.toSpecZero`, by the affine cover of
 `Proj ℬ` and `Proj.awayι_toSpecZero`). -/
 @[reassoc]
-theorem AlgebraicGeometry.Proj.map_toSpecZero :
+theorem AlgebraicGeometry.Proj.hironaka_map_toSpecZero :
     Proj.map f hf ≫ Proj.toSpecZero 𝒜 =
       Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom (GradedRingHom.zeroRingHom f)) :=
   (Proj.mapAffineOpenCover f hf).openCover.hom_ext _ _ fun s =>

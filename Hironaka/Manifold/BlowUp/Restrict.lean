@@ -149,7 +149,7 @@ theorem contMDiff_codRestrict_opens {f : N → M} (hf : ContMDiff 𝓘(𝕜, E')
   have h1 : Subtype.val ∘ f' = f ∘ Subtype.val := funext hf'
   have : ContMDiffAt 𝓘(𝕜, E') 𝓘(𝕜, E) ω (Subtype.val ∘ f') p := by
     rw [h1]
-    exact (hf.comp contMDiff_subtype_val) p
+    exact (hf.comp contMDiff_subtypeVal) p
   exact (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff f' Set.univ p).mp this
 
 end CodRestrict
@@ -260,7 +260,7 @@ theorem contMDiff_restrict (h : IsBlowUp ψ Y c π) : ContMDiff 𝓘(𝕜, E) �
   have h1 : Subtype.val ∘ π' = π ∘ Subtype.val := funext hπ'
   have : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, E) ω (Subtype.val ∘ π') p := by
     rw [h1]
-    exact (h.contMDiff.comp contMDiff_subtype_val) p
+    exact (h.contMDiff.comp contMDiff_subtypeVal) p
   exact (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff π' Set.univ p).mp this
 
 /-- The restricted blow-down is continuous. -/
@@ -268,7 +268,7 @@ theorem continuous_restrict (h : IsBlowUp ψ Y c π) : Continuous π' := by
   rw [continuous_induced_rng]
   have h1 : Subtype.val ∘ π' = π ∘ Subtype.val := funext hπ'
   rw [h1]
-  exact h.contMDiff.continuous.comp continuous_subtype_val
+  exact h.contMDiff.continuous.comp continuous_subtypeVal
 
 include hU'
 
@@ -303,7 +303,7 @@ theorem isProperMap_restrict [T2Space M] (h : IsBlowUp ψ Y c π) : IsProperMap 
   rw [isProperMap_iff_isCompact_preimage]
   refine ⟨continuous_restrict hπ' h, fun K hK => ?_⟩
   have hK' : IsCompact (π ⁻¹' (Subtype.val '' K)) :=
-    h.isProperMap.isCompact_preimage (hK.image continuous_subtype_val)
+    h.isProperMap.isCompact_preimage (hK.image continuous_subtypeVal)
   have hsub : π ⁻¹' (Subtype.val '' K) ⊆ Set.range (Subtype.val : U' → M') := by
     rintro q ⟨a, -, ha⟩
     rw [Subtype.range_val]
@@ -347,8 +347,8 @@ theorem isLocalDiffeomorphOn_restrict (h : IsBlowUp ψ Y c π) :
             map_target' := fun a ha => ?_
             left_inv' := fun q hq => ?_
             right_inv' := fun a ha => ?_
-            open_source := Φ.open_source.preimage continuous_subtype_val
-            open_target := Φ.open_target.preimage continuous_subtype_val
+            open_source := Φ.open_source.preimage continuous_subtypeVal
+            open_target := Φ.open_target.preimage continuous_subtypeVal
             contMDiffOn_toFun := (contMDiff_restrict hπ' h).contMDiffOn
             contMDiffOn_invFun := ?_ } hpΦ'
   · change (π' q : M) ∈ Φ.target
@@ -356,18 +356,18 @@ theorem isLocalDiffeomorphOn_restrict (h : IsBlowUp ψ Y c π) :
     exact Φ.map_source hq
   · have ha' : (a : M) ∈ Φ.target := ha
     change (if ha : (a : M) ∈ Φ.target then _ else _) ∈ Subtype.val ⁻¹' Φ.source
-    rw [dif_pos ha']
+    rw [dite_eq_left ha']
     exact Φ.map_target ha'
   · have hq' : (π' q : M) ∈ Φ.target := by rw [hπ' q, hΦ hq]; exact Φ.map_source hq
     change (if ha : (π' q : M) ∈ Φ.target then _ else _) = q
-    rw [dif_pos hq']
+    rw [dite_eq_left hq']
     apply Subtype.ext
     change Φ.invFun (π' q) = q
     rw [hπ' q, hΦ hq]
     exact Φ.left_inv hq
   · have ha' : (a : M) ∈ Φ.target := ha
     change π' (if ha : (a : M) ∈ Φ.target then _ else _) = a
-    rw [dif_pos ha']
+    rw [dite_eq_left ha']
     apply Subtype.ext
     rw [hπ']
     change π (Φ.invFun a) = a
@@ -378,14 +378,14 @@ theorem isLocalDiffeomorphOn_restrict (h : IsBlowUp ψ Y c π) :
     have ha' : (a : M) ∈ Φ.target := ha
     have hsm : ContMDiffWithinAt 𝓘(𝕜, E) 𝓘(𝕜, E) ω (Φ.invFun ∘ Subtype.val)
         (Subtype.val ⁻¹' Φ.target) a :=
-      (Φ.contMDiffOn_invFun.comp contMDiff_subtype_val.contMDiffOn fun _ hb => hb) a ha
+      (Φ.contMDiffOn_invFun.comp contMDiff_subtypeVal.contMDiffOn fun _ hb => hb) a ha
     refine (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff _ _ _).mp (hsm.congr ?_ ?_)
     · intro b hb
       have hb' : (b : M) ∈ Φ.target := hb
       change Subtype.val (if hb' : (b : M) ∈ Φ.target then _ else _) = Φ.invFun b
-      rw [dif_pos hb']
+      rw [dite_eq_left hb']
     · change Subtype.val (if ha' : (a : M) ∈ Φ.target then _ else _) = Φ.invFun a
-      rw [dif_pos ha']
+      rw [dite_eq_left ha']
 
 /-- The blowing-up restricted over an open subset `U` is a blowing-up of `U` with centre `Y ∩ U`
 (the pull-back along the open immersion `U → M`, [Kol07, Definition 30, 30.1]). -/

@@ -70,17 +70,17 @@ theorem ConvNorm_neg (ρ : Fin m → ℝ≥0) (f : MvPowerSeries (Fin m) K) :
 theorem ConvNorm_add_le (ρ : Fin m → ℝ≥0) (f g : MvPowerSeries (Fin m) K) :
     ConvNorm ρ (f + g) ≤ ConvNorm ρ f + ConvNorm ρ g := by
   unfold ConvNorm
-  rw [← ENNReal.tsum_add]
-  refine ENNReal.tsum_le_tsum fun ν => ?_
+  rw [← tsum_add]
+  refine tsum_le_tsum fun ν => ?_
   rw [← add_mul, map_add]
-  exact mul_le_mul' (enorm_add_le _ _) le_rfl
+  exact mul_le_mul' (eNorm_add_le _ _) le_rfl
 
 theorem ConvNorm_smul (ρ : Fin m → ℝ≥0) (c : K) (f : MvPowerSeries (Fin m) K) :
     ConvNorm ρ (c • f) = ‖c‖ₑ * ConvNorm ρ f := by
   unfold ConvNorm
   rw [← ENNReal.tsum_mul_left]
   refine tsum_congr fun ν => ?_
-  rw [MvPowerSeries.coeff_smul, enorm_mul, mul_assoc]
+  rw [MvPowerSeries.coeff_smul, eNorm_mul, mul_assoc]
 
 /-- The scalar `c`, as the constant series, has norm `‖c‖`. -/
 theorem ConvNorm_algebraMap (ρ : Fin m → ℝ≥0) (c : K) :
@@ -90,7 +90,7 @@ theorem ConvNorm_algebraMap (ρ : Fin m → ℝ≥0) (c : K) :
 /-- The norm is monotone in the radius vector. -/
 theorem ConvNorm_mono {ρ ρ' : Fin m → ℝ≥0} (h : ∀ k, ρ k ≤ ρ' k) (f : MvPowerSeries (Fin m) K) :
     ConvNorm ρ f ≤ ConvNorm ρ' f :=
-  ENNReal.tsum_le_tsum fun ν =>
+  tsum_le_tsum fun ν =>
     mul_le_mul' le_rfl (ENNReal.coe_le_coe.mpr (monomialEval_le_monomialEval h ν))
 
 /-- The Cauchy-product bound `‖f g‖_ρ ≤ ‖f‖_ρ ‖g‖_ρ`: the coefficient of `x^ν` in `f g` is the sum
@@ -107,11 +107,11 @@ theorem ConvNorm_mul_le (ρ : Fin m → ℝ≥0) (f g : MvPowerSeries (Fin m) K)
       ≤ ∑ p ∈ Finset.HasAntidiagonal.antidiagonal ν, F p.1 * G p.2 := by
     intro ν
     rw [MvPowerSeries.coeff_mul]
-    refine le_trans (mul_le_mul' (enorm_sum_le _ _) le_rfl) ?_
+    refine le_trans (mul_le_mul' (eNorm_sum_le _ _) le_rfl) ?_
     rw [Finset.sum_mul]
     refine Finset.sum_le_sum fun p hp => ?_
     have hp' : p.1 + p.2 = ν := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-    rw [← hp', monomialEval_add, ENNReal.coe_mul, enorm_mul, hF, hG]
+    rw [← hp', monomialEval_add, ENNReal.coe_mul, eNorm_mul, hF, hG]
     dsimp only
     ring_nf
     exact le_rfl
@@ -123,20 +123,20 @@ theorem ConvNorm_mul_le (ρ : Fin m → ℝ≥0) (f g : MvPowerSeries (Fin m) K)
       intro ν
       rw [tsum_eq_sum (s := Finset.HasAntidiagonal.antidiagonal ν)]
       · exact Finset.sum_congr rfl fun p hp => by
-          rw [if_pos (Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
+          rw [ite_eq_left (Finset.HasAntidiagonal.mem_antidiagonal.mp hp)]
       · intro p hp
-        rw [if_neg fun h => hp (Finset.HasAntidiagonal.mem_antidiagonal.mpr h)]
+        rw [ite_eq_right fun h => hp (Finset.HasAntidiagonal.mem_antidiagonal.mpr h)]
     simp_rw [h1]
-    rw [ENNReal.tsum_comm]
+    rw [tsum_comm]
     exact tsum_congr fun p => by
-      rw [tsum_eq_single (p.1 + p.2) fun ν hν => if_neg (Ne.symm hν)]
-      exact if_pos rfl
+      rw [tsum_eq_single (p.1 + p.2) fun ν hν => ite_eq_right (Ne.symm hν)]
+      exact ite_eq_left rfl
   calc ∑' ν : Fin m →₀ ℕ, ‖coeff ν (f * g)‖ₑ * (monomialEval ρ ν : ℝ≥0∞)
       ≤ ∑' ν : Fin m →₀ ℕ, ∑ p ∈ Finset.HasAntidiagonal.antidiagonal ν, F p.1 * G p.2 :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ = ∑' p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ), F p.1 * G p.2 := hregroup
     _ = (∑' μ, F μ) * ∑' ν, G ν := by
-        rw [ENNReal.tsum_prod']
+        rw [tsum_prod']
         simp_rw [ENNReal.tsum_mul_left]
         rw [ENNReal.tsum_mul_right]
 
@@ -198,15 +198,15 @@ theorem convNorm_monomial (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) (a : 
   classical
   unfold ConvNorm
   rw [tsum_eq_single ν]
-  · rw [coeff_monomial, if_pos rfl]
+  · rw [coeff_monomial, ite_eq_left rfl]
   · intro μ hμ
-    rw [coeff_monomial, if_neg hμ, enorm_zero, zero_mul]
+    rw [coeff_monomial, ite_eq_right hμ, eNorm_zero, zero_mul]
 
 /-- Monomials are convergent. -/
 theorem monomial_mem_conv (ν : Fin m →₀ ℕ) (a : K) : monomial ν a ∈ Conv K m :=
   ⟨Radius.one m, by
     rw [mem_banachSeries, convNorm_monomial]
-    exact ENNReal.mul_ne_top (enorm_ne_top) ENNReal.coe_ne_top⟩
+    exact ENNReal.mul_ne_top (eNorm_ne_top) ENNReal.coe_ne_top⟩
 
 /-- The coordinates are convergent. -/
 theorem X_mem_conv (k : Fin m) : (X k : MvPowerSeries (Fin m) K) ∈ Conv K m := by

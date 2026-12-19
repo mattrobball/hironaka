@@ -7,12 +7,15 @@ module
 
 public import Hironaka.Algebra.RegularSmooth.Stalk
 public import Hironaka.Scheme.IdealSheaf.Defs
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 import Hironaka.Algebra.Local.QuotientParameters
 import Hironaka.Algebra.Local.Regular
 import Hironaka.Algebra.Local.RegularSystem
 import Hironaka.Algebra.RegularSmooth.SchemeForms
 import Hironaka.Scheme.Smooth.SubschemeStalk
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 
 /-!
 # Local parameters adapted to a smooth center
@@ -126,7 +129,7 @@ theorem trdeg_residueField_stalk_subschemeι (f : X ⟶ Spec (.of k)) (z : Z.sub
   let := (Z.subschemeι ≫ f).stalkAlgebra z
   let e : ResidueField (X.presheaf.stalk (Z.subschemeι z)) ≃ₐ[k]
       ResidueField (Z.subscheme.presheaf.stalk z) :=
-    AlgEquiv.ofRingEquiv (f := Z.residueFieldStalkEquiv z) fun c => by
+    AlgEquiv.ofCommutes (Z.residueFieldStalkEquiv z) fun c => by
       change Z.residueFieldStalkEquiv z (IsLocalRing.residue _ (algebraMap k _ c)) =
         IsLocalRing.residue _ (algebraMap k _ c)
       rw [Z.residueFieldStalkEquiv_residue, stalkMap_subschemeι_algebraMap Z f z c]

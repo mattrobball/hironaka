@@ -67,7 +67,7 @@ theorem markedTransform_pow_sup_pow (D A B : X.IdealSheafData) (m s : ℕ)
       A.markedTransform D s ^ m ⊔ B.markedTransform D m ^ s := by
   symm
   refine eq_markedTransform_of_pow_mul_eq D (A ^ m ⊔ B ^ s) (m * s) _ ?_
-  rw [comap_sup, comap_pow, comap_pow, ← pow_mul_markedTransform D A s hA,
+  rw [comap_sup, hironaka_comap_pow, hironaka_comap_pow, ← pow_mul_markedTransform D A s hA,
     ← pow_mul_markedTransform D B m hB, mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm s m]
   exact mul_add _ _ _
 

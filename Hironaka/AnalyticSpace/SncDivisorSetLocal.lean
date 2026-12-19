@@ -134,7 +134,7 @@ theorem IsSncDivisorSet.dense_compl {X : AnalyticSpace.{u} K} {Z : Set X}
   have hdense := hF.dense_compl_support
   set ho := KIso.homeomorph e with hho
   have hT : IsOpen (ho ⁻¹' (Subtype.val ⁻¹' S)) :=
-    (hS.preimage continuous_subtype_val).preimage ho.continuous
+    (hS.preimage continuous_subtypeVal).preimage ho.continuous
   have hne : (ho ⁻¹' (Subtype.val ⁻¹' S)).Nonempty := by
     refine ⟨ho.symm ⟨x, hxU⟩, ?_⟩
     exact (congrArg (fun q => q.1 ∈ S) (ho.apply_symm_apply ⟨x, hxU⟩)).mpr hxS

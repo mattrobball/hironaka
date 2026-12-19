@@ -270,14 +270,14 @@ theorem _root_.AnalyticManifold.contMDiff_restrictToTransport (U : Opens M) :
     ContMDiff 𝓘(𝕜, E) 𝓘(𝕜, E') ω (M.restrictToTransport ψ U) := fun q =>
   (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff (U := M.transportOpens ψ U)
     (M.restrictToTransport ψ U) Set.univ q).mp
-    (((M.contMDiff_toTransport ψ).comp contMDiff_subtype_val) q)
+    (((M.contMDiff_toTransport ψ).comp contMDiff_subtypeVal) q)
 
 /-- The identity of `U`, back, is analytic. -/
 theorem _root_.AnalyticManifold.contMDiff_restrictOfTransport (U : Opens M) :
     ContMDiff 𝓘(𝕜, E') 𝓘(𝕜, E) ω (M.restrictOfTransport ψ U) := fun q =>
   (ChartedSpace.liftPropWithinAt_subtypeVal_comp_iff (U := U) (M.restrictOfTransport ψ U)
     Set.univ q).mp
-    (((M.contMDiff_ofTransport ψ).comp (contMDiff_subtype_val (U := M.transportOpens ψ U))) q)
+    (((M.contMDiff_ofTransport ψ).comp (contMDiff_subtypeVal (U := M.transportOpens ψ U))) q)
 
 /-- **The identity of the open subset `U`, between the restriction of `M` and the restriction of
 the re-modelled `M`**, as an analytic isomorphism across the models: the stage-`0` identification

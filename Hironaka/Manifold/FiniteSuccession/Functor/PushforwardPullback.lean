@@ -90,7 +90,7 @@ theorem IsClosedSubmanifold.restrictInvFunOfPreimage_of_mem
         rw [(hΨ hm).trans (Ψ.right_inv hy)]
         exact (y : S).2⟩ := by
   unfold IsClosedSubmanifold.restrictInvFunOfPreimage
-  exact dif_pos hy
+  exact dite_eq_left hy
 
 /-- `BD.restrictPartialDiffeomorphOfPreimage` at any codimension: a local
 inverse of `h` restricted to the bundled submanifolds `h⁻¹(S)` and `S` is a partial diffeomorphism
@@ -133,15 +133,15 @@ def IsClosedSubmanifold.restrictPartialDiffeomorphOfPreimage
     change h (Ψ.invFun (y : S).1) = (y : S).1
     have hm : Ψ.invFun (y : S).1 ∈ Ψ.source := Ψ.map_target hy
     exact (hΨ hm).trans (Ψ.right_inv hy)
-  open_source := Ψ.open_source.preimage continuous_subtype_val
-  open_target := Ψ.open_target.preimage continuous_subtype_val
+  open_source := Ψ.open_source.preimage continuous_subtypeVal
+  open_target := Ψ.open_target.preimage continuous_subtypeVal
   contMDiffOn_toFun :=
     ((hS.preimage_of_isLocalDiffeomorph hh).restrictMap hS h h.contMDiff
       fun _ hx => hx).contMDiff.contMDiffOn
   contMDiffOn_invFun := by
     intro y hy
     have hT : IsOpen {y : hS.toAnalyticManifold | (y : S).1 ∈ Ψ.target} :=
-      Ψ.open_target.preimage continuous_subtype_val
+      Ψ.open_target.preimage continuous_subtypeVal
     refine ContMDiffAt.contMDiffWithinAt ?_
     refine (hS.preimage_of_isLocalDiffeomorph hh).contMDiffAt_of_val ?_
     have hev : (Subtype.val ∘ IsClosedSubmanifold.restrictInvFunOfPreimage h hh hS Ψ hΨ p₀) =ᶠ[𝓝 y]

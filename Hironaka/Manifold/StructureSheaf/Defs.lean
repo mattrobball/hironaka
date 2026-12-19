@@ -155,7 +155,7 @@ def extendBy0 {U : Opens M} (f : (contMDiffSheafCommRing IM 𝓘(𝕜) n M 𝕜)
 theorem extendBy0_of_mem {U : Opens M}
     (f : (contMDiffSheafCommRing IM 𝓘(𝕜) n M 𝕜).presheaf.obj (op U)) {x : M} (hx : x ∈ U) :
     extendBy0 IM n M f x = f ⟨x, hx⟩ := by
-  simp only [extendBy0, dif_pos hx]
+  simp only [extendBy0, dite_eq_left hx]
 
 theorem extendBy0_comp_val {U : Opens M}
     (f : (contMDiffSheafCommRing IM 𝓘(𝕜) n M 𝕜).presheaf.obj (op U)) :
@@ -223,7 +223,7 @@ def chartSection (φ : OpenPartialHomeomorph M E) (hφ : φ ∈ maximalAtlas �
   ⟨fun x => ψ (φ x) i, by
     have h1 : ContMDiff 𝓘(𝕜, E) 𝓘(𝕜, E) ω
         (fun x : (⟨φ.source, φ.open_source⟩ : Opens M) => φ x) :=
-      (contMDiffOn_of_mem_maximalAtlas (n := ω) hφ).comp_contMDiff contMDiff_subtype_val
+      (contMDiffOn_of_mem_maximalAtlas (n := ω) hφ).comp_contMDiff contMDiff_subtypeVal
         fun x => x.2
     exact ((ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : Fin n => 𝕜) i).contMDiff.comp
       ((ψ : E →L[𝕜] (Fin n → 𝕜)).contMDiff)).comp h1⟩
@@ -349,7 +349,7 @@ theorem contMDiffOn_extendBy0 {U : Opens M}
     rw [extendBy0_comp_val]
     exact f.2 ⟨x, hx⟩
   exact ((contDiffWithinAt_localInvariantProp (I := IM) (I' := 𝓘(𝕜))
-    n).liftPropAt_iff_comp_subtype_val (U := U) (extendBy0 IM n M f) ⟨x, hx⟩).mpr hf
+    n).liftPropAt_iff_comp_subtypeVal (U := U) (extendBy0 IM n M f) ⟨x, hx⟩).mpr hf
 
 /-- The range of `stalkToGerm` is the set of germs of functions `C^n` on an open neighbourhood of
 `a`. -/
@@ -365,7 +365,7 @@ theorem mem_range_stalkToGerm_iff (a : M) (g : (𝓝 a).Germ 𝕜) :
     let sec : (contMDiffSheafCommRing IM 𝓘(𝕜) n M 𝕜).presheaf.obj (op U) :=
       ⟨h ∘ Subtype.val, fun x =>
         ((contDiffWithinAt_localInvariantProp (I := IM) (I' := 𝓘(𝕜))
-          n).liftPropAt_iff_comp_subtype_val (U := U) h x).mp
+          n).liftPropAt_iff_comp_subtypeVal (U := U) h x).mp
             (hU.contMDiffAt (U.2.mem_nhds x.2))⟩
     refine ⟨(contMDiffSheafCommRing IM 𝓘(𝕜) n M 𝕜).presheaf.germ U a haU sec,
       (stalkToGerm_germ IM n M a U haU sec).trans (Germ.coe_eq.mpr ?_)⟩

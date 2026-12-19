@@ -11,6 +11,7 @@ import Hironaka.Resolution.Algebraic.Kol07.Thm36.AffineEmbedding
 import Hironaka.Resolution.Algebraic.Kol07.Thm36.Assembly
 import Hironaka.Scheme.IdealSheaf.StalkIdeal
 import Mathlib.Algebra.Order.Module.Field
+import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.Data.EReal.Operations
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Topology.Algebra.InfiniteSum.Order

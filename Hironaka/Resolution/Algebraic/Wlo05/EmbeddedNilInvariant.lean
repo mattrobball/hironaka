@@ -261,7 +261,7 @@ theorem length_bedAux_eq_zero_of_invariant (hcore : Core k) :
     rw [hC] at hc
     exact Finset.notMem_empty c hc
   · obtain ⟨D, rest, hrun, η, hη, hηD⟩ :=
-      hcore T hm h.isEmpty h.regular (h.ne_top_of_nonempty (Finset.nonempty_iff_ne_empty.mpr hC))
+      hcore T hm h.isEmpty h.regular (h.ne_top_of_nonempty (Finset.ne_empty_iff_nonempty.mp hC))
     have hc₀ := h.vanishingIdeal_closure_mem hη
     have h0 : HasAbsorptionAt T hm C 0 := hasAbsorptionAt_zero_of_mem_support T hm C hrun hηD hc₀
     rw [length_bedAux_of_hasAbsorptionAt_zero T hm C h0]

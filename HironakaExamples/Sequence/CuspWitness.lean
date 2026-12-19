@@ -14,6 +14,7 @@ import Hironaka.Scheme.IdealSheaf.Order.Basic
 import Hironaka.Scheme.Smooth.AdaptedCoordinates
 import Hironaka.Scheme.Smooth.ExceptionalModel
 import HironakaExamples.Local.SingularQuotient
+import Mathlib.Algebra.MvPolynomial.Coeff
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.RingTheory.MvPolynomial.Ideal
 
@@ -123,8 +124,8 @@ theorem isSmooth_seqOrigin : (seqOrigin k).IsSmooth (affineSpaceToSpec k 2) := b
 /-- `y² − x³ ≠ 0`. -/
 theorem cuspPoly_ne_zero : (X 1 ^ 2 - X 0 ^ 3 : MvPolynomial (Fin 2) k) ≠ 0 := by
   intro h
-  have := congrArg (coeff (Finsupp.single 1 2)) h
-  rw [coeff_sub, coeff_X_pow, coeff_X_pow, coeff_zero] at this
+  have := congrArg (fun p : MvPolynomial (Fin 2) k => p.coeff (Finsupp.single 1 2)) h
+  rw [coeff_sub, coeff_X_pow, coeff_X_pow, AddMonoidAlgebra.coeff_zero] at this
   simp [Finsupp.single_eq_single_iff] at this
 
 /-- The cuspidal cubic is not smooth over `k`: the scheme at which the restricted sequence of

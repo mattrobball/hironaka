@@ -151,7 +151,7 @@ theorem isSncFamily_comap_toAnalyticSpaceι_toClosedSubspaces (J : AnalyticManif
       (F.toClosedSubspaces hF.1 j)).trans ?_
     exact congrArg (Set.preimage _) (HypersurfaceFamily.support_toClosedSubspaces_apply F hF.1 j)
   refine ⟨?_, fun y => ?_⟩
-  · exact (hF.2.1.preimage_continuous continuous_subtype_val).subset fun j => (hsupp j).subset
+  · exact (hF.2.1.preimage_continuous continuous_subtypeVal).subset fun j => (hsupp j).subset
   obtain ⟨c, φ, σ, cidx, hφ, hc, hprop⟩ := hproper y.1 y.2
   have h0 : ∀ i, (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) (φ y.1) (σ i) = 0 :=
     (hφ.2 y.1 hc.2.1).mp y.2

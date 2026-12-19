@@ -15,6 +15,9 @@ import Hironaka.Algebra.RegularSmooth.SmoothImpliesRegular
 import Hironaka.Algebra.RegularSmooth.Trdeg
 import Hironaka.Scheme.Smooth.AdaptedCoordinates
 import Hironaka.Scheme.Smooth.SubschemeStalk
+import Mathlib.Algebra.Module.SpanRankOperations
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 
 /-!
 # Smooth divisors are smooth of relative dimension `n − 1`
@@ -104,13 +107,13 @@ relative dimension `m` over `k` (the `k`-algebra structure through `f`) is smoot
 dimension `m`. -/
 theorem smoothOfRelativeDimension_of_forall_exists_affineOpen (f : X ⟶ Spec (.of k))
     (m : ℕ) (h : ∀ x : X, ∃ (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V),
-      letI := f.sectionsAlgebra V
+      letI := f.hironaka_sectionsAlgebra V
       Algebra.IsStandardSmoothOfRelativeDimension m k Γ(X, V)) :
     SmoothOfRelativeDimension m f := by
   refine ⟨fun x => ?_⟩
   obtain ⟨V, hV, hxV, hstd⟩ := h x
   refine ⟨⊤, isAffineOpen_top _, V, hV, hxV, le_top, ?_⟩
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   have h1 : RingHom.IsStandardSmoothOfRelativeDimension m (algebraMap k Γ(X, V)) :=
     (RingHom.isStandardSmoothOfRelativeDimension_algebraMap m).mpr hstd
   exact ((RingHom.isStandardSmoothOfRelativeDimension_respectsIso (n := m)).cancel_left_isIso
@@ -121,7 +124,7 @@ theorem smoothOfRelativeDimension_of_forall_exists_affineOpen (f : X ⟶ Spec (.
 `exists_affineOpen_isStandardSmoothOfRelativeDimension`. -/
 theorem exists_affineOpen_isStandardSmooth (f : X ⟶ Spec (.of k)) [Smooth f] (x : X) :
     ∃ (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V),
-      letI := f.sectionsAlgebra V
+      letI := f.hironaka_sectionsAlgebra V
       Algebra.IsStandardSmooth k Γ(X, V) := by
   obtain ⟨U', hU', V, hV, hxV, e, hstd⟩ := Smooth.exists_isStandardSmooth f x
   have hU'top : U' = ⊤ := by
@@ -132,7 +135,7 @@ theorem exists_affineOpen_isStandardSmooth (f : X ⟶ Spec (.of k)) [Smooth f] (
     exact e hxV
   subst hU'top
   refine ⟨V, hV, hxV, ?_⟩
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   exact RingHom.isStandardSmooth_respectsIso.2 (f.appLE ⊤ V e).hom
     (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv hstd
 
@@ -162,7 +165,7 @@ theorem smoothOfRelativeDimension_of_isSmoothDivisor [PerfectField k] (f : X ⟶
   refine smoothOfRelativeDimension_of_forall_exists_affineOpen _ _ fun z => ?_
   obtain ⟨V, hV, hzV, hstd⟩ := exists_affineOpen_isStandardSmooth (D.subschemeι ≫ f) z
   refine ⟨V, hV, hzV, ?_⟩
-  let := (D.subschemeι ≫ f).sectionsAlgebra V
+  let := (D.subschemeι ≫ f).hironaka_sectionsAlgebra V
   have hstd' : Algebra.IsStandardSmooth k Γ(D.subscheme, V) := hstd
   set 𝔮 := (hV.primeIdealOf ⟨z, hzV⟩).asIdeal with h𝔮
   have h𝔮p : 𝔮.IsPrime := (hV.primeIdealOf ⟨z, hzV⟩).isPrime

@@ -332,10 +332,11 @@ noncomputable def tensorEquiv :
 theorem tensorEquiv_tmul (s : S) (z : Away (homogeneousSubmodule σ R) (X j)) :
     tensorEquiv R j S (s ⊗ₜ z) = algebraMap S _ s * Away.map (gradedMap R S) (X j) z := by
   obtain ⟨q, rfl⟩ := (dehom R j (X j) rfl).surjective z
-  rw [tensorEquiv, AlgEquiv.trans_apply, AlgEquiv.trans_apply, Algebra.TensorProduct.congr_apply,
-    Algebra.TensorProduct.map_tmul, AlgEquiv.coe_toAlgHom, AlgEquiv.coe_toAlgHom,
-    AlgEquiv.symm_apply_apply, AlgEquiv.coe_refl, id_eq, MvPolynomial.algebraTensorAlgEquiv_tmul,
-    Algebra.smul_def, map_mul, AlgEquiv.commutes, dehom_apply, dehom_apply, awayMap_dehomAux]
+  rw [tensorEquiv, AlgEquiv.trans_apply, AlgEquiv.trans_apply]
+  erw [Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul, AlgEquiv.coe_toAlgHom,
+    AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply, AlgEquiv.coe_refl, id_eq,
+    MvPolynomial.algebraTensorAlgEquiv_tmul, Algebra.smul_def, map_mul, AlgEquiv.commutes,
+    dehom_apply, dehom_apply, awayMap_dehomAux]
 
 /-- The standard chart of `ℙ^{r-1}` commutes with base change: the square
 `R → S`, `R → (R[u]_{u_j})₀`, `S → (S[u]_{u_j})₀`, `(R[u]_{u_j})₀ → (S[u]_{u_j})₀` is a pushout of

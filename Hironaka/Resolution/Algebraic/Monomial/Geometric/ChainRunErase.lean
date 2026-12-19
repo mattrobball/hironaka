@@ -86,37 +86,37 @@ theorem chainRunE_nil : chainRunE ρ Y N [] = [] := rfl
 
 theorem chainRunE_cons_of_eq_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) = ∅) :
     chainRunE ρ Y N (S :: Ns) = chainRunE ρ Y (N.blowUp S) Ns := by
-  rw [chainRunE, if_pos h]
+  rw [chainRunE, ite_eq_left h]
 
 theorem chainRunE_cons_of_ne_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) ≠ ∅) :
     chainRunE ρ Y N (S :: Ns) = (Y.nerve.filter fun Q => Q.image ρ ∈ S) ::
       chainRunE (extendComp ρ Y N (Y.nerve.filter fun Q => Q.image ρ ∈ S) S)
         (Y.blowUp (Y.nerve.filter fun Q => Q.image ρ ∈ S)) (N.blowUp S) Ns := by
-  rw [chainRunE, if_neg h]
+  rw [chainRunE, ite_eq_right h]
 
 theorem chainMapE_nil : chainMapE ρ Y N [] = ρ := rfl
 
 theorem chainMapE_cons_of_eq_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) = ∅) :
     chainMapE ρ Y N (S :: Ns) = chainMapE ρ Y (N.blowUp S) Ns := by
-  rw [chainMapE, if_pos h]
+  rw [chainMapE, ite_eq_left h]
 
 theorem chainMapE_cons_of_ne_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) ≠ ∅) :
     chainMapE ρ Y N (S :: Ns) =
       chainMapE (extendComp ρ Y N (Y.nerve.filter fun Q => Q.image ρ ∈ S) S)
         (Y.blowUp (Y.nerve.filter fun Q => Q.image ρ ∈ S)) (N.blowUp S) Ns := by
-  rw [chainMapE, if_neg h]
+  rw [chainMapE, ite_eq_right h]
 
 theorem chainStateYE_nil : chainStateYE ρ Y N [] = Y := rfl
 
 theorem chainStateYE_cons_of_eq_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) = ∅) :
     chainStateYE ρ Y N (S :: Ns) = chainStateYE ρ Y (N.blowUp S) Ns := by
-  rw [chainStateYE, if_pos h]
+  rw [chainStateYE, ite_eq_left h]
 
 theorem chainStateYE_cons_of_ne_empty (h : (Y.nerve.filter fun Q => Q.image ρ ∈ S) ≠ ∅) :
     chainStateYE ρ Y N (S :: Ns) =
       chainStateYE (extendComp ρ Y N (Y.nerve.filter fun Q => Q.image ρ ∈ S) S)
         (Y.blowUp (Y.nerve.filter fun Q => Q.image ρ ∈ S)) (N.blowUp S) Ns := by
-  rw [chainStateYE, if_neg h]
+  rw [chainStateYE, ite_eq_right h]
 
 /-- The chain with skips along a concatenation. -/
 theorem chainRunE_append (ρ : ℕ → ℕ) : ∀ (Y N : MonomialState) (N₁ N₂ : List (Finset (Finset ℕ))),
@@ -193,7 +193,7 @@ theorem IsChainE.append {ρ : ℕ → ℕ} {Y N : MonomialState} {N₁ N₂ : Li
       List.foldl_cons] at h₂
     exact IsChainE.skip S hno (ih h₂)
   | step S hne hY _ ih =>
-    have hne' := Finset.nonempty_iff_ne_empty.mp hne
+    have hne' := Finset.ne_empty_iff_nonempty.mpr hne
     rw [chainMapE_cons_of_ne_empty _ _ _ _ hne', chainStateYE_cons_of_ne_empty _ _ _ _ hne',
       List.foldl_cons] at h₂
     exact IsChainE.step S hne hY (ih h₂)
@@ -261,7 +261,7 @@ theorem phase_chainE (r : ℕ) : ∀ (N : MonomialState) (hsN : ∀ s < r, N.Sta
         chainStateYE_cons_of_eq_empty _ _ _ _ hno]
       exact ⟨ρY', ρ'', σ'', h1, h2, h3, h4, IsChainE.skip _ hno h5, h6, h7⟩
     · -- a step: the center of `Y` is the set of faces over the center of `N`
-      obtain ⟨Q₀, hQ₀⟩ := Finset.nonempty_iff_ne_empty.mpr hdis
+      obtain ⟨Q₀, hQ₀⟩ := Finset.ne_empty_iff_nonempty.mp hdis
       obtain ⟨hQ₀N, hQ₀P⟩ := Finset.mem_filter.mp hQ₀
       have hPc : P.choice r = (N.choice r).filter (· ∈ P.nerve) := hsub.choice_eq_of_mem hQ₀N hQ₀P
       have hfilter : (N.choice r).filter (· ∈ P.nerve) = (D.choice r).image (Finset.image ρ') := by
@@ -286,7 +286,7 @@ theorem phase_chainE (r : ℕ) : ∀ (N : MonomialState) (hsN : ∀ s < r, N.Sta
         exact hrel.image_mem_image_iff (fun c hc => D.lt_nextComp_of_mem (hrefY.image_mem Q hQ) hc)
           hSD
       have hne' : (Y.nerve.filter fun Q => Q.image ρ ∈ N.choice r) ≠ ∅ := by
-        rw [hfil]; exact Finset.nonempty_iff_ne_empty.mp hYne
+        rw [hfil]; exact Finset.ne_empty_iff_nonempty.mpr hYne
       rw [phase_of_nonempty Y hsY hYne, phase_of_nonempty D hsD hDne]
       -- the composite parent map after the blow-ups
       have hρ₁ : ∀ c, c < (Y.blowUp (Y.choice r)).nextComp →

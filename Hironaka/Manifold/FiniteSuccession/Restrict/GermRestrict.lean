@@ -88,11 +88,11 @@ theorem coord_notMem_span_coord_sub_const (ψ : E ≃L[𝕜] (Fin n → 𝕜))
     const 𝕜 E M a (eval 𝕜 E M a (coord E ψ Φ hΦ ha (v j))) with hy
   obtain ⟨cf, hcf⟩ := Ideal.mem_span_range_iff_exists_fun.mp h
   have h1 : coordDerivStalk E ψ Φ hΦ ha k (coord E ψ Φ hΦ ha k) = 1 := by
-    rw [coordDerivStalk_coord_eq_ite, if_pos rfl]
+    rw [coordDerivStalk_coord_eq_ite, ite_eq_left rfl]
   have hδy : ∀ j, coordDerivStalk E ψ Φ hΦ ha k (y j) = 0 := fun j => by
     rw [hy]
-    simp only [map_sub, coordDerivStalk_coord_eq_ite, coordDerivStalk_const, if_neg (hv j).symm,
-      sub_zero]
+    simp only [map_sub, coordDerivStalk_coord_eq_ite, coordDerivStalk_const,
+      ite_eq_right (hv j).symm, sub_zero]
   have h2 : (1 : (structureSheaf 𝕜 E M).presheaf.stalk a) ∈ Ideal.span (Set.range y) := by
     rw [← h1, ← hcf, map_sum]
     refine Ideal.sum_mem _ fun j _ => ?_
@@ -141,11 +141,11 @@ theorem IsClosedSubmanifold.eventually_preimageVal_iff (hS : IsClosedSubmanifold
   · intro h
     have hc : Continuous fun y : Y =>
         (⟨((⟨(y : M), hYS y.2⟩ : S) : hS.toAnalyticManifold), y.2⟩ : hS.preimageVal Y) :=
-      (continuous_subtype_val.subtype_mk _).subtype_mk _
+      (continuous_subtypeVal.subtype_mk _).subtype_mk _
     exact (hc.tendsto (⟨hS.inclusionMap p, hp⟩ : Y)).eventually h
   · intro h
     have hc : Continuous fun q : hS.preimageVal Y => (⟨hS.inclusionMap q, q.2⟩ : Y) :=
-      (hS.inclusionMap.contMDiff.continuous.comp continuous_subtype_val).subtype_mk _
+      (hS.inclusionMap.contMDiff.continuous.comp continuous_subtypeVal).subtype_mk _
     exact (hc.tendsto (⟨p, hp⟩ : hS.preimageVal Y)).eventually h
 
 /-- A germ on `M` at a point of `Y ⊆ S` restricts (along the inclusion's germ map) to a germ on
@@ -167,7 +167,7 @@ theorem IsClosedSubmanifold.germMap_mem_idealSheaf_preimageVal_iff
       (hS.inclusionMap (q : hS.toAnalyticManifold)) ∈ V := by
     have hcont :
         Continuous fun q : hS.preimageVal Y => hS.inclusionMap (q : hS.toAnalyticManifold) :=
-      hS.inclusionMap.contMDiff.continuous.comp continuous_subtype_val
+      hS.inclusionMap.contMDiff.continuous.comp continuous_subtypeVal
     exact (hcont.tendsto _).eventually (V.2.mem_nhds hV)
   refine Filter.eventually_congr (hV'.mono fun q hq => ?_)
   have hq' : (q : hS.toAnalyticManifold) ∈

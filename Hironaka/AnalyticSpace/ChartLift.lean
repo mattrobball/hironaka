@@ -85,7 +85,7 @@ include hΦ
 theorem contMDiff_val_chartFromOpens :
     ContMDiff 𝓘(K, Kn.{u} K n) 𝓘(K, E) ω
       (fun y : chartOpens ψ Φ => (chartFromOpens ψ Φ y : M')) :=
-  contMDiff_subtype_val.comp (contMDiff_chartFromOpens ψ hΦ)
+  contMDiff_subtypeVal.comp (contMDiff_chartFromOpens ψ hΦ)
 
 /-- `Sp(G) → Sp(M')`, `y ↦ Φ⁻¹ (ψ⁻¹ y)`. -/
 noncomputable def chartFromOpensHom :
@@ -104,7 +104,7 @@ theorem germMap_chartFromOpens_coord (c : chartOpens ψ Φ)
     (hc : (chartFromOpens ψ Φ c : M') ∈ Φ.source) (j : Fin n) :
     germMap (fun y : chartOpens ψ Φ => (chartFromOpens ψ Φ y : M'))
         (contMDiff_val_chartFromOpens ψ hΦ) c (coord E ψ Φ hΦ hc j) =
-      germMap (Subtype.val : chartOpens ψ Φ → Kn.{u} K n) contMDiff_subtype_val c
+      germMap (Subtype.val : chartOpens ψ Φ → Kn.{u} K n) contMDiff_subtypeVal c
         (coordAt K n c.1 j) := by
   apply stalkToGerm_injective 𝓘(K, Kn.{u} K n) ω (chartOpens ψ Φ) c
   rw [stalkToGerm_germMap, stalkToGerm_germMap, stalkToGerm_coord, stalkToGerm_coord,
@@ -172,7 +172,7 @@ theorem stalkMap_chartLift_coord (x : X) (j : Fin n) :
   have e3 : (D.1.stalkMap (C.1.base (B.1.base (A.1.base x)))).hom
       (coord E ψ Φ hΦ (chartLift_base_mem ψ hΦ χ hval x) j) =
       ((ofManifoldHom (Subtype.val : chartOpens ψ Φ → Kn.{u} K n)
-        contMDiff_subtype_val).1.stalkMap (C.1.base (B.1.base (A.1.base x)))).hom
+        contMDiff_subtypeVal).1.stalkMap (C.1.base (B.1.base (A.1.base x)))).hom
         (coordAt K n (C.1.base (B.1.base (A.1.base x))).1 j) :=
     (stalkMap_ofManifoldHom_eq_germMap _ _ _ _).trans
       ((germMap_chartFromOpens_coord ψ hΦ (C.1.base (B.1.base (A.1.base x)))
@@ -180,7 +180,7 @@ theorem stalkMap_chartLift_coord (x : X) (j : Fin n) :
         (stalkMap_ofManifoldHom_eq_germMap _ _ _ _).symm)
   have e4 : (C.1.stalkMap (B.1.base (A.1.base x))).hom
       (((ofManifoldHom (Subtype.val : chartOpens ψ Φ → Kn.{u} K n)
-        contMDiff_subtype_val).1.stalkMap (C.1.base (B.1.base (A.1.base x)))).hom
+        contMDiff_subtypeVal).1.stalkMap (C.1.base (B.1.base (A.1.base x)))).hom
         (coordAt K n (C.1.base (B.1.base (A.1.base x))).1 j)) =
       ((ofRestrict (affine.{u} K n) (chartOpens ψ Φ)).1.stalkMap (B.1.base (A.1.base x))).hom
         (coordAt K n ((ofRestrict (affine.{u} K n) (chartOpens ψ Φ)).1.base

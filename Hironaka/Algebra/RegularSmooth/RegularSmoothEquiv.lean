@@ -44,10 +44,10 @@ theorem Scheme.mem_smoothLocus_iff_isRegularAt [PerfectField k] (f : X ⟶ Spec 
   refine ⟨Scheme.isRegularAt_of_mem_smoothLocus f, fun hx => ?_⟩
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  let := f.sectionsAlgebra U
+  let := f.hironaka_sectionsAlgebra U
   have : Algebra.FiniteType k Γ(X, U) := f.finiteType_sectionsAlgebra hU
   rw [Scheme.isRegularAt_iff_isRegularLocalRing_localization hU hxU] at hx
-  rw [f.mem_smoothLocus_iff_isSmoothAt hU hxU]
+  rw [f.hironaka_mem_smoothLocus_iff_isSmoothAt hU hxU]
   exact Algebra.IsSmoothAt.of_isRegularLocalRing_of_perfectField (k := k)
     (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
 
@@ -58,8 +58,9 @@ theorem Scheme.smooth_iff_isRegular [PerfectField k] (f : X ⟶ Spec (.of k))
   constructor
   · intro h x
     exact (Scheme.mem_smoothLocus_iff_isRegularAt f x).mp
-      (SetLike.le_def.mp h (TopologicalSpace.Opens.mem_top x))
+      (IsMemLE.le_iff_mem_imp_mem.mp h (TopologicalSpace.Opens.mem_top x))
   · intro h
-    exact SetLike.le_def.mpr fun x _ => (Scheme.mem_smoothLocus_iff_isRegularAt f x).mpr (h x)
+    exact IsMemLE.le_iff_mem_imp_mem.mpr fun x _ =>
+      (Scheme.mem_smoothLocus_iff_isRegularAt f x).mpr (h x)
 
 end AlgebraicGeometry

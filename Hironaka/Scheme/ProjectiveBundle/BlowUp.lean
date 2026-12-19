@@ -53,7 +53,7 @@ noncomputable def toModulesToRees (U : X.affineOpens) :
 `toModulesToRees`. -/
 noncomputable def symToRees (U : X.affineOpens) :
     grading Γ(X, U) Γ(I.toModules, U) →+*ᵍ reesAlgebra.grading (I.ideal U) :=
-  gradedLift (reesAlgebra.grading (I.ideal U)) (I.toModulesToRees U)
+  hironakaGradedLift (reesAlgebra.grading (I.ideal U)) (I.toModulesToRees U)
     fun _ => reesAlgebra.degreeOne_mem _
 
 theorem symToRees_ι (U : X.affineOpens) (s : Γ(I.toModules, U)) :
@@ -139,7 +139,7 @@ theorem isClosedImmersion_blowUpChart (U : X.affineOpens) : IsClosedImmersion (I
 theorem blowUpChart_π (U : X.affineOpens) :
     I.blowUpChart U ≫ affineProjectiveBundle.π Γ(X, U) Γ(I.toModules, U) =
       affineBlowUp.π (I.ideal U) := by
-  rw [blowUpChart, affineProjectiveBundle.π, affineBlowUp.π, Proj.map_toSpecZero_assoc,
+  rw [blowUpChart, affineProjectiveBundle.π, affineBlowUp.π, Proj.hironaka_map_toSpecZero_assoc,
     ← Spec.map_comp]
   congr 2
   refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext (Subtype.ext ?_))
@@ -165,9 +165,9 @@ theorem blowUpChart_naturality {U V : X.affineOpens} (h : U ⟶ V) :
     affineProjectiveBundle.mapHom, affineProjectiveBundle.map, blowUpChart]
   rw [← Proj.map_comp]
   refine (Proj.map_comp _ _ _ _).symm.trans (key _ _ _ _ (GradedRingHom.ext fun a =>
-    RingHom.congr_fun (ringHom_ext
+    RingHom.congr_fun (ringHom_ext_of_algebraMap
     (F := ((reesAlgebra.mapOfLe _ _).comp (I.symToRees V)).toRingHom)
-    (G := ((I.symToRees U).comp (gradedMap _ (I.toModules.restrictionMap h.le))).toRingHom)
+    (G := ((I.symToRees U).comp (hironakaGradedMap _ (I.toModules.restrictionMap h.le))).toRingHom)
     (fun r => ?_) (fun x => ?_)) a))
   · simp only [GradedRingHom.coe_toRingHom, GradedRingHom.comp_apply, symToRees_algebraMap,
       gradedMap_algebraMap]
@@ -246,8 +246,8 @@ theorem isClosedImmersion_blowUpToProjectiveBundle :
 end Scheme.IdealSheafData
 
 /-- A projective morphism composed with an isomorphism on the source is projective. -/
-theorem IsProjective.isIso_comp {X X' Y : Scheme.{u}} (e : X' ⟶ X) [IsIso e] (f : X ⟶ Y)
-    [hf : IsProjective f] : IsProjective (e ≫ f) := by
+theorem IsGrothendieckProjective.isIso_comp {X X' Y : Scheme.{u}} (e : X' ⟶ X) [IsIso e] (f : X ⟶ Y)
+    [hf : IsGrothendieckProjective f] : IsGrothendieckProjective (e ≫ f) := by
   obtain ⟨E, hE, hE', i, hi, hif⟩ := hf.exists_isClosedImmersion
   exact ⟨⟨E, hE, hE', e ≫ i, inferInstance, by rw [Category.assoc, hif]⟩⟩
 
@@ -255,7 +255,7 @@ theorem IsProjective.isIso_comp {X X' Y : Scheme.{u}} (e : X' ⟶ X) [IsIso e] (
 subscheme of the projective bundle `P(I)` of its ideal sheaf (`blowUpToProjectiveBundle`), which is
 quasi-coherent of finite type (`isFinitePresentation_toModules`). -/
 theorem Scheme.IdealSheafData.isProjective_blowUpπ [IsLocallyNoetherian X] :
-    IsProjective I.blowUpπ := by
+    IsGrothendieckProjective I.blowUpπ := by
   obtain ⟨σ, hσ⟩ := I.isFinitePresentation_toModules.exists_quasicoherentData
   have : I.toModules.IsQuasicoherent := σ.isQuasicoherent
   have : SheafOfModules.IsFiniteType.{u} I.toModules := by

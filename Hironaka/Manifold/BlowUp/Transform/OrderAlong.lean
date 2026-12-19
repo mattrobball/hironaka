@@ -200,9 +200,9 @@ theorem analyticAt_embedCompl (σ : Fin c ↪ Fin n) (w : Fin (n - c) → 𝕜) 
   rw [analyticAt_pi_iff]
   intro j
   by_cases h : j ∈ Set.range σ
-  · simp only [embedCompl, dif_pos h]
+  · simp only [embedCompl, dite_eq_left h]
     exact analyticAt_const
-  · simp only [embedCompl, dif_neg h]
+  · simp only [embedCompl, dite_eq_right h]
     exact (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : Fin (n - c) => 𝕜)
       (complEquiv σ ⟨j, h⟩)).analyticAt w
 
@@ -284,7 +284,7 @@ theorem exists_open_ordAlong_eq (hY : IsClosedSubmanifold ψ Y c)
         IdealSheaf.ordAlongIdeal hY.idealSheaf I b := by
   obtain ⟨φ, σ, hbφ, hφ⟩ := hY.exists_adaptedChart b hb
   obtain ⟨V, hV, hbV, k, f, hgen⟩ := exists_generators_restrict I φ hbφ
-  have hUopen : IsOpen {y : Y | (y : M) ∈ V} := continuous_subtype_val.isOpen_preimage _ V.2
+  have hUopen : IsOpen {y : Y | (y : M) ∈ V} := continuous_subtypeVal.isOpen_preimage _ V.2
   obtain ⟨W, hWn, hWo, hWc, hWU⟩ := hφ.exists_preconnected_mem_nhds hb hbφ
     (hUopen.mem_nhds (show (⟨b, hb⟩ : Y) ∈ {y : Y | (y : M) ∈ V} from hbV))
   have hbW : (⟨b, hb⟩ : Y) ∈ W := mem_of_mem_nhds hWn
@@ -359,7 +359,7 @@ theorem stalkIdeal_le_pow_of_eventually_le_ord (hY : IsClosedSubmanifold ψ Y c)
   obtain ⟨V, hV, haV, k, f, hgen⟩ := exists_generators_restrict I φ haφ
   rw [stalkIdeal_le_pow_iff V hV hY hφ ha haV I f (hgen a haV) p]
   intro j l _ hlen
-  have hUopen : IsOpen {y : Y | (y : M) ∈ V} := continuous_subtype_val.isOpen_preimage _ V.2
+  have hUopen : IsOpen {y : Y | (y : M) ∈ V} := continuous_subtypeVal.isOpen_preimage _ V.2
   filter_upwards [h, hUopen.mem_nhds (show (⟨a, ha⟩ : Y) ∈ {y : Y | (y : M) ∈ V} from haV)]
     with y hy hyV
   rw [← eval_germ' V hyV (iterDSec ψ hφ.1 V hV l (f j)), germ_iterDSec hφ.1 V hV hyV l (f j),

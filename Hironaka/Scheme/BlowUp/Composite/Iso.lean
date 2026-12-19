@@ -84,7 +84,7 @@ theorem Scheme.IdealSheafData.blowUp.exists_iso_mul_isInvertible (J L : X.IdealS
       ∀ ψ : blowUp J ⟶ blowUp (J * L), ψ ≫ blowUpπ (J * L) = blowUpπ J → ψ = e.hom := by
   obtain ⟨e, he, -⟩ := blowUp.exists_mul_isInvertible_iso J L hL
   have hinv : ((J * L).comap (blowUpπ J)).IsInvertible := by
-    rw [comap_mul]
+    rw [hironaka_comap_mul]
     exact (blowUp.isInvertible_comap_π J).mul (blowUp.isInvertible_comap_of_isInvertible J L hL)
   refine ⟨e.symm, by rw [Iso.symm_hom, ← he, Iso.inv_hom_id_assoc], fun ψ hψ => ?_⟩
   exact blowUp.hom_ext (J * L) (blowUpπ J) hinv ψ e.symm.hom hψ

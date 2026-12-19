@@ -9,6 +9,7 @@ public import Hironaka.Algebra.Local.Completion
 public import Hironaka.Algebra.Local.Order
 public import Mathlib.RingTheory.AdicCompletion.LocalRing
 public import Hironaka.Algebra.Local.Coords
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Hironaka.Algebra.Local.RegularSystem
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 
@@ -50,8 +51,8 @@ naturality of `ofTensorProduct`, an elementary tensor `r ⊗ i` maps to `r · ι
 
 ## The coordinate derivations extend
 
-`∂̂ᵢ := (∂ᵢ).adicCompletion 𝔪` (`Hironaka/Algebra/Local/Completion.lean`) restricts to `∂ᵢ` along
-`ι`, so `∂̂ᵢ (ι xⱼ) = ι (δᵢⱼ) = δᵢⱼ`, and it kills the coefficient field when `∂ᵢ` does.
+`∂̂ᵢ := (∂ᵢ).hironakaAdicCompletion 𝔪` (`Hironaka/Algebra/Local/Completion.lean`) restricts to
+`∂ᵢ` along `ι`, so `∂̂ᵢ (ι xⱼ) = ι (δᵢⱼ) = δᵢⱼ`, and it kills the coefficient field when `∂ᵢ` does.
 Commutation is checked level by level: the level-`n` component of `∂̂ᵢ (∂̂ⱼ f)` is `∂ᵢ ∂ⱼ h mod 𝔪ⁿ`
 for any lift `h` of the level-`n + 2` component of `f`, symmetric in `i, j` by `c.pderiv_comm`.
 With the regularity of `R̂` supplied as an instance (it follows from the Cohen structure theorem,
@@ -174,10 +175,7 @@ theorem range_adicCompletion_map_subtype (I : Ideal R) :
     have : Module.Finite R I := Module.Finite.iff_fg.mpr I.fg_of_isNoetherianRing
     obtain ⟨t, rfl⟩ := AdicCompletion.ofTensorProduct_surjective_of_finite (maximalIdeal R) I z
     rw [← LinearMap.comp_apply, AdicCompletion.ofTensorProduct_naturality, LinearMap.comp_apply]
-    induction t using TensorProduct.induction_on with
-    | zero =>
-      rw [map_zero, map_zero]
-      exact zero_mem _
+    induction t using TensorProduct.inductionOn with
     | tmul r i =>
       rw [TensorProduct.AlgebraTensorModule.map_tmul, AdicCompletion.ofTensorProduct_tmul]
       exact Ideal.mul_mem_left _ r (Ideal.mem_map_of_mem _ i.2)
@@ -198,15 +196,16 @@ variable [IsLocalRing R]
 [Kol07, Lemma 74(5)]). -/
 theorem adicCompletion_algebraMap_maximalIdeal {k : Type v} [CommRing k] [Algebra k R]
     (D : Derivation k R R) (f : R) :
-    D.adicCompletion (maximalIdeal R) (algebraMap R (AdicCompletion (maximalIdeal R) R) f) =
+    D.hironakaAdicCompletion (maximalIdeal R) (algebraMap R (AdicCompletion (maximalIdeal R) R) f) =
       algebraMap R (AdicCompletion (maximalIdeal R) R) (D f) :=
   D.adicCompletion_algebraMap _ f
 
 /-- The extension kills the coefficient field whenever `D` does. -/
 theorem adicCompletion_algebraMap_eq_zero {k : Type v} [CommRing k] [Algebra k R] [Algebra ℚ R]
     (D : Derivation ℚ R R) (hD : ∀ a : k, D (algebraMap k R a) = 0) (a : k) :
-    D.adicCompletion (maximalIdeal R) (algebraMap k (AdicCompletion (maximalIdeal R) R) a) = 0 := by
-  rw [AdicCompletion.algebraMap_apply, D.adicCompletion_of, hD, map_zero]
+    D.hironakaAdicCompletion (maximalIdeal R)
+      (algebraMap k (AdicCompletion (maximalIdeal R) R) a) = 0 := by
+  rw [AdicCompletion.algebraMap_apply, D.hironakaAdicCompletion_of, hD, map_zero]
 
 end Derivations
 
@@ -216,7 +215,7 @@ variable [IsRegularLocalRing R] [Algebra ℚ R] {n : ℕ} (c : RegularCoords R n
 
 /-- `∂̂ᵢ (ι xⱼ) = δᵢⱼ`. -/
 theorem adicCompletion_pderiv_x (i j : Fin n) :
-    (c.pderiv i).adicCompletion (maximalIdeal R)
+    (c.pderiv i).hironakaAdicCompletion (maximalIdeal R)
         (algebraMap R (AdicCompletion (maximalIdeal R) R) (c.x j)) =
       if i = j then 1 else 0 := by
   rw [Derivation.adicCompletion_algebraMap, c.pderiv_x]
@@ -224,10 +223,10 @@ theorem adicCompletion_pderiv_x (i j : Fin n) :
 
 /-- The extended coordinate derivations commute. -/
 theorem adicCompletion_pderiv_comm (i j : Fin n) (f : AdicCompletion (maximalIdeal R) R) :
-    (c.pderiv i).adicCompletion (maximalIdeal R)
-        ((c.pderiv j).adicCompletion (maximalIdeal R) f) =
-      (c.pderiv j).adicCompletion (maximalIdeal R)
-        ((c.pderiv i).adicCompletion (maximalIdeal R) f) := by
+    (c.pderiv i).hironakaAdicCompletion (maximalIdeal R)
+        ((c.pderiv j).hironakaAdicCompletion (maximalIdeal R) f) =
+      (c.pderiv j).hironakaAdicCompletion (maximalIdeal R)
+        ((c.pderiv i).hironakaAdicCompletion (maximalIdeal R) f) := by
   apply AdicCompletion.ext
   intro m
   obtain ⟨h, hh⟩ := Submodule.Quotient.mk_surjective _ (f.val (m + 2))
@@ -240,7 +239,7 @@ regularity of `R̂` as an instance argument. -/
 noncomputable def adicCompletion [IsRegularLocalRing (AdicCompletion (maximalIdeal R) R)] :
     RegularCoords (AdicCompletion (maximalIdeal R) R) n where
   x i := algebraMap R (AdicCompletion (maximalIdeal R) R) (c.x i)
-  pderiv i := (c.pderiv i).adicCompletion (maximalIdeal R)
+  pderiv i := (c.pderiv i).hironakaAdicCompletion (maximalIdeal R)
   span_x := by
     rw [AdicCompletion.maximalIdeal_eq_map, c.span_x, Ideal.map_span, ← Set.range_comp]
     rfl
@@ -258,7 +257,7 @@ the regularity of `R̂`. -/
 theorem exists_adicCompletion_coords [IsRegularLocalRing (AdicCompletion (maximalIdeal R) R)] :
     ∃ ĉ : RegularCoords (AdicCompletion (maximalIdeal R) R) n,
       ĉ.x = (fun i => algebraMap R (AdicCompletion (maximalIdeal R) R) (c.x i)) ∧
-      ĉ.pderiv = fun i => (c.pderiv i).adicCompletion (maximalIdeal R) :=
+      ĉ.pderiv = fun i => (c.pderiv i).hironakaAdicCompletion (maximalIdeal R) :=
   ⟨c.adicCompletion, rfl, rfl⟩
 
 end RegularCoords

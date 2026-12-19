@@ -22,8 +22,8 @@ its properties to the ring map `k[t] → Γ(X, U)`, `t_i ↦ v_i`:
   maps, Mathlib's `HasRingHomProperty`);
 * restriction to a smaller open `U' ≤ U` composes with the inclusion `U' ⟶ U`
   (`homOfLE_toAffineSpace`), so étaleness passes to smaller opens (`etale_toAffineSpace_restrict`);
-* the `k`-algebra structures `Scheme.Hom.sectionsAlgebra` on `Γ(X, U)` and `Γ(X, U')` form a
-  scalar tower with the restriction map (`isScalarTower_sectionsAlgebra_restrict`);
+* the `k`-algebra structures `Scheme.Hom.hironaka_sectionsAlgebra` on `Γ(X, U)` and `Γ(X, U')` form
+  a scalar tower with the restriction map (`isScalarTower_sectionsAlgebra_restrict`);
 * sections `v` of an affine open `V ∋ x` whose differentials at `x` form a basis of
   `κ(x) ⊗ Ω[𝒪_{X,x}⁄k]` are étale coordinates on a smaller affine open `U ∋ x`
   (`exists_etale_toAffineSpace_of_basis`), the argument of [Sta, Tag 054L] in given coordinates:
@@ -57,12 +57,12 @@ noncomputable abbrev restrictAlgebra : Algebra Γ(X, U) Γ(X, U') :=
 
 /-- `k → Γ(X, U) → Γ(X, U')` is a scalar tower for the structures induced by `f`. -/
 theorem isScalarTower_sectionsAlgebra_restrict :
-    letI := f.sectionsAlgebra U
-    letI := f.sectionsAlgebra U'
+    letI := f.hironaka_sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U'
     letI := restrictAlgebra (X := X) h
     IsScalarTower k Γ(X, U) Γ(X, U') := by
-  let _ := f.sectionsAlgebra U
-  let _ := f.sectionsAlgebra U'
+  let _ := f.hironaka_sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U'
   let _ := restrictAlgebra (X := X) h
   refine IsScalarTower.of_algebraMap_eq' ?_
   have e := Scheme.Hom.appLE_map f (U := ⊤) (V := U) (V' := U') le_top (homOfLE h).op
@@ -97,9 +97,9 @@ variable {n : ℕ}
 `t_i ↦ v_i`, is étale. -/
 theorem etale_toAffineSpace_iff {U : X.Opens} (hU : IsAffineOpen U) (v : Fin n → Γ(X, U)) :
     Etale (toAffineSpace f U v) ↔
-      letI := f.sectionsAlgebra U
+      letI := f.hironaka_sectionsAlgebra U
       (MvPolynomial.aeval (R := k) v).toRingHom.Etale := by
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   have : IsIso U.toSpecΓ := hU.isoSpec_hom ▸ inferInstance
   unfold toAffineSpace
   refine Iff.trans ?_ (HasRingHomProperty.Spec_iff (P := @Etale)
@@ -118,8 +118,8 @@ restricted sections. -/
 theorem homOfLE_toAffineSpace {U U' : X.Opens} (h : U' ≤ U) (v : Fin n → Γ(X, U)) :
     X.homOfLE h ≫ toAffineSpace f U v =
       toAffineSpace f U' fun i => X.presheaf.map (homOfLE h).op (v i) := by
-  let _ := f.sectionsAlgebra U
-  let _ := f.sectionsAlgebra U'
+  let _ := f.hironaka_sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U'
   let _ := restrictAlgebra (X := X) h
   have := isScalarTower_sectionsAlgebra_restrict f h
   have e : CommRingCat.ofHom (MvPolynomial.aeval (R := k) v).toRingHom ≫
@@ -162,11 +162,12 @@ omit [SmoothOfRelativeDimension n f] in
 standard smooth of relative dimension `0`). -/
 theorem isStandardSmoothOfRelativeDimension_basicOpen {U : X.Opens} (hU : IsAffineOpen U)
     (t : Γ(X, U))
-    (hstd : letI := f.sectionsAlgebra U; Algebra.IsStandardSmoothOfRelativeDimension n k Γ(X, U)) :
-    letI := f.sectionsAlgebra (X.basicOpen t)
+    (hstd : letI := f.hironaka_sectionsAlgebra U;
+      Algebra.IsStandardSmoothOfRelativeDimension n k Γ(X, U)) :
+    letI := f.hironaka_sectionsAlgebra (X.basicOpen t)
     Algebra.IsStandardSmoothOfRelativeDimension n k Γ(X, X.basicOpen t) := by
-  let _ := f.sectionsAlgebra U
-  let _ := f.sectionsAlgebra (X.basicOpen t)
+  let _ := f.hironaka_sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra (X.basicOpen t)
   let _ := restrictAlgebra (X := X) (X.basicOpen_le t)
   have := isScalarTower_sectionsAlgebra_restrict f (X.basicOpen_le t)
   have hloc : IsLocalization.Away t Γ(X, X.basicOpen t) :=
@@ -209,12 +210,12 @@ theorem exists_etale_toAffineSpace_of_basis {x : X} (V : X.affineOpens) (hxV : x
   set U : X.Opens := X.basicOpen t with hUdef
   have hU : IsAffineOpen U := hV'.basicOpen t
   have hxU : x ∈ U := hxt
-  have hstdU : letI := f.sectionsAlgebra U;
+  have hstdU : letI := f.hironaka_sectionsAlgebra U;
       Algebra.IsStandardSmoothOfRelativeDimension n k Γ(X, U) :=
     isStandardSmoothOfRelativeDimension_basicOpen f n hV' t hstd
   set w : Fin n → Γ(X, U) := fun i => X.presheaf.map (homOfLE htV).op (v i) with hwdef
   -- Nakayama at the stalk: the `d w_i` generate `Ω[𝒪_{X,x}⁄k]`
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -244,7 +245,7 @@ theorem exists_etale_toAffineSpace_of_basis {x : X} (V : X.affineOpens) (hxV : x
   have hU'U : U' ≤ U := X.basicOpen_le s
   have hxU' : x ∈ U' := (mem_basicOpen_iff_notMem_primeIdealOf hU hxU s).mpr hsp
   have hU'V : U' ≤ V.1 := hU'U.trans htV
-  let _ := f.sectionsAlgebra U'
+  let _ := f.hironaka_sectionsAlgebra U'
   let _ := restrictAlgebra (X := X) hU'U
   have := isScalarTower_sectionsAlgebra_restrict f hU'U
   have hloc' : IsLocalization.Away s Γ(X, U') :=

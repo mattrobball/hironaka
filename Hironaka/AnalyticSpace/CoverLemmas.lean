@@ -83,5 +83,5 @@ theorem AnalyticSpace.isProperMap_of_restrictPreimage_cover {Y X : Type*} [Topol
         have hyV : f y ∈ V i := by rw [mem_singleton_iff.mp hy]; exact hi
         exact ⟨⟨y, hyV⟩, mem_singleton_iff.mpr (Subtype.ext (mem_singleton_iff.mp hy)), rfl⟩
     rw [← himg]
-    exact hc.image continuous_subtype_val
+    exact hc.image continuous_subtypeVal
 

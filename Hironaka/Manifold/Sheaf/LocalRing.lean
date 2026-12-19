@@ -63,13 +63,15 @@ theorem contMDiffSheafCommRing.isUnit_stalk_iff {x : M}
       f.2.continuous.continuousAt.eventually_ne hf'
     rw [eventually_nhds_iff] at H
     obtain ⟨V₀, hV₀f, hV₀, hxV₀⟩ := H
-    let V : Opens M := ⟨Subtype.val '' V₀, U.2.isOpenMap_subtype_val V₀ hV₀⟩
+    let V : Opens M := ⟨Subtype.val '' V₀, U.2.isOpenMap_subtypeVal V₀ hV₀⟩
     have hUV : V ≤ U := Subtype.coe_image_subset (U : Set M) V₀
     have hV : V₀ = Set.range (Set.inclusion hUV) := by
-      convert! (Set.range_inclusion hUV).symm
       ext y
-      change _ ↔ y ∈ Subtype.val ⁻¹' Subtype.val '' V₀
-      rw [Set.preimage_image_eq _ Subtype.coe_injective]
+      constructor
+      · intro hy
+        exact ⟨⟨y.1, y, hy, rfl⟩, Subtype.ext rfl⟩
+      · rintro ⟨⟨_, z, hz, rfl⟩, rfl⟩
+        exact hz
     clear_value V
     subst hV
     have hxV : x ∈ (V : Set M) := by

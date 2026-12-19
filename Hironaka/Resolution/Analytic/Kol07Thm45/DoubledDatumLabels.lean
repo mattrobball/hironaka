@@ -107,7 +107,7 @@ private theorem exists_base_eq_of_isIso (φ : X' ⟶ X) [IsIso φ] (b : X) : ∃
 point of the cosupport has a preimage (`cosupport_comap`). -/
 theorem comap_ne_top_of_isIso (φ : X' ⟶ X) [IsIso φ] {J : Manifold.IdealSheaf X.𝒪}
     (hJ : J ≠ ⊤) : comap φ J ≠ ⊤ := by
-  obtain ⟨z, hz⟩ : J.support.Nonempty := Set.nonempty_iff_ne_empty.mpr
+  obtain ⟨z, hz⟩ : J.support.Nonempty := Set.ne_empty_iff_nonempty.mp
     (fun h => hJ (Manifold.IdealSheaf.eq_top_of_support_eq_empty h))
   obtain ⟨a, ha⟩ := exists_base_eq_of_isIso φ z
   apply Manifold.IdealSheaf.ne_top_of_mem_support (z := a)
@@ -167,7 +167,7 @@ theorem exists_mem_support_comap_resIn_of_ne_top
     ∃ (i : D.ι) (y' : (D.embedding i).localResolution bed (W i) (hW i)),
       y' ∈ IdealSheaf.support (QuotientSpace.comap (D.resIn bed W hW hbed i).1 C) := by
   have hsupp : (IdealSheaf.support C).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     exact hC ((ClosedSubspace.isUnit_iff C).mpr h)
   obtain ⟨y, hy⟩ := hsupp
@@ -195,14 +195,14 @@ theorem sumLabelTrace_lab {ι' Λ : Type u} [LinearOrder ι'] [LinearOrder Λ]
     D.sumLabelTrace bed W hW hbed o lab i (lab k) =
       QuotientSpace.comap (D.resIn bed W hW hbed i).1 (D.sigmaMembers bed W hW hbed (o k)) := by
   have h : lab k ∈ Set.range lab := ⟨k, rfl⟩
-  rw [sumLabelTrace, dif_pos h, lab.injective h.choose_spec]
+  rw [sumLabelTrace, dite_eq_left h, lab.injective h.choose_spec]
 
 /-- The extended trace at a label off the range is the unit ideal. -/
 theorem sumLabelTrace_of_not_mem_range {ι' Λ : Type u} [LinearOrder ι'] [LinearOrder Λ]
     (o : ι' ≃o D.sigmaIndex bed W hW)
     (lab : ι' ↪o Λ) (i : D.ι) {σ : Λ} (h : σ ∉ Set.range lab) :
     D.sumLabelTrace bed W hW hbed o lab i σ = ⊤ := by
-  rw [sumLabelTrace, dif_neg h]
+  rw [sumLabelTrace, dite_eq_right h]
 
 end Cover
 
@@ -459,7 +459,7 @@ theorem label_route_eq_of_ne_top
     exact hk₁
   have hrange : Set.range φ₁ = Set.range φ₂ :=
     Set.Subset.antisymm (Set.range_subset_iff.mpr key₁) (Set.range_subset_iff.mpr key₂)
-  have heq : φ₁ = φ₂ := OrderEmbedding.range_inj.mp hrange
+  have heq : φ₁ = φ₂ := OrderEmbedding.range_inj_of_wellFoundedLT.mp hrange
   exact DFunLike.congr_fun heq ⟨l, hl⟩
 
 end Labels

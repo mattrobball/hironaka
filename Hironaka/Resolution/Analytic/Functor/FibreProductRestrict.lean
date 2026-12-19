@@ -98,7 +98,7 @@ theorem isInducing_prodMk (hg₂ : IsCoprodOfOpenEmbeddings g₂) :
     have hopen : IsOpen (⇑p₁ '' Z₀) := by
       rw [himg]
       exact (Φ.toOpenPartialHomeomorph.isOpen_image_iff_of_subset_source
-        fun w hw => hw.1.2).mpr hZ₀o
+        (s := Z₀) fun w hw => hw.1.2).mpr hZ₀o
     refine ⟨(⇑p₁ '' Z₀) ×ˢ V j, (hopen.prod (hVclo j).2).mem_nhds ⟨⟨z, hzZ₀, rfl⟩, hj⟩, ?_⟩
     rintro w ⟨⟨w', hw', hww'⟩, hw₂⟩
     have hw'₂ : w' ∈ p₂ ⁻¹' V j := hw'.2

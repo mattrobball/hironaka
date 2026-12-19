@@ -121,6 +121,20 @@ theorem isIso_restrictTo_of_isIso {A B : KLocallyRingedSpace.{u} K} (g : A ⟶ B
     rw [Category.id_comp, Category.assoc, Hom.restrictTo_comp_ofRestrict, ← Category.assoc,
       Hom.restrictTo_comp_ofRestrict, Category.assoc, IsIso.inv_hom_id, Category.comp_id]⟩⟩
 
+/-- Pull-back of ideal sheaves along `e ≫ t`, given that `t` carries the pull-back of `T` along
+`a` to the pull-back of `J` along `b`, and `e ≫ b = c ≫ d`. -/
+private theorem comap_comp_eq_of_comp_eq {A B C E F G : KLocallyRingedSpace.{u} K}
+    {e : A ⟶ B} {t : B ⟶ C} {a : C ⟶ G} {b : B ⟶ F} {c : A ⟶ E} {d : E ⟶ F}
+    {T : Manifold.IdealSheaf G.toLocallyRingedSpace.𝒪}
+    {J : Manifold.IdealSheaf F.toLocallyRingedSpace.𝒪} (hcomp : e ≫ b = c ≫ d)
+    (htm : QuotientSpace.comap t.1 (QuotientSpace.comap a.1 T) = QuotientSpace.comap b.1 J) :
+    QuotientSpace.comap (e ≫ t).1 (QuotientSpace.comap a.1 T) =
+      QuotientSpace.comap c.1 (QuotientSpace.comap d.1 J) :=
+  (QuotientSpace.comap_comp t.1 _ e.1).trans <| (congrArg (QuotientSpace.comap e.1) htm).trans <|
+    (QuotientSpace.comap_comp b.1 J e.1).symm.trans <|
+      (congrArg (fun k : A ⟶ F => QuotientSpace.comap k.1 J) hcomp).trans
+        (QuotientSpace.comap_comp d.1 J c.1)
+
 end AnalyticSpace.KLocallyRingedSpace
 
 namespace Hironaka.Manifold.LocalEmbeddingData
@@ -250,6 +264,15 @@ theorem gluedMembers_resolutionOnFullPair_compat_aux
           QuotientSpace.comap k.1 (gluedMembersOn D bed h.some hbed hc σ))
           (h.some.glue.partIso_inv_comp_ofRestrict i P hPi)
 
+/-- A composite over the base, in any category: from `m₀ = r ≫ M`, `e ≫ q = p ≫ r` and
+`q ≫ M = (t ≫ a) ≫ N` follows `p ≫ m₀ = ((e ≫ t) ≫ a) ≫ N`. -/
+private theorem comp_eq_of_comp_eq_of_comp_eq {𝒞 : Type*} [Category 𝒞] {P₀ R₀ F₀ F₁ L₀ L₁ X₀ : 𝒞}
+    {p : P₀ ⟶ R₀} {m₀ : R₀ ⟶ X₀} {r : R₀ ⟶ F₀} {M : F₀ ⟶ X₀} {e : P₀ ⟶ F₁} {q : F₁ ⟶ F₀}
+    {t : F₁ ⟶ L₀} {a : L₀ ⟶ L₁} {N : L₁ ⟶ X₀} (heq : m₀ = r ≫ M) (hei : e ≫ q = p ≫ r)
+    (htc : q ≫ M = (t ≫ a) ≫ N) : p ≫ m₀ = ((e ≫ t) ≫ a) ≫ N := by
+  rw [heq, ← Category.assoc, ← hei, Category.assoc, htc]
+  simp only [Category.assoc]
+
 include hind in
 /-- **The datum's glued family on `resolutionOn D bed` WITH its piece-compatibility clause**
 ((37.2) in [Kol07, Proposition 37, proof]; [Kol07, Theorem 45(3)]; [Wlo09, §4.3]), with the
@@ -323,7 +346,7 @@ theorem exists_gluedMembers_resolutionOn_compat
             (openOf (D.resolutionOnFull bed)
               (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))).1 (H σ))
     simp only [hsupp']
-    exact hfin.preimage_continuous continuous_subtype_val
+    exact hfin.preimage_continuous continuous_subtypeVal
   · change (⋃ σ, Manifold.IdealSheaf.support
       (QuotientSpace.comap (ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
             (openOf (D.resolutionOnFull bed)
@@ -365,96 +388,7 @@ theorem exists_gluedMembers_resolutionOn_compat
         (fun a ha => mem_openOf_of_subset Set.Subset.rfl (hPU ha))
       exact ⟨e, he, hei⟩
     obtain ⟨e, he, hei'⟩ := hE
-    -- the chosen identification `e ≫ t` lies over `X`, step by step
-    have c1 : ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ D.resolutionOnToSpace bed =
-                  ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ (ofRestrict
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U)) ≫
-                  (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace)) :=
-      congrArg (fun k => ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ k) heq
-    have c2 : ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ (ofRestrict
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U)) ≫
-                  (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace)) = (ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ ofRestrict (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))) ≫
-                  (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace) := (Category.assoc _ _ _).symm
-    have c3 : (ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ ofRestrict (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))) ≫
-                  (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace) = (e ≫ ofRestrict (D.resolutionOnFull
-                bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)) ≫ (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace) := congrArg (fun k : (D.resolutionOn
-                bed).toKLocallyRingedSpace.restrictOpen
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ⟶ (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace => k ≫ (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace)) hei'.symm
-    have c4 : (e ≫ ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)) ≫ (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace) = e ≫ (ofRestrict (D.resolutionOnFull
-                bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P) ≫ (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace)) := Category.assoc _ _ _
-    have c5 : e ≫ (ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P) ≫ (D.resolutionOnFullMap bed :
-                  (D.resolutionOnFull bed).toKLocallyRingedSpace ⟶
-            X.toKLocallyRingedSpace)) = e ≫ ((t ≫ ofRestrict ((D.embedding i).localResolution bed
-                (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)) ≫ (D.embedding i).toSpaceMap bed (h.some.W i)
-                    (h.some.isCompact_closure_W i)) := congrArg (fun k => e ≫ k) htc
-    have c6 : e ≫ ((t ≫ ofRestrict ((D.embedding i).localResolution bed (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)) ≫ (D.embedding i).toSpaceMap bed (h.some.W i)
-                    (h.some.isCompact_closure_W i)) = ((e ≫ t) ≫ ofRestrict ((D.embedding
-                    i).localResolution bed (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)) ≫ (D.embedding i).toSpaceMap bed (h.some.W i)
-                    (h.some.isCompact_closure_W i) := by
-      simp only [Category.assoc]
+    -- the chosen identification `e ≫ t` lies over `X`
     have hc₀ : ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
             (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
               Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ D.resolutionOnToSpace bed =
@@ -465,77 +399,12 @@ theorem exists_gluedMembers_resolutionOn_compat
               Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
                 (h.some.isCompact_closure_W i))⟩ P)) ≫ (D.embedding i).toSpaceMap bed (h.some.W i)
                     (h.some.isCompact_closure_W i) :=
-      c1.trans (c2.trans (c3.trans (c4.trans (c5.trans c6))))
+      comp_eq_of_comp_eq_of_comp_eq heq hei' htc
     have hs_eq : s = e ≫ t := isoOver_unique_of_aut (D.resolutionOnToSpace bed)
       ((D.embedding i).toSpaceMap bed (h.some.W i) (h.some.isCompact_closure_W i)) P
       (D.rigidOver_resolutionOnToSpace bed hbed hind P hPU) s (e ≫ t) hs
       (@IsIso.comp_isIso _ _ _ _ _ _ _ he ht) hover hc₀
     -- the members: `s = e ≫ t`, `t` carries the trace to the glued member, `e ≫ ofR = ofR ≫ ρ`
-    have m1 : QuotientSpace.comap (e ≫ t).1
-          (QuotientSpace.comap (ofRestrict ((D.embedding i).localResolution bed (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)).1 (pieceTrace D bed h.some hbed i σ)) =
-        QuotientSpace.comap e.1 (QuotientSpace.comap t.1
-          (QuotientSpace.comap (ofRestrict ((D.embedding i).localResolution bed (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)).1 (pieceTrace D bed h.some hbed i σ))) :=
-      QuotientSpace.comap_comp t.1 (QuotientSpace.comap (ofRestrict ((D.embedding
-          i).localResolution bed (h.some.W i)
-              (h.some.isCompact_closure_W i)).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i)),
-              Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
-                (h.some.isCompact_closure_W i))⟩ P)).1
-        (pieceTrace D bed h.some hbed i σ)) e.1
-    have m2 : QuotientSpace.comap e.1 (QuotientSpace.comap (ofRestrict (D.resolutionOnFull
-        bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)).1 (H σ)) =
-        QuotientSpace.comap (e ≫ ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)).1 (H σ) :=
-      (QuotientSpace.comap_comp (ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)).1 (H σ) e.1).symm
-    have m3 : QuotientSpace.comap (e ≫ ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed),
-              Hom.continuous_toFun (D.resolutionOnFullMap bed)⟩ P)).1 (H σ) =
-        QuotientSpace.comap (ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ ofRestrict (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))).1 (H σ) :=
-      congrArg (fun k : (D.resolutionOn bed).toKLocallyRingedSpace.restrictOpen
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ⟶ (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace =>
-        QuotientSpace.comap k.1 (H σ)) hei'
-    have m4 : QuotientSpace.comap (ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P) ≫ ofRestrict (D.resolutionOnFull
-                  bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))).1 (H σ) =
-        QuotientSpace.comap (ofRestrict (D.resolutionOn bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P)).1 (QuotientSpace.comap
-                  (ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))).1 (H σ)) :=
-      QuotientSpace.comap_comp (ofRestrict (D.resolutionOnFull bed).toKLocallyRingedSpace
-            (openOf (D.resolutionOnFull bed)
-              (KLocallyRingedSpace.Hom.toFun (D.resolutionOnFullMap bed) ⁻¹' U))).1 (H σ)
-                  (ofRestrict (D.resolutionOn
-                  bed).toKLocallyRingedSpace
-            (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
-              Hom.continuous_toFun (D.resolutionOnToSpace bed)⟩ P)).1
     exact (congrArg (fun k => QuotientSpace.comap (k : (D.resolutionOn
         bed).toKLocallyRingedSpace.restrictOpen
             (Opens.comap ⟨KLocallyRingedSpace.Hom.toFun (D.resolutionOnToSpace bed),
@@ -553,7 +422,7 @@ theorem exists_gluedMembers_resolutionOn_compat
               Hom.continuous_toFun ((D.embedding i).toSpaceMap bed (h.some.W i)
                 (h.some.isCompact_closure_W i))⟩ P)).1 (pieceTrace D bed h.some hbed i σ)))
                     hs_eq).trans
-      (m1.trans ((congrArg (QuotientSpace.comap e.1) (htm σ)).trans (m2.trans (m3.trans m4))))
+      (AnalyticSpace.KLocallyRingedSpace.comap_comp_eq_of_comp_eq hei' (htm σ))
 
 end Hironaka.Manifold.LocalEmbeddingData
 

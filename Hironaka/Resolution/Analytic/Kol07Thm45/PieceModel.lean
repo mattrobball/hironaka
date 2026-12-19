@@ -99,7 +99,7 @@ theorem contMDiff_toLiftOpens (G' : Opens (Kn.{u} 𝕜 n)) :
     refine (contMDiff_subtypeVal_comp_iff_of_opens (𝕜 := 𝕜) (E := Fin n → 𝕜) (E' := Kn.{u} 𝕜 n)
       (fun x : downOpens G' => (⟨ULift.up x.1, x.2⟩ : G'))).mp ?_
     exact (contMDiff_ulift_coord (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜))).comp
-      contMDiff_subtype_val
+      contMDiff_subtypeVal
   exact ContMDiff.sigmaDesc (M := fun _ : PUnit.{u + 1} => (downOpens G' : Type)) fun _ => h0
 
 /-- `ofLiftOpens` is analytic (`contMDiff_sigmaMk_comp_iff`). -/
@@ -110,7 +110,7 @@ theorem contMDiff_ofLiftOpens (G' : Opens (Kn.{u} 𝕜 n)) :
     refine (contMDiff_subtypeVal_comp_iff_of_opens (𝕜 := 𝕜) (E := Kn.{u} 𝕜 n) (E' := Fin n → 𝕜)
       (fun y : G' => (⟨y.1.down, y.2⟩ : downOpens G'))).mp ?_
     exact (contMDiff_coord_down (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜))).comp
-      contMDiff_subtype_val
+      contMDiff_subtypeVal
   exact (contMDiff_sigmaMk_comp_iff (I := 𝓘(𝕜, Fin n → 𝕜)) (J := 𝓘(𝕜, Kn.{u} 𝕜 n)) (n := ω)
     (M := fun _ : PUnit.{u + 1} => (downOpens G' : Type)) (P := G') (i := PUnit.unit)
     (h := fun y : G' => (⟨y.1.down, y.2⟩ : downOpens G'))).mpr h0

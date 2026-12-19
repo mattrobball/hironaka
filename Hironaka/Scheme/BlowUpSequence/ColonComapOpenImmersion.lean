@@ -11,6 +11,7 @@ import Hironaka.Scheme.BlowUp.Transform
 import Hironaka.Scheme.BlowUpSequence.Remark33Exceptional
 import Hironaka.Scheme.BlowUpSequence.Remark33Iso
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import TauCeti.RingTheory.Ideal.Colon
 
 /-!
 # Inverse image along an open immersion and the colon by any ideal sheaf
@@ -70,7 +71,7 @@ theorem comap_colon_of_isOpenImmersion_of_isAffine [IsLocallyNoetherian M] {Y : 
       isAffineOpen_top Y⟩
   have h2 := Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I c ⟨⊤, isAffineOpen_top Y⟩
   have h3 := Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion K c ⟨⊤, isAffineOpen_top Y⟩
-  rw [h1, ideal_colon_of_isLocallyNoetherian I K, Ideal.comap_colon_of_surjective _ hθ, ← h2,
+  rw [h1, ideal_colon_of_isLocallyNoetherian I K, Ideal.comap_colon_of_surjective hθ, ← h2,
     ← h3, ideal_colon_of_isLocallyNoetherian]
 
 /-- The generalisation of `comap_colon_of_isOpenImmersion'` (`Remark33Exceptional.lean`; invertible

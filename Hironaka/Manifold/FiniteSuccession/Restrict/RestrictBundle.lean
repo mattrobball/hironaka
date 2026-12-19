@@ -63,7 +63,7 @@ theorem IsClosedSubmanifold.isCompact_closure_preimageOpens (hS : IsClosedSubman
   have hemb : Topology.IsClosedEmbedding (Subtype.val : S → M) :=
     hS.isClosed.isClosedEmbedding_subtypeVal
   refine (hemb.isCompact_preimage hU).of_isClosed_subset isClosed_closure ?_
-  refine closure_minimal (fun p hp => ?_) (isClosed_closure.preimage continuous_subtype_val)
+  refine closure_minimal (fun p hp => ?_) (isClosed_closure.preimage continuous_subtypeVal)
   exact subset_closure hp
 
 /-- `S ∩ U` as a closed submanifold of the open subset `U` (`IsClosedSubmanifoldOn.restrict` at

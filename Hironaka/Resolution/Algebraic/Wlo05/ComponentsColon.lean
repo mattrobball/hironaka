@@ -57,7 +57,7 @@ comaximal. -/
 theorem prod_sup_prod_eq_top {ι : Type*} (I : ι → X.IdealSheafData) (A B : Finset ι)
     (hdisj : ∀ a ∈ A, ∀ b ∈ B, Disjoint (I a).support (I b).support) :
     (∏ j ∈ A, I j) ⊔ (∏ j ∈ B, I j) = ⊤ := by
-  apply sup_eq_top_of_disjoint_support
+  apply sup_eq_top_iff_disjoint_support.mpr
   rw [support_finset_prod_eq_sup, support_finset_prod_eq_sup, Finset.disjoint_sup_left]
   intro a ha
   rw [Finset.disjoint_sup_right]
@@ -75,7 +75,7 @@ theorem prod_eq_inf_of_pairwise_disjoint {ι : Type*} (I : ι → X.IdealSheafDa
     rw [Finset.prod_insert haA, Finset.inf_insert, ← ih
       (hdisj.mono (Finset.coe_subset.mpr (Finset.subset_insert a A)))]
     apply mul_eq_inf_of_sup_eq_top
-    apply sup_eq_top_of_disjoint_support
+    apply sup_eq_top_iff_disjoint_support.mpr
     rw [support_finset_prod_eq_sup, Finset.disjoint_sup_right]
     intro b hb
     exact hdisj (Finset.mem_insert_self a A) (Finset.mem_insert_of_mem hb) (fun h => haA (h ▸ hb))

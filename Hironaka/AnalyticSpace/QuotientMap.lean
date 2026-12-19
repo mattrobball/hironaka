@@ -84,7 +84,7 @@ theorem mapBase_mem (z' : support X' J') : φ.base z'.1 ∈ J.support := by
 /-- The base map of the induced morphism: `φ` restricted to the supports. -/
 def mapBase : support X' J' ⟶ support X J :=
   TopCat.ofHom ⟨fun z' => ⟨φ.base z'.1, mapBase_mem φ J' J h z'⟩,
-    (φ.base.hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    (φ.base.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
 
 theorem mapBase_apply (z' : support X' J') : (mapBase φ J' J h z').1 = φ.base z'.1 := rfl
 
@@ -479,9 +479,9 @@ noncomputable def liftStalk (x : X) : Ideal (X.presheaf.stalk x) :=
 theorem liftStalk_of_mem {x : X} (h : x ∈ J.support) :
     liftStalk X J J' x =
       (stalkIdeal (quotientSpace X J) J' ⟨x, h⟩).comap ((ι X J).stalkMap ⟨x, h⟩).hom :=
-  dif_pos h
+  dite_eq_left h
 
-theorem liftStalk_of_notMem {x : X} (h : x ∉ J.support) : liftStalk X J J' x = ⊤ := dif_neg h
+theorem liftStalk_of_notMem {x : X} (h : x ∉ J.support) : liftStalk X J J' x = ⊤ := dite_eq_right h
 
 /-- The stalk map of `ι` carries the germ of an ambient section to the germ of its class family. -/
 theorem stalkMap_ι_germ (W : Opens X) (z : support X J) (hz : z.1 ∈ W) (a : X.presheaf.obj (op W)) :

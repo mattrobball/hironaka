@@ -131,7 +131,7 @@ theorem contMDiff_chartToOpens (hφ : φ ∈ maximalAtlas 𝓘(K, E) ω M) :
     ContMDiff 𝓘(K, E) 𝓘(K, Kn.{u} K n) ω (chartToOpens ψ φ) := by
   refine (contMDiff_subtypeVal_comp_iff' _).mp ?_
   have h1 : ContMDiff 𝓘(K, E) 𝓘(K, E) ω (φ ∘ (Subtype.val : chartSourceOpens φ → M)) :=
-    (contMDiffOn_of_mem_maximalAtlas hφ).comp_contMDiff contMDiff_subtype_val fun x => x.2
+    (contMDiffOn_of_mem_maximalAtlas hφ).comp_contMDiff contMDiff_subtypeVal fun x => x.2
   exact (contMDiff_ulift_coord ψ).comp h1
 
 theorem contMDiff_chartFromOpens (hφ : φ ∈ maximalAtlas 𝓘(K, E) ω M) :
@@ -139,7 +139,7 @@ theorem contMDiff_chartFromOpens (hφ : φ ∈ maximalAtlas 𝓘(K, E) ω M) :
   refine (contMDiff_subtypeVal_comp_iff' _).mp ?_
   have h1 : ContMDiff 𝓘(K, Kn.{u} K n) 𝓘(K, E) ω
       ((fun y : Kn.{u} K n => ψ.symm y.down) ∘ (Subtype.val : chartOpens ψ φ → Kn.{u} K n)) :=
-    (contMDiff_coord_down ψ).comp contMDiff_subtype_val
+    (contMDiff_coord_down ψ).comp contMDiff_subtypeVal
   exact (contMDiffOn_symm_of_mem_maximalAtlas hφ).comp_contMDiff h1
     fun y => (mem_chartOpens ψ φ).mp y.2
 

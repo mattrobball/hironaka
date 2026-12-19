@@ -72,7 +72,7 @@ theorem comap_toSpecΓ_specIdealSheaf (E : EtaleCoordinatesAdapted f n r Z x) :
   have e : (⊤ : (E.U.1 : Scheme.{u}).Opens) ≤ E.U.1.ι ⁻¹ᵁ E.U.1 := fun y _ => y.2
   have h1 : (Z.comap E.U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩ =
       E.centerIdeal.map E.U.1.topIso.inv.hom := by
-    rw [Z.ideal_comap_of_le E.U.1.ι E.U ⟨⊤, isAffineOpen_top _⟩ e, ideal_eq_centerIdeal E]
+    rw [Z.hironaka_ideal_comap_of_le E.U.1.ι E.U ⟨⊤, isAffineOpen_top _⟩ e, ideal_eq_centerIdeal E]
     exact congrArg (fun φ : Γ(X, E.U) ⟶ Γ(E.U.1, ⊤) => E.centerIdeal.map φ.hom)
       (ι_appLE_top_eq_topIso_inv E.U.1 e)
   have h2 : ((specIdealSheaf E.centerIdeal).comap E.U.1.toSpecΓ).ideal ⟨⊤, isAffineOpen_top _⟩ =
@@ -104,8 +104,9 @@ theorem stalkIdeal_exceptionalIdeal_chart (E : EtaleCoordinatesAdapted f n r Z x
     ((affineBlowUp.exceptionalIdeal E.centerIdeal).stalkIdeal
         (affineBlowUp.chart E.centerIdeal (E.coord j hj) p)).map
         ((affineBlowUp.chart E.centerIdeal (E.coord j hj)).stalkMap p).hom =
-      Ideal.span {specGerm (S := .of (affineBlowUpAlgebra E.centerIdeal (E.coord j hj))) p
-        (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j))} :=
+      Ideal.span (singleton <| specGerm (S := .of (affineBlowUpAlgebra E.centerIdeal (E.coord j
+        hj))) p
+        (algebraMap Γ(X, E.U) (affineBlowUpAlgebra E.centerIdeal (E.coord j hj)) (E.v j))) :=
   stalkIdeal_exceptionalIdeal_chart_map E.centerIdeal (E.coord j hj) p
 
 /-- `π^* : 𝒪_{X,x} → 𝒪_{B,x'}` is the localization of the chart map ([Hau14, Definitions 4.15,

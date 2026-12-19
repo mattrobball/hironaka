@@ -53,7 +53,7 @@ theorem comap_colon_of_isIso : (I.colon K).comap e = (I.comap e).colon (K.comap 
 
 /-- Inverse image along an isomorphism commutes with the saturation. -/
 theorem comap_saturate_of_isIso : (I.saturate K).comap e = (I.comap e).saturate (K.comap e) := by
-  simp only [saturate, comap_iSup, comap_colon_of_isIso, comap_pow]
+  simp only [saturate, comap_iSup, comap_colon_of_isIso, hironaka_comap_pow]
 
 end AlgebraicGeometry.Scheme.IdealSheafData
 

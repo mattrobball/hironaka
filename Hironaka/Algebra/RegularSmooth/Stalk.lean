@@ -13,11 +13,12 @@ public import Hironaka.Algebra.RegularSmooth.SmoothAt
 For `f : X ⟶ Spec k` and a point `x`, the stalk `𝒪_{X,x}` is a `k`-algebra through
 `k ≅ Γ(Spec k, ⊤) → Γ(X, f⁻¹ ⊤) → 𝒪_{X,x}` (`Scheme.Hom.stalkAlgebra`), and for every open
 `U ∋ x` this structure is the composite of the `k`-algebra structure on `Γ(X, U)` induced by `f`
-(`Scheme.Hom.sectionsAlgebra`) with the germ map `Γ(X, U) → 𝒪_{X,x}`
+(`Scheme.Hom.hironaka_sectionsAlgebra`) with the germ map `Γ(X, U) → 𝒪_{X,x}`
 (`germ_comp_algebraMap_sectionsAlgebra`; the scalar tower `k → Γ(X, U) → 𝒪_{X,x}`). This is the
 structure in which the residue field `κ(x)` of the stalk is a `k`-algebra, so that its
 transcendence degree over `k` enters the dimension formula of `RegularSmooth/SchemeForms.lean`.
-Like `sectionsAlgebra`, it is a definition bound with `letI`, not an instance: it depends on `f`.
+Like `hironaka_sectionsAlgebra`, it is a definition bound with `letI`, not an instance: it depends
+on `f`.
 -/
 
 @[expose] public section
@@ -48,7 +49,7 @@ theorem Scheme.Hom.algebraMap_stalkAlgebra (f : X ⟶ Spec (.of k)) (x : X) :
 the `k`-algebra structure of the stalk. -/
 theorem Scheme.Hom.germ_comp_algebraMap_sectionsAlgebra (f : X ⟶ Spec (.of k)) (U : X.Opens)
     {x : X} (hx : x ∈ U) :
-    letI := f.sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U
     letI := f.stalkAlgebra x
     (X.presheaf.germ U x hx).hom.comp (algebraMap k Γ(X, U)) =
       algebraMap k (X.presheaf.stalk x) := by
@@ -62,11 +63,11 @@ theorem Scheme.Hom.germ_comp_algebraMap_sectionsAlgebra (f : X ⟶ Spec (.of k))
 /-- The scalar tower `k → Γ(X, U) → 𝒪_{X,x}` for the structures induced by `f`. -/
 theorem Scheme.Hom.isScalarTower_sectionsAlgebra_stalk (f : X ⟶ Spec (.of k)) (U : X.Opens)
     {x : X} (hx : x ∈ U) :
-    letI := f.sectionsAlgebra U
+    letI := f.hironaka_sectionsAlgebra U
     letI := f.stalkAlgebra x
     letI := X.presheaf.algebra_section_stalk ⟨x, hx⟩
     IsScalarTower k Γ(X, U) (X.presheaf.stalk x) :=
-  letI := f.sectionsAlgebra U
+  letI := f.hironaka_sectionsAlgebra U
   letI := f.stalkAlgebra x
   letI := X.presheaf.algebra_section_stalk ⟨x, hx⟩
   IsScalarTower.of_algebraMap_eq' (f.germ_comp_algebraMap_sectionsAlgebra U hx).symm

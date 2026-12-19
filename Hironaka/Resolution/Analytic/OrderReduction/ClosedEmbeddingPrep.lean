@@ -100,7 +100,7 @@ theorem _root_.Hironaka.Manifold.BD.Zminus1_one_eq_empty_of_isNonzeroEverywhere 
     fun b hb => IdealSheaf.stalkIdeal_pullback_eq_span _ _ I hgen hb
   set U' := preimageOpens ⇑hS.inclusionMap hS.inclusionMap.contMDiff U with hU'
   set W' : Opens hS.toAnalyticManifold :=
-    ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtype_val⟩ with hW'
+    ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtypeVal⟩ with hW'
   have hxU' : (⟨x, hxS⟩ : S) ∈ U' := hxU
   have hxW' : (⟨x, hxS⟩ : S) ∈ W' := by
     change x ∈ W

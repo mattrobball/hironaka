@@ -73,7 +73,7 @@ theorem coordDerivStalk_mem_span
   have hδ : δ = ∑ i, δ (centredCoord E ψ φ hφ ha i) • coordDerivStalk E ψ φ hφ ha i := by
     ext s
     rw [derivation_sum_apply]
-    simp only [Derivation.smul_apply, smul_eq_mul]
+    simp only [_root_.smul_apply, smul_eq_mul]
     exact derivation_eq_sum_coordDerivStalk E ψ φ hφ ha δ s
   rw [hδ]
   exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
@@ -112,7 +112,8 @@ theorem derivative_stalkIdeal_eq_span {U : Opens M} {k : ℕ}
   have hbφ : b ∈ φ.source := hV hb
   rw [hf b (hVU hb), ← range_germ_map (homOfLE hVU) hb f,
     Ideal.derivative_span_eq_of_span _ (coordDerivStalk_mem_span ψ φ hφ hbφ)]
-  refine congrArg Ideal.span (congrArg (_ ∪ ·) (congrArg Set.iUnion (funext fun i => ?_)))
+  refine congrArg Ideal.span (congrArg (_ ∪ · : Set _ → Set _)
+    (congrArg Set.iUnion (funext fun i => ?_)))
   rw [← Set.range_comp]
   refine congrArg Set.range (funext fun j => ?_)
   exact coordDerivStalk_germ E ψ φ hφ hbφ V hV hb i _

@@ -92,7 +92,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {n : �
 `Γ(X, U)`. -/
 theorem toAffineSpace_base_apply (hU : IsAffineOpen U) (v : Fin n → Γ(X, U)) (x : U) :
     (toAffineSpace f U v).base x =
-      letI := f.sectionsAlgebra U
+      letI := f.hironaka_sectionsAlgebra U
       PrimeSpectrum.comap (MvPolynomial.aeval (R := k) v).toRingHom (hU.primeIdealOf x) :=
   rfl
 
@@ -101,7 +101,7 @@ theorem X_mem_toAffineSpace_base_iff (hU : IsAffineOpen U) (v : Fin n → Γ(X, 
     (i : Fin n) :
     MvPolynomial.X i ∈ ((toAffineSpace f U v).base x).asIdeal ↔
       X.presheaf.germ U x.1 x.2 (v i) ∈ maximalIdeal (X.presheaf.stalk x.1) := by
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   have h0 : MvPolynomial.X i ∈ ((toAffineSpace f U v).base x).asIdeal ↔
       v i ∈ (hU.primeIdealOf x).asIdeal := by
     rw [toAffineSpace_base_apply f hU v x]

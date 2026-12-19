@@ -60,7 +60,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 variable {X Y : Scheme.{u}}
 
 /-- The pull-back of a finite product of ideal sheaves is the product of the pull-backs
-(`comap_mul` iterated; the empty product is the unit ideal, `comap_top`). -/
+(`hironaka_comap_mul` iterated; the empty product is the unit ideal, `comap_top`). -/
 theorem comap_finset_prod {ι : Type*} (s : Finset ι) (g : ι → X.IdealSheafData) (π : Y ⟶ X) :
     (∏ i ∈ s, g i).comap π = ∏ i ∈ s, (g i).comap π := by
   classical
@@ -68,7 +68,7 @@ theorem comap_finset_prod {ι : Type*} (s : Finset ι) (g : ι → X.IdealSheafD
   | empty =>
     rw [Finset.prod_empty, Finset.prod_empty]
     exact comap_top π
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, comap_mul, ih]
+  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, hironaka_comap_mul, ih]
 
 end AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -99,7 +99,7 @@ theorem markedTransform_mul (K₁ K₂ : X.IdealSheafData) (a b : ℕ)
     (K₁.comap D.blowUpπ).colon (D.exceptionalDivisor ^ a) *
       (K₂.comap D.blowUpπ).colon (D.exceptionalDivisor ^ b)
   refine colon_pow_eq_of_mul_eq (I := (K₁ * K₂).comap D.blowUpπ) hF (a + b) _ ?_
-  rw [comap_mul, pow_add, mul_mul_mul_comm, pow_mul_colon_of_dvd _ _ a h₁,
+  rw [hironaka_comap_mul, pow_add, mul_mul_mul_comm, pow_mul_colon_of_dvd _ _ a h₁,
     pow_mul_colon_of_dvd _ _ b h₂]
 
 /-- The marked transform of the unit ideal with the mark `0` is the unit ideal (the empty
@@ -181,7 +181,7 @@ theorem markedTransform_W_le (hm : I.LeOrdAlong Z.support (m : ℕ∞)) :
   have hpow : ∀ (e : Fin (m + 1) → ℕ) (j : Fin (m + 1)),
       Z.exceptionalDivisor ^ ((m - (j : ℕ)) * e j) ∣
         (I.derivativeIter f j ^ e j).comap Z.blowUpπ := fun e j => by
-    rw [comap_pow, pow_mul]
+    rw [hironaka_comap_pow, pow_mul]
     exact pow_dvd_pow_of_dvd (hdef j) _
   have hPdvd : ∀ e : Fin (m + 1) → ℕ, Z.exceptionalDivisor ^ wt m e ∣
       (∏ j : Fin (m + 1), I.derivativeIter f j ^ e j).comap Z.blowUpπ := fun e =>
@@ -211,7 +211,7 @@ theorem markedTransform_W_le (hm : I.LeOrdAlong Z.support (m : ℕ∞)) :
         hPtr x.1
     _ ≤ ∏ j : Fin (m + 1),
           (I.markedTransform Z m).derivativeIter (Z.blowUpπ ≫ f) j ^ x.1 j :=
-        Finset.prod_le_prod (fun j _ => bot_le) fun j _ =>
+        Finset.prod_le_prod fun j _ =>
           pow_le_pow_left₀ bot_le
             (markedTransform_derivativeIter_le f n Z I hm (Nat.lt_succ_iff.mp j.2)) _
     _ ≤ W (Z.blowUpπ ≫ f) (I.markedTransform Z m) m s := prod_le_W _ x.2

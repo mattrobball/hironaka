@@ -7,6 +7,7 @@ module
 
 public import Hironaka.Manifold.FiniteSuccession.CompatibleFamily.Defs
 public import Hironaka.Manifold.LocalDiffeomorph
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import Hironaka.Manifold.FiniteSuccession.CompatibleFamily.Hom
 import Hironaka.Manifold.FiniteSuccession.Functor.LiftedFibre
 import Hironaka.Manifold.FiniteSuccession.Restrict.CongrChart
@@ -40,8 +41,8 @@ complement of its centre, which contains the range of `f_k`.
 
 * `stageMapLE_bijective_of_eq`, `stageMapLE_apply_of_eq`: at two equal indices the composite
   `stageMapLE` is a bijection commuting with the composite blow-downs (the transported identity).
-* `PartialDiffeomorph.restrOpen`, `IsLocalDiffeomorphAt.congr_of_eventuallyEq`: a map agreeing
-  near a point with a local analytic isomorphism at that point is one.
+* `PartialDiffeomorph.restrOpen_apply`; Tau Ceti's `IsLocalDiffeomorphAt.congr_of_eventuallyEq`: a
+  map agreeing near a point with a local analytic isomorphism at that point is one.
 * `bijOn_fiber_of_comm`: the one-step fibre bijection.
 * `bijOn_fiber_of_isPullbackUpToEmptyAlong_clauses`: the fibre bijection at every stage, and
   `IsPullbackUpToEmptyAlong.exists_lift_bijOn_fiber` for the last stage, with the lift carried to
@@ -69,49 +70,14 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H₁ M]
   {N : Type*} [TopologicalSpace N] [ChartedSpace H₂ N] {n : WithTop ℕ∞}
 
-/-- The restriction of a partial diffeomorphism to an open subset `s` of its domain: the source
-becomes `Φ.source ∩ s`, the target its image. -/
-def restrOpen (Φ : PartialDiffeomorph I J M N n) (s : Set M) (hs : IsOpen s) :
-    PartialDiffeomorph I J M N n where
-  toPartialEquiv := Φ.toPartialEquiv.restr s
-  open_source := by
-    rw [PartialEquiv.restr_source]
-    exact Φ.open_source.inter hs
-  open_target := by
-    rw [PartialEquiv.restr_target]
-    exact Φ.contMDiffOn_invFun.continuousOn.isOpen_inter_preimage Φ.open_target hs
-  contMDiffOn_toFun := Φ.contMDiffOn_toFun.mono fun _ hx => hx.1
-  contMDiffOn_invFun := Φ.contMDiffOn_invFun.mono fun _ hx => hx.1
-
-theorem restrOpen_source (Φ : PartialDiffeomorph I J M N n) (s : Set M) (hs : IsOpen s) :
-    (Φ.restrOpen s hs).source = Φ.source ∩ s :=
-  PartialEquiv.restr_source _ _
+/- The restriction `Φ.restrOpen s hs` of a partial diffeomorphism to an open subset `s` of its
+domain (source `Φ.source ∩ s`, `restrOpen_source`) is Tau Ceti's `PartialDiffeomorph.restrOpen`. -/
 
 theorem restrOpen_apply (Φ : PartialDiffeomorph I J M N n) (s : Set M) (hs : IsOpen s) (x : M) :
-    Φ.restrOpen s hs x = Φ x := rfl
+    Φ.restrOpen s hs x = Φ x :=
+  congrFun (Φ.coe_restrOpen hs) x
 
 end PartialDiffeomorph
-
-/-- A map which agrees near `x` with a local diffeomorphism at `x` is a local diffeomorphism at
-`x`: the partial diffeomorphism of the latter, restricted to the open set where the two agree. -/
-theorem IsLocalDiffeomorphAt.congr_of_eventuallyEq
-    {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {H₁ : Type*} [TopologicalSpace H₁] {H₂ : Type*} [TopologicalSpace H₂]
-    {I : ModelWithCorners 𝕜 E H₁} {J : ModelWithCorners 𝕜 F H₂}
-    {M : Type*} [TopologicalSpace M] [ChartedSpace H₁ M]
-    {N : Type*} [TopologicalSpace N] [ChartedSpace H₂ N] {n : WithTop ℕ∞}
-    {f f' : M → N} {x : M} (hf' : IsLocalDiffeomorphAt I J n f' x) (h : f =ᶠ[𝓝 x] f') :
-    IsLocalDiffeomorphAt I J n f x := by
-  obtain ⟨Φ, hx, hΦ⟩ := hf'.exists_partialDiffeomorph
-  obtain ⟨s, hs, hso, hxs⟩ := mem_nhds_iff.mp h
-  refine IsLocalDiffeomorphAt.of_eqOn (Φ.restrOpen s hso) ?_ ?_
-  · rw [PartialDiffeomorph.restrOpen_source]
-    exact ⟨hx, hxs⟩
-  · intro p hp
-    rw [PartialDiffeomorph.restrOpen_source] at hp
-    exact (hs hp.2).trans (hΦ hp.1)
 
 namespace AnalyticManifold.FiniteSuccession
 

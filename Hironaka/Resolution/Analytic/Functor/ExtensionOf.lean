@@ -501,7 +501,7 @@ theorem isExtensionOf_restrict_toSuccession_of_pullback {U₁ U₂ : Opens M}
   -- the traces of `U₁` on the later stages
   let V : ∀ j : Fin L.length, Opens (L.stage j.succ) := fun j =>
     ⟨(fun p : L.stage j.succ => (L.toSuccession.stageMap j.succ p).1) ⁻¹' (U₁ : Set M),
-      U₁.2.preimage (continuous_subtype_val.comp
+      U₁.2.preimage (continuous_subtypeVal.comp
         (L.toSuccession.stageMap j.succ).contMDiff.continuous)⟩
   have hV : ∀ j : Fin L.length, (V j : Set (L.stage j.succ)) =
       ⇑(L.toSuccession.stageMap j.succ) ⁻¹' Set.range ι := by

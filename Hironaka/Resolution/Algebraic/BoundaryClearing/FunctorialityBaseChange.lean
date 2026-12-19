@@ -363,7 +363,7 @@ theorem isDBalanced_comap_of_isPullback_specMap {X Y : Scheme.{u}} {p : Y ⟶ X}
     (sq : IsPullback p g' f (Spec.map (CommRingCat.ofHom σ))) [Smooth f] {I : X.IdealSheafData}
     {m : ℕ} (hI : IsDBalanced f I m) : IsDBalanced g' (I.comap p) m := by
   intro i hi
-  rw [derivativeIter_comap_of_isPullback_specMap sq, ← comap_pow, ← comap_pow]
+  rw [derivativeIter_comap_of_isPullback_specMap sq, ← hironaka_comap_pow, ← hironaka_comap_pow]
   exact comap_mono p (hI i hi)
 
 omit [CharZero L] in

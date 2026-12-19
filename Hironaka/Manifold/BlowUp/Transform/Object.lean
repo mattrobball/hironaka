@@ -60,11 +60,11 @@ noncomputable def IsClosedSubmanifold.centerStalk (hY : IsClosedSubmanifold ψ Y
 
 /-- The stalk of the centre's ideal at a point of `Y`. -/
 theorem IsClosedSubmanifold.centerStalk_of_mem (hY : IsClosedSubmanifold ψ Y c) {a : M}
-    (ha : a ∈ Y) : hY.centerStalk a = RingHom.ker (hY.restrictStalk ⟨a, ha⟩) := dif_pos ha
+    (ha : a ∈ Y) : hY.centerStalk a = RingHom.ker (hY.restrictStalk ⟨a, ha⟩) := dite_eq_left ha
 
 /-- The stalk of the centre's ideal off `Y` is the unit ideal. -/
 theorem IsClosedSubmanifold.centerStalk_of_notMem (hY : IsClosedSubmanifold ψ Y c) {a : M}
-    (ha : a ∉ Y) : hY.centerStalk a = ⊤ := dif_neg ha
+    (ha : a ∉ Y) : hY.centerStalk a = ⊤ := dite_eq_right ha
 
 /-- At a point of `Y` in an adapted chart, the kernel of the restriction of germs is spanned by
 the adapted coordinates (which vanish at that point). -/
@@ -145,7 +145,7 @@ theorem totalTransform_stalkIdeal_eq_span (h : IsBlowUp ψ Y c π)
 theorem IsClosedSubmanifold.isIdealSheafOf_idealSheaf (hY : IsClosedSubmanifold ψ Y c) :
     IsIdealSheafOf ψ Y c hY.idealSheaf := by
   unfold IsClosedSubmanifold.idealSheaf
-  rw [dif_pos hY.exists_isIdealSheafOf]
+  rw [dite_eq_left hY.exists_isIdealSheafOf]
   exact Classical.choose_spec hY.exists_isIdealSheafOf
 
 /-- The ideal sheaf of a closed submanifold is unique. -/
@@ -196,7 +196,7 @@ submanifold on an open subset `U` is a closed submanifold of `U` of the same cod
 adapted charts are the restrictions of the adapted charts of `Y`. -/
 theorem IsClosedSubmanifold.preimage_val (hY : IsClosedSubmanifold ψ Y c) (U : Opens M) :
     IsClosedSubmanifold ψ ((Subtype.val : U → M) ⁻¹' Y) c where
-  isClosed := hY.isClosed.preimage continuous_subtype_val
+  isClosed := hY.isClosed.preimage continuous_subtypeVal
   exists_adaptedChart := by
     intro a ha
     obtain ⟨φ, σ, haφ, hφ⟩ := hY.exists_adaptedChart a ha
@@ -214,7 +214,7 @@ the trace, extended to `M`, the stalk spanned by the coordinate germs, which the
 inclusion carries to the coordinate germs of the chart of `U`. -/
 theorem isIdealSheafOf_pullback_val (hY : IsClosedSubmanifold ψ Y c) (U : Opens M) :
     IsIdealSheafOf ψ ((Subtype.val : U → M) ⁻¹' Y) c
-      (hY.idealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E)))) := by
+      (hY.idealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E)))) := by
   refine ⟨?_, ?_⟩
   · rw [IdealSheaf.support_pullback, hY.cosupport_idealSheaf]
   · intro φ' σ hφ' a ha haY
@@ -240,7 +240,7 @@ the centre (uniqueness of the ideal sheaf of a closed submanifold). -/
 theorem IsClosedSubmanifold.idealSheaf_preimage_val (hY : IsClosedSubmanifold ψ Y c) (U : Opens M)
     (hY' : IsClosedSubmanifold ψ ((Subtype.val : U → M) ⁻¹' Y) c) :
     hY'.idealSheaf =
-      hY.idealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) :=
+      hY.idealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) :=
   (IsIdealSheafOf.eq_idealSheaf hY' (isIdealSheafOf_pullback_val hY U)).symm
 
 end OpenSubset

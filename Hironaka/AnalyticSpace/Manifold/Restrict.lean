@@ -63,14 +63,14 @@ sections is bijective (the analytic analogue of Mathlib's instance for
 instance isOpenImmersion_ofManifoldHom_val (U : Opens M) :
     LocallyRingedSpace.IsOpenImmersion
       (ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M)
-        contMDiff_subtype_val).1 where
+        contMDiff_subtypeVal).1 where
   base_open := U.isOpenEmbedding'
   c_iso V := by
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨fun a b hab => Subtype.ext ?_, fun ⟨g, hg⟩ => ?_⟩
     · ext ⟨x, y, hy, rfl⟩
       exact congr($(hab).1 ⟨y, ⟨y, hy, rfl⟩⟩)
-    · let a : TopCat.of U ⟶ TopCat.of M := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    · let a : TopCat.of U ⟶ TopCat.of M := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
       have ha : Topology.IsOpenEmbedding a.hom := U.isOpenEmbedding'
       let V' : Opens U := (Opens.map a).obj (ha.isOpenMap.functor.obj V)
       let b : V' ≃ₜ ha.isOpenMap.functor.obj V :=
@@ -78,7 +78,7 @@ instance isOpenImmersion_ofManifoldHom_val (U : Opens M) :
       refine ⟨⟨g ∘ b.symm, ContMDiff.comp hg ?_⟩, Subtype.ext <| funext fun _ => ?_⟩
       · refine (contMDiff_subtypeVal_comp_iff' _).mp ?_
         rw [← contMDiff_subtypeVal_comp_iff']
-        convert! contMDiff_subtype_val
+        convert! contMDiff_subtypeVal
         ext x
         exact congr($(b.apply_symm_apply x).1)
       · change g _ = _
@@ -90,16 +90,16 @@ instance isOpenImmersion_ofManifoldHom_val (U : Opens M) :
 def ofManifold_restrictOpen_iso (U : Opens M) :
     KIso ((ofManifold K E M).restrictOpen U) (ofManifold K E U) :=
   isoOfRangeEq (ofRestrict (ofManifold K E M) U)
-    (ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtype_val)
+    (ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtypeVal)
     (by rw [range_toFun_ofRestrict, toFun_ofManifoldHom, Subtype.range_val])
 
 /-- The isomorphism `Sp(M) | U ≅ Sp(U)` is over `Sp(M)`: composed with `Sp(U → M)` it is the open
 immersion `Sp(M) | U ⟶ Sp(M)`. -/
 theorem ofManifold_restrictOpen_iso_hom_comp (U : Opens M) :
     (ofManifold_restrictOpen_iso (K := K) (E := E) U).hom ≫
-        ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtype_val =
+        ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtypeVal =
       ofRestrict (ofManifold K E M) U :=
   isoOfRangeEq_hom_comp (ofRestrict (ofManifold K E M) U)
-    (ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtype_val) _
+    (ofManifoldHom (K := K) (E := E) (E' := E) (Subtype.val : U → M) contMDiff_subtypeVal) _
 
 end AnalyticSpace.KLocallyRingedSpace

@@ -51,7 +51,7 @@ theorem x_smul_pderivOver_preservesIdeal (i : Fin n) :
   intro f hf
   have := (c.mem_logDerE.mp (c.x_smul_pderiv_mem_logDerE {h} i)).2 h (Finset.mem_singleton_self h)
     f hf
-  simpa only [Derivation.smul_apply, pderivOver_apply, smul_eq_mul] using this
+  simpa only [_root_.smul_apply, pderivOver_apply, smul_eq_mul] using this
 
 /-- `∂_j` preserves `(x_h)` for `j ≠ h` (`pderiv_mem_span_x_of_ne'`). -/
 theorem pderivOver_preservesIdeal_of_ne {j : Fin n} (hj : j ≠ h) :
@@ -67,7 +67,7 @@ theorem eq_sum_smul_pderivOver (δ : Derivation k R R) :
     δ = ∑ i, δ (c.x i) • c.pderivOver hk i := by
   ext f
   rw [hs δ f, derivation_sum_apply]
-  simp only [Derivation.smul_apply, pderivOver_apply, smul_eq_mul]
+  simp only [_root_.smul_apply, pderivOver_apply, smul_eq_mul]
 
 /-- [Kol07, 87], `Der_X(−log S) = ⟨x₁ ∂/∂x₁, ∂/∂x₂, …, ∂/∂xₙ⟩` in coordinates with `S = (x₁ = 0)`:
 the `k`-derivations preserving `(x_h)` are the `R`-span of `x_h ∂_h` and the `∂_j`, `j ≠ h`. -/
@@ -108,7 +108,7 @@ theorem logDerivative_eq_Dlog (I : Ideal R) :
         (c.pderiv_mem_DlogE (fun e => hi (Finset.mem_singleton.mp e)) hf)
   · have := Ideal.derivation_apply_mem_logDerivative
       (c.x_smul_pderivOver_preservesIdeal hk h h) hf
-    simpa only [Derivation.smul_apply, pderivOver_apply, smul_eq_mul] using this
+    simpa only [_root_.smul_apply, pderivOver_apply, smul_eq_mul] using this
   · exact Ideal.derivation_apply_mem_logDerivative (c.pderivOver_preservesIdeal_of_ne hk h hj) hf
 
 /-- The iterates: `D^s(−log (x_h))(I) = c.Dlogpow h s I`. -/

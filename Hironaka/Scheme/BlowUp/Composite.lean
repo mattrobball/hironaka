@@ -89,7 +89,7 @@ theorem Scheme.IdealSheafData.blowUp.exists_mul_isInvertible_iso (hL : L.IsInver
     rw [← he₁, Iso.inv_hom_id_assoc]
   refine ⟨e, he, fun ψ hψ => ?_⟩
   have h := blowUp.isInvertible_comap_π (J * L)
-  rw [comap_mul] at h
+  rw [hironaka_comap_mul] at h
   exact blowUp.hom_ext J (blowUpπ (J * L)) (IsInvertible.of_mul h).1 ψ e.hom hψ he
 
 end MulInvertible

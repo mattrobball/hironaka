@@ -63,7 +63,7 @@ theorem PieceEmbedding.exists_opens_embPreimage_eq (E : PieceEmbedding 𝕜 n X 
     (hO : IsOpen O) :
     ∃ A : Opens (pieceAmbient.{u} 𝕜 E.G), E.embPreimage A = Subtype.val ⁻¹' O := by
   obtain ⟨t, ht, hts⟩ := E.isClosedEmbedding_ambientPoint.toIsEmbedding.toIsInducing.isOpen_iff.mp
-    (hO.preimage continuous_subtype_val)
+    (hO.preimage continuous_subtypeVal)
   exact ⟨⟨t, ht⟩, hts⟩
 
 end Piece

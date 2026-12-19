@@ -32,13 +32,14 @@ structure is introduced.
 * `reesAlgebra.gradingZeroEquiv_apply`, `reesAlgebra.coe_gradingZeroEquiv_symm`: the
   equivalence is `p ↦ coeff 0 p`, with inverse `r ↦ algebraMap R (reesAlgebra I) r`.
 * `reesAlgebra.algebraMap_gradingZeroEquiv_symm`: the constant-map triangle.
-* `reesAlgebra.finiteType_of_fg`: `I.FG → Algebra.FiniteType (grading I 0) (reesAlgebra I)`.
+* `reesAlgebra.hironaka_finiteType_of_fg`:
+  `I.FG → Algebra.FiniteType (grading I 0) (reesAlgebra I)`.
 
 ## Boundary cases
 
 For `I = 0` the Rees algebra is its own degree-zero piece and the equivalence is
 `reesAlgebra 0 ≃ R`; for the zero ring both sides are singletons.  `I.FG` is used only in
-`finiteType_of_fg`.
+`hironaka_finiteType_of_fg`.
 -/
 
 @[expose] public section
@@ -82,7 +83,7 @@ instance reesAlgebra.isScalarTower_gradingZero :
 algebra structure — the hypothesis of Mathlib's `IsProper (Proj.toSpecZero 𝒜)`.  The finitely
 many degree-one generators of `reesAlgebra.fg` generate over `grading I 0` because the two
 constant maps agree (`reesAlgebra.algebraMap_gradingZeroEquiv_symm`, the scalar tower). -/
-theorem reesAlgebra.finiteType_of_fg (hI : I.FG) :
+theorem reesAlgebra.hironaka_finiteType_of_fg (hI : I.FG) :
     Algebra.FiniteType (reesAlgebra.grading I 0) (reesAlgebra I) :=
   haveI : Algebra.FiniteType R (reesAlgebra I) :=
     ⟨(reesAlgebra I).fg_top.mpr (reesAlgebra.fg hI)⟩

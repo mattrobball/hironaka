@@ -163,7 +163,7 @@ theorem IsStandardSmooth.isRegularLocalRing_localization_atPrime [Algebra.IsStan
     fun j i => algebraMap A κ (MvPolynomial.pderiv (P.map i) (P.relation j))
   have hπ : ∀ j, π (1 ⊗ₜ D k (Localization.AtPrime Q) (f j)) = M.row j := fun j => by
     funext i
-    simp only [π, LinearMap.pi_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [π, LinearMap.pi_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       Finsupp.lapply_apply, M, hf_def]
     exact residueFieldTensorMvPolynomialLocalizationBasis_repr_tmul_D (k := k) (ι := ι) Q
       (P.relation j) (P.map i)
@@ -182,7 +182,7 @@ theorem IsStandardSmooth.isRegularLocalRing_localization_atPrime [Algebra.IsStan
   have hli' : LinearIndependent κ fun j =>
       (1 : κ) ⊗ₜ[Localization.AtPrime Q] D k (Localization.AtPrime Q) (f j) := by
     refine LinearIndependent.of_comp π ?_
-    have := Matrix.linearIndependent_rows_iff_isUnit.mpr hM
+    have := Matrix.linearIndependent_row_iff_isUnit.mpr hM
     convert this using 1
     funext j
     exact hπ j

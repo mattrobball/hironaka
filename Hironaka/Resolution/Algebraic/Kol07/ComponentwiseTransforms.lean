@@ -288,7 +288,7 @@ theorem IsOrderSeq.markedTransformSeq_last_eq_colon {S : BlowUpSequence X} {J : 
       apply colon_pow_eq_of_mul_eq
       · rw [comap_comp]
         exact isInvertible_comap_stageMap rest (blowUp.isInvertible_comap_π D) _
-      · rw [comap_comp, ← comap_pow, ← comap_mul, hmul, ← comap_comp]
+      · rw [comap_comp, ← hironaka_comap_pow, ← hironaka_comap_mul, hmul, ← comap_comp]
     rw [hcomap]
     refine (colon_colon _ _ _).trans ?_
     change (J.comap (rest.composite ≫ D.blowUpπ)).colon
@@ -333,7 +333,8 @@ theorem weakTransformSeq_ofCenters_last' {c : ℕ} (D : Fin c → X.IdealSheafDa
     weakTransform_eq_markedTransform_of_smooth f n (∏ i, D i) J hord, markedTransform_eq_colon,
     show (∏ i, D i).exceptionalDivisor = (∏ i, D i).comap (∏ i, D i).blowUpπ from rfl,
     colon_comap_of_flat _ _ (isInvertible_pow (blowUp.isInvertible_comap_π _) d), ← comap_comp,
-    he₀, comap_pow, ← comap_comp, he₀, comap_finset_prod, Finset.prod_congr rfl fun i _ => key i]
+    he₀, hironaka_comap_pow, ← comap_comp, he₀, comap_finset_prod,
+    Finset.prod_congr rfl fun i _ => key i]
   congr 2
   exact Fintype.prod_equiv (finCongr (length_ofCenters c D)) _ _ fun _ => rfl
 

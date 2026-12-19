@@ -175,7 +175,7 @@ theorem phase_restrict (r : ℕ) : ∀ (N : MonomialState) (hsN : ∀ s < r, N.S
         ih D (P.blowUp (N.choice r)) ρ σ (hrel.of_blowUp_disjoint hS0 hdis') hsub' hsD
       refine ⟨ρ', σ', hρ', hσ', hrel', hsub'', ?_⟩
       rw [hmap, restrictRun_cons_of_eq_empty P _ hdis]
-    · obtain ⟨Q, hQ⟩ := Finset.nonempty_iff_ne_empty.mpr hdis
+    · obtain ⟨Q, hQ⟩ := Finset.ne_empty_iff_nonempty.mp hdis
       obtain ⟨hQN, hQP⟩ := Finset.mem_filter.mp hQ
       have hPc : P.choice r = (N.choice r).filter (· ∈ P.nerve) := hsub.choice_eq_of_mem hQN hQP
       have hfilter : (N.choice r).filter (· ∈ P.nerve) = (D.choice r).image (Finset.image ρ) := by
@@ -275,7 +275,7 @@ theorem exists_orderEmbedding_extend (f : ℕ → ℕ) (K : ℕ) (hf : StrictMon
       · omega
       · omega
     exact ⟨OrderEmbedding.ofStrictMono _ hg, fun c hc => by
-      rw [OrderEmbedding.coe_ofStrictMono]; exact if_pos hc⟩
+      rw [OrderEmbedding.coe_ofStrictMono]; exact ite_eq_left hc⟩
 
 theorem step3_restrict_aux {L N : MonomialState} (h : Sub L N) :
     ∃ ρ' σ' : ℕ → ℕ, (∀ c, c < L.nextComp → ρ' c = c) ∧ (∀ ℓ, ℓ < L.nextLabel → σ' ℓ = ℓ) ∧

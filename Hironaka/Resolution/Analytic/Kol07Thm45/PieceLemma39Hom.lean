@@ -451,7 +451,7 @@ theorem padded_equivalence_hom_aux (hg : ∀ z, (Gd z).1 = Ψ z.1)
   -- the germs on `W₁` agree: both are the germ of `u_j ∘ Ψ`
   have hΨ' : ContMDiffOn 𝓘(𝕜, Fin (n + m) → 𝕜) 𝓘(𝕜, Fin (n + m) → 𝕜) ω
       (Ψ ∘ (Subtype.val : (𝔸₁).restrict W₁ → 𝔸₁)) ⊤ :=
-    (hΨ.comp_contMDiff contMDiff_subtype_val fun w => w.2).contMDiffOn
+    (hΨ.comp_contMDiff contMDiff_subtypeVal fun w => w.2).contMDiffOn
   have hcomp : ∀ s, germMap Gd.toContMDiffMap Gd.toContMDiffMap.contMDiff zp
       (germMap (AnalyticManifold.inclusion _ W₂)
         (AnalyticManifold.inclusion _ W₂).contMDiff (Gd zp) s) =
@@ -464,7 +464,7 @@ theorem padded_equivalence_hom_aux (hg : ∀ z, (Gd z).1 = Ψ z.1)
       ((AnalyticManifold.inclusion _ W₂).contMDiff.comp
         Gd.toContMDiffMap.contMDiff).contMDiffOn (Opens.mem_top zp) rfl s).trans ?_
     refine (germMapOn_congr _ hΨ' (Opens.mem_top zp) rfl (hg zp).symm (fun w _ => hg w) s).trans ?_
-    exact (germMapOn_germMapOn hΨ (contMDiff_subtype_val (U := W₁)).contMDiffOn (Opens.mem_top zp)
+    exact (germMapOn_germMapOn hΨ (contMDiff_subtypeVal (U := W₁)).contMDiffOn (Opens.mem_top zp)
       rfl zp.2 (hg zp).symm hΨ' (Opens.mem_top zp) (hg zp).symm s).symm
   have hθ' : germMapOn Ψ (V := W₁) hΨ zp.2 (hg zp).symm c₁ =
       (structureSheaf 𝕜 (Fin (n + m) → 𝕜) (𝔸₁)).presheaf.germ U _ hU'

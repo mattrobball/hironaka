@@ -140,7 +140,7 @@ theorem exists_affineOpen_smoothOfRelativeDimension (f : X ⟶ Spec (.of k)) [Sm
   have : IsAffine (V : Scheme.{u}) := hV
   refine smoothOfRelativeDimension_of_forall_exists_affineOpen (V.ι ≫ f) P.dimension fun y => ?_
   refine ⟨⊤, isAffineOpen_top _, trivial, ?_⟩
-  let _ := (V.ι ≫ f).sectionsAlgebra ⊤
+  let _ := (V.ι ≫ f).hironaka_sectionsAlgebra ⊤
   have e' : (⊤ : (V : Scheme.{u}).Opens) ≤ V.ι ⁻¹ᵁ V := fun w _ => w.2
   have happ : (V.ι ≫ f).appLE ⊤ ⊤ le_top = f.appLE ⊤ V e ≫ V.topIso.inv := by
     rw [← ι_appLE_top_eq_topIso_inv V e', Scheme.Hom.appLE_comp_appLE]
@@ -218,7 +218,7 @@ theorem ideal_eq_top_of_comap_ι_eq_top (D : X.IdealSheafData) (U : X.affineOpen
   have e : (⊤ : (U.1 : Scheme.{u}).Opens) ≤ U.1.ι ⁻¹ᵁ U.1 := fun y _ => y.2
   have h1 : (D.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩ =
       (D.ideal U).map U.1.topIso.inv.hom := by
-    rw [D.ideal_comap_of_le U.1.ι U ⟨⊤, isAffineOpen_top _⟩ e]
+    rw [D.hironaka_ideal_comap_of_le U.1.ι U ⟨⊤, isAffineOpen_top _⟩ e]
     exact congrArg (fun φ : Γ(X, U) ⟶ Γ(U.1, ⊤) => (D.ideal U).map φ.hom)
       (ι_appLE_top_eq_topIso_inv U.1 e)
   rw [h, Scheme.IdealSheafData.ideal_top, Pi.top_apply] at h1

@@ -356,6 +356,7 @@ theorem map_example12_H' :
   simp only [map_sub, map_add, map_pow, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons]
 
+set_option maxRecDepth 4000 in
 /-- `cosupp((I|_{H'}, 3)) = {0}`: with `u = z⁶ − 3y²`, `v = y² − z⁶`, the partials of
 `g = u³ + v² + z²¹` are `∂_y g = y(4v − 18u²)`, `∂²_y g = 4v − 18u² + 8y² + 216uy²`,
 `∂_z g = z⁵(18u² − 12v + 21z¹⁵)`, `∂_y∂_z g = −24yz⁵(9u + 1)`; the cases `z = 0`, `z ≠ 0 ∧ y = 0`

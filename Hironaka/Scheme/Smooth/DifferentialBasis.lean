@@ -12,6 +12,7 @@ import Hironaka.Algebra.RegularSmooth.SchemeForms
 import Hironaka.Algebra.RegularSmooth.Trdeg
 import Hironaka.Algebra.Smooth.SpreadOut
 import Hironaka.Scheme.Smooth.AdaptedCoordinates
+import Mathlib.Algebra.Module.SpanRankOperations
 
 /-!
 # Differentials of a regular system of parameters at a closed point
@@ -75,7 +76,7 @@ theorem essFiniteType_stalk :
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   replace hU : IsAffineOpen U := hU
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -103,7 +104,7 @@ theorem finite_kaehlerDifferential_stalk :
     letI := f.stalkAlgebra x
     Module.Finite (X.presheaf.stalk x) Ω[X.presheaf.stalk x⁄k] := by
   obtain ⟨U, hU, hxU, hstd⟩ := f.exists_affineOpen_isStandardSmoothOfRelativeDimension n x
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU

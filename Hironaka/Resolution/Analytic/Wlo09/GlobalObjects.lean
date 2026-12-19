@@ -51,17 +51,8 @@ open scoped Manifold ContDiff
 
 universe u
 
-/-! ### The image of a product of ideals -/
-
-/-- `Ideal.map` of a finite product of ideals. -/
-theorem Ideal.map_finset_prod {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    {ι : Type*} (s : Finset ι) (I : ι → Ideal R) :
-    Ideal.map f (∏ i ∈ s, I i) = ∏ i ∈ s, Ideal.map f (I i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    rw [Finset.prod_empty, Finset.prod_empty, Ideal.one_eq_top, Ideal.one_eq_top, Ideal.map_top]
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, Ideal.map_mul, ih]
+-- `Ideal.map_finset_prod` (the image of a finite product of ideals) is TauCeti's
+-- (TauCeti.RingTheory.Ideal.Maps, for any ring-hom class); this file used to declare it.
 
 namespace Hironaka.Manifold.CompatibleFamily
 
@@ -291,7 +282,7 @@ theorem isMulBoundaryMonomial_globalStrictTransform :
     if h : (ofLex p).1 ≤ m then α (D.iter h (ofLex p).2) else 0 with hα'
   have hα'g : ∀ j, α' (g j) = α j := fun j => by
     change (if h : (D.birth m j).1 ≤ m then α (D.iter h (D.birth m j).2) else 0) = α j
-    rw [dif_pos (D.birth_le m j)]
+    rw [dite_eq_left (D.birth_le m j)]
     exact congrArg α (D.iter_birth m j)
   refine ⟨s.image g, α', fun p hp => ?_, ?_⟩
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hp

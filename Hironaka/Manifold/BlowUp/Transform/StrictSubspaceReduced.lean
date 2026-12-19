@@ -209,7 +209,7 @@ theorem mem_iSup_colon_pow_of_pow_mem (K F : IdealSheaf (structureSheaf ℂ E M'
     rw [smul_eq_mul, mul_one] at h2
     exact hrad x hxF (Ideal.mem_radical_iff.mpr ⟨m, h2⟩)
   -- the open manifold `W`: pull `K`, `F` back along the inclusion, take the principal sheaf of `s`
-  have hιc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ω (Subtype.val : W → M') := contMDiff_subtype_val
+  have hιc : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ω (Subtype.val : W → M') := contMDiff_subtypeVal
   have hVW : ∀ x : W, x ∈ preimageOpens (Subtype.val : W → M') hιc W := fun x => x.2
   obtain ⟨KW, hKW⟩ : ∃ KW : IdealSheaf (structureSheaf ℂ E W),
       KW = K.pullback (Subtype.val : W → M') hιc := ⟨_, rfl⟩
@@ -353,7 +353,7 @@ theorem strictTransformSubspace_radicalSubspace_of_hasLocalGenerators
   rw [stalkIdeal_strictTransformSubspace_of_hasLocalGenerators _ _ _ hex',
     IdealSheaf.stalkIdeal_radicalSubspace_of_hasLocalGenerators _ hR,
     stalkIdeal_strictTransformSubspace_of_hasLocalGenerators hY h I hex,
-    saturationStalk_radical hY h I hI a', IdealSheaf.radicalSubspace, dif_pos hI]
+    saturationStalk_radical hY h I hI a', IdealSheaf.radicalSubspace, dite_eq_left hI]
 
 end Reduced
 

@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Order.Antidiag.Finsupp
 public import Mathlib.Data.Finsupp.Fin
 public import Mathlib.Data.Finsupp.Weight
+public import Mathlib.Data.Finsupp.Multiset
+public import Mathlib.Data.Finsupp.Antidiagonal
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Algebra.Monoid.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -87,7 +89,7 @@ theorem monomialEval_pos {ρ : Fin m → ℝ≥0} (hρ : ∀ k, 0 < ρ k) (ν : 
 
 theorem monomialEval_le_monomialEval {ρ ρ' : Fin m → ℝ≥0} (h : ∀ k, ρ k ≤ ρ' k) (ν : Fin m →₀ ℕ) :
     monomialEval ρ ν ≤ monomialEval ρ' ν :=
-  Finset.prod_le_prod' fun k _ => pow_le_pow_left' (h k) _
+  Finset.prod_le_prod fun k _ => pow_le_pow_left' (h k) _
 
 theorem coe_monomialEval (ρ : Fin m → ℝ≥0) (ν : Fin m →₀ ℕ) :
     ((monomialEval ρ ν : ℝ≥0) : ℝ) = ν.prod fun k n => (ρ k : ℝ) ^ n := by
@@ -129,7 +131,7 @@ theorem exists_le (ρ : Radius m) : ∃ r : ℝ≥0, 0 < r ∧ ∀ k, r ≤ ρ k
         (Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k)).symm
     _ ≤ Min.min 1 (ρ k) * 1 :=
         mul_le_mul' le_rfl
-          (Finset.prod_le_one (fun _ _ => zero_le) fun j _ => _root_.min_le_left _ _)
+          (Finset.prod_le_one₀ (fun _ _ => zero_le) fun j _ => _root_.min_le_left _ _)
     _ ≤ ρ k := by rw [mul_one]; exact _root_.min_le_right _ _
 
 end Radius
@@ -159,7 +161,7 @@ theorem mem_degreeSet {n : ℕ} {ν : Fin m →₀ ℕ} : ν ∈ degreeSet m n �
 theorem pow_le_monomialEval {ρ : Fin m → ℝ≥0} {r : ℝ≥0} (hr : ∀ k, r ≤ ρ k) {n : ℕ}
     {ν : Fin m →₀ ℕ} (hν : ν.degree = n) : r ^ n ≤ monomialEval ρ ν := by
   rw [← hν, Finsupp.degree_eq_sum, monomialEval_eq_prod, ← Finset.prod_pow_eq_pow_sum]
-  exact Finset.prod_le_prod' fun k _ => pow_le_pow_left' (hr k) _
+  exact Finset.prod_le_prod fun k _ => pow_le_pow_left' (hr k) _
 
 /-- The degree sets are pairwise disjoint. -/
 theorem pairwiseDisjoint_degreeSet (s : Finset ℕ) :
@@ -225,7 +227,7 @@ theorem hasSum_sum_degreeSet {g : (Fin m →₀ ℕ) → E} {a : E} (hg : HasSum
   have he := (Equiv.hasSum_iff (Equiv.sigmaFiberEquiv fun ν : Fin m →₀ ℕ => ν.degree)).mpr hg
   refine he.sigma fun n => ?_
   have : Fintype {ν : Fin m →₀ ℕ // ν.degree = n} :=
-    Fintype.ofFinset (degreeSet m n) fun _ => mem_degreeSet
+    Fintype.subtype (degreeSet m n) fun _ => mem_degreeSet
   rw [Finset.sum_subtype (degreeSet m n) (fun _ => mem_degreeSet) g]
   exact hasSum_fintype fun c : {ν : Fin m →₀ ℕ // ν.degree = n} => g c.1
 
@@ -238,7 +240,7 @@ theorem hasSum_sum_antidiagonal {h : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) �
     (Equiv.sigmaFiberEquiv fun p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) => p.1 + p.2)).mpr hh
   refine he.sigma fun ν => ?_
   have : Fintype {p : (Fin m →₀ ℕ) × (Fin m →₀ ℕ) // p.1 + p.2 = ν} :=
-    Fintype.ofFinset (Finset.HasAntidiagonal.antidiagonal ν)
+    Fintype.subtype (Finset.HasAntidiagonal.antidiagonal ν)
       fun _ => Finset.HasAntidiagonal.mem_antidiagonal
   rw [Finset.sum_subtype (Finset.HasAntidiagonal.antidiagonal ν)
     (fun _ => Finset.HasAntidiagonal.mem_antidiagonal) h]

@@ -113,11 +113,11 @@ def partialDiffeomorphToDiffeomorph (Ψ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(
   contMDiff_toFun :=
     (AnalyticSpace.KLocallyRingedSpace.contMDiff_subtypeVal_comp_iff'
       (U := ⟨Ψ.target, Ψ.open_target⟩) _).mp
-      (Ψ.contMDiffOn_toFun.comp_contMDiff contMDiff_subtype_val fun z => z.2)
+      (Ψ.contMDiffOn_toFun.comp_contMDiff contMDiff_subtypeVal fun z => z.2)
   contMDiff_invFun :=
     (AnalyticSpace.KLocallyRingedSpace.contMDiff_subtypeVal_comp_iff'
       (U := ⟨Ψ.source, Ψ.open_source⟩) _).mp
-      (Ψ.contMDiffOn_invFun.comp_contMDiff contMDiff_subtype_val fun w => w.2)
+      (Ψ.contMDiffOn_invFun.comp_contMDiff contMDiff_subtypeVal fun w => w.2)
 
 theorem partialDiffeomorphToDiffeomorph_apply_coe (Ψ : PartialDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) M N ω)
     (z : M.restrict ⟨Ψ.source, Ψ.open_source⟩) :
@@ -138,7 +138,7 @@ theorem contDiff_modelPadExt : ContDiff 𝕜 ω (modelPadExt (𝕜 := 𝕜) σ) 
 
 theorem contDiffOn_modelPadExt_apply (i : Fin n') (O : Opens (Fin n → 𝕜)) :
     ContDiffOn 𝕜 ω (fun v : Fin n → 𝕜 => modelPadExt σ v i) (O : Set (Fin n → 𝕜)) :=
-  ((contDiff_apply 𝕜 𝕜 i).comp (contDiff_modelPadExt σ)).contDiffOn
+  ((contDiff_apply 𝕜 (fun _ => 𝕜) i).comp (contDiff_modelPadExt σ)).contDiffOn
 
 theorem pieceCoord_padExt (w : pieceAmbient.{u} 𝕜 G) :
     pieceCoord (padOpens σ G) (padExt σ G w) = modelPadExt σ (pieceCoord G w) :=
@@ -449,7 +449,7 @@ def shearModelOpens : Opens (Fin n → 𝕜) :=
 theorem contDiffOn_shearModel_modelPadExt (i : Fin (n + m)) :
     ContDiffOn 𝕜 ω (fun v => shearModel O₁ j₂ hj₂ O₂ j₁ hj₁ (modelPadExt (Fin.castAddEmb m) v) i)
       (shearModelOpens O₁ j₂ hj₂ O₂ j₁ hj₁) :=
-  (contDiff_apply 𝕜 𝕜 i).comp_contDiffOn
+  (contDiff_apply 𝕜 (fun _ => 𝕜) i).comp_contDiffOn
     ((contMDiffOn_iff_contDiffOn.mp (shearModel O₁ j₂ hj₂ O₂ j₁ hj₁).contMDiffOn_toFun).comp
       (contDiff_modelPadExt _).contDiffOn fun _ hv => hv)
 
@@ -561,7 +561,7 @@ theorem padStalkMap_eq_comp_germMapOn_shear (y : X.restrictSet V) (hy₁ : E₁.
         simp only [modelPadExt, extend_natAddEmb, Fin.append_left, Pi.zero_apply]]
       rw [map_zero]
       have hk : ContDiffOn 𝕜 ω (fun v : Fin n → 𝕜 => v k) O₁₂ :=
-        (contDiff_apply 𝕜 𝕜 k).contDiffOn
+        (contDiff_apply 𝕜 (fun _ => 𝕜) k).contDiffOn
       have hjj : ContDiffOn 𝕜 ω (fun v : Fin n → 𝕜 => j₁ (j₂ v) k) O₁₂ :=
         (contDiffOn_pi.mp hj₁ k).comp (hj₂.mono Set.inter_subset_left) fun _ hv => hv.2
       rw [modelGerm_congr (contDiffOn_shearModel_modelPadExt O₁ j₂ hj₂ O₂ j₁ hj₁ _) (hk.sub hjj)
@@ -760,7 +760,7 @@ theorem pullback_padIdeal_inclusion_eq_of_shear
       (Ψₐ ∘ (Subtype.val : ((pieceAmbient.{u} 𝕜 (padOpens (Fin.castAddEmb m) E₁.G)).restrict
         ⟨Ψₐ.source, Ψₐ.open_source⟩) → pieceAmbient.{u} 𝕜 (padOpens (Fin.castAddEmb m) E₁.G)))
       ⊤ :=
-    (Ψₐ.contMDiffOn_toFun.comp_contMDiff contMDiff_subtype_val fun z => z.2).contMDiffOn
+    (Ψₐ.contMDiffOn_toFun.comp_contMDiff contMDiff_subtypeVal fun z => z.2).contMDiffOn
   have hcomp : (germMap g.toContMDiffMap g.toContMDiffMap.contMDiff z').comp
       (germMap (AnalyticManifold.inclusion _ ⟨Ψₐ.target, Ψₐ.open_target⟩)
         (AnalyticManifold.inclusion _ ⟨Ψₐ.target, Ψₐ.open_target⟩).contMDiff
@@ -780,7 +780,7 @@ theorem pullback_padIdeal_inclusion_eq_of_shear
         g.toContMDiffMap.contMDiff).contMDiffOn (Opens.mem_top z') rfl s).trans ?_
     refine (germMapOn_congr _ hΨ' (Opens.mem_top z') rfl (hg z').symm (fun w _ => hg w) s).trans ?_
     exact (germMapOn_germMapOn Ψₐ.contMDiffOn_toFun
-      (contMDiff_subtype_val (U := (⟨Ψₐ.source, Ψₐ.open_source⟩ :
+      (contMDiff_subtypeVal (U := (⟨Ψₐ.source, Ψₐ.open_source⟩ :
         Opens (pieceAmbient.{u} 𝕜 (padOpens (Fin.castAddEmb m) E₁.G))))).contMDiffOn
       (Opens.mem_top z') rfl z'.2 (hg z').symm hΨ' (Opens.mem_top z') (hg z').symm s).symm
   rw [hcomp]

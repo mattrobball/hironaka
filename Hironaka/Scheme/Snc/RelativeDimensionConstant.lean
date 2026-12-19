@@ -52,14 +52,14 @@ body of `Scheme.ringKrullDim_stalk_add_trdeg_residueField_of_smoothOfRelativeDim
 chart given). -/
 theorem ringKrullDim_stalk_add_trdeg_of_isStandardSmoothOfRelativeDimension [PerfectField k]
     (f : X ⟶ Spec (.of k)) (m : ℕ) {V : X.Opens} (hV : IsAffineOpen V) {x : X} (hxV : x ∈ V)
-    (hstd : letI := f.sectionsAlgebra V
+    (hstd : letI := f.hironaka_sectionsAlgebra V
       Algebra.IsStandardSmoothOfRelativeDimension m k Γ(X, V)) :
     letI := f.stalkAlgebra x
     ringKrullDim (X.presheaf.stalk x) +
       ((Cardinal.toENat (Algebra.trdeg k (ResidueField (X.presheaf.stalk x))) : ℕ∞) :
         WithBot ℕ∞) = m := by
   let := f.stalkAlgebra x
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   let := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
   have := hV.isLocalization_stalk ⟨x, hxV⟩
   have := f.isScalarTower_sectionsAlgebra_stalk V hxV
@@ -84,10 +84,10 @@ standard smooth of SOME relative dimension over `k`. -/
 theorem exists_affineOpen_isStandardSmoothOfRelativeDimension' (f : X ⟶ Spec (.of k)) [Smooth f]
     (x : X) :
     ∃ (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V) (m : ℕ),
-      letI := f.sectionsAlgebra V
+      letI := f.hironaka_sectionsAlgebra V
       Algebra.IsStandardSmoothOfRelativeDimension m k Γ(X, V) := by
   obtain ⟨V, hV, hxV, hstd⟩ := exists_affineOpen_isStandardSmooth f x
-  let := f.sectionsAlgebra V
+  let := f.hironaka_sectionsAlgebra V
   obtain ⟨ι, σ, _, _, ⟨P⟩⟩ := hstd.out
   exact ⟨V, hV, hxV, P.dimension, P.isStandardSmoothOfRelativeDimension rfl⟩
 

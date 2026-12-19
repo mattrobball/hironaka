@@ -185,7 +185,7 @@ def ofManifoldSheafHom (f : M → N) (hf : ContMDiff 𝓘(K, E) 𝓘(K, E') ω f
   app U := CommRingCat.ofHom
     { toFun := fun g => ⟨g ∘ Set.restrictPreimage _ f, by
         apply ContMDiff.comp (I' := 𝓘(K, E')) g.2
-        exact (contMDiff_subtypeVal_comp_iff' _).mp (hf.comp contMDiff_subtype_val)⟩
+        exact (contMDiff_subtypeVal_comp_iff' _).mp (hf.comp contMDiff_subtypeVal)⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl

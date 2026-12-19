@@ -66,7 +66,8 @@ theorem aeval_eq_of_coeff_eq {J : Ideal B} {a : σ → B} (ha : ∀ i, a i ∈ J
   refine aeval_mem_pow_of_degree_le ha fun α hα => ?_
   by_contra hlt
   push Not at hlt
-  exact (MvPolynomial.mem_support_iff.mp hα) (by rw [MvPolynomial.coeff_sub, h α hlt, sub_self])
+  exact (MvPolynomial.mem_support_iff.mp hα) (by
+    rw [AddMonoidAlgebra.coeff_sub_apply, h α hlt, sub_self])
 
 theorem eq_of_pow_zero {S : Type*} [CommRing S] (I : Ideal S) (a b : S ⧸ I ^ 0) : a = b := by
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a

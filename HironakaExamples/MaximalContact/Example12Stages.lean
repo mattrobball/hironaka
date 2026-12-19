@@ -88,6 +88,7 @@ theorem transform_example12_z :
       Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons]
     ring
 
+set_option maxRecDepth 4000 in
 /-- `I₁ = (f₁)` has order exactly `3` at the origin. -/
 theorem ord_zero_example12_z :
     Ideal.span {f1} ≤ Ideal.span {x, y, z} ^ 3 ∧ ¬ Ideal.span {f1} ≤ Ideal.span {x, y, z} ^ 4 := by

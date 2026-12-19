@@ -297,7 +297,7 @@ theorem not_restrictedCenterHasPointOver_of_mem_smoothLocus [IsIntegral X] (hE :
         rw [hw]
         exact (morphismRestrict_base_coe emb U₁ ⟨z, hz⟩).symm
     rw [h2]
-    exact h1.preimage continuous_subtype_val
+    exact h1.preimage continuous_subtypeVal
   obtain ⟨W, q, ψ₁, ψ₁', hW, hψ₁, hψ₁', hq, hq', hIψ, hover⟩ :=
     exists_etale_pair_of_isClosedImmersion (U₁.ι ≫ (TA.X.left ↘ Spec (CommRingCat.of k)))
       n d (emb ∣_ U₁) (x := ⟨x₀, hx₀V⟩) (x' := ⟨p, hpV⟩) (hcl x₀ hx₀V hx₀c) (hcl p hpV hpc)

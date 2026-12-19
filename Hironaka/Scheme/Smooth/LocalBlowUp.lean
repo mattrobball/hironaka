@@ -19,6 +19,7 @@ import Hironaka.Scheme.IdealSheaf.StalkIdeal
 import Hironaka.Scheme.Smooth.BlowUpSmoothChart
 import Hironaka.Scheme.Smooth.ChartRing
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # The local blow-up as a base change
@@ -81,7 +82,7 @@ theorem comap_fromSpecStalk_eq_specIdealSheaf (Z : X.IdealSheafData) (x : X) :
     have hy : X.fromSpecStalk x y ∈ Set.range (X.fromSpecStalk x) := ⟨y, rfl⟩
     rw [Scheme.range_fromSpecStalk] at hy
     exact hy.mem_open U.2 hxU
-  rw [Z.ideal_comap_of_le (X.fromSpecStalk x) ⟨U, hU⟩ ⟨⊤, isAffineOpen_top _⟩ e,
+  rw [Z.hironaka_ideal_comap_of_le (X.fromSpecStalk x) ⟨U, hU⟩ ⟨⊤, isAffineOpen_top _⟩ e,
     specIdealSheaf_ideal_top, Scheme.IdealSheafData.stalkIdeal_eq_map_germ Z ⟨U, hU⟩ hxU,
     Ideal.map_map]
   congr 1

@@ -62,12 +62,12 @@ theorem birationalTransform_restrict (hY : IsClosedSubmanifold ψ Y c) (h : IsBl
     (I : IdealSheaf (structureSheaf 𝕜 E M))
     {m : ℕ} (hm : ∀ a ∈ Y, (m : ℕ∞) ≤ IdealSheaf.ordAlongIdeal hY.idealSheaf I a) :
     (MarkedIdealSheaf.birationalTransform hY' h'
-        ⟨IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) I,
+        ⟨IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) I,
           m⟩).I =
-      IdealSheaf.pullback (Subtype.val : U' → M') (contMDiff_subtype_val (I := 𝓘(𝕜, E)))
+      IdealSheaf.pullback (Subtype.val : U' → M') (contMDiff_subtypeVal (I := 𝓘(𝕜, E)))
         (MarkedIdealSheaf.birationalTransform hY h ⟨I, m⟩).I := by
   have hm' : ∀ a ∈ (Subtype.val : U → M) ⁻¹' Y, (m : ℕ∞) ≤ IdealSheaf.ordAlongIdeal hY'.idealSheaf
-      (IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E))) I) a := by
+      (IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) I) a := by
     intro a ha
     rw [hY.idealSheaf_preimage_val U hY', IdealSheaf.le_ordAlongIdeal_iff,
       IdealSheaf.stalkIdeal_pullback, IdealSheaf.stalkIdeal_pullback, ← Ideal.map_pow]
@@ -76,15 +76,15 @@ theorem birationalTransform_restrict (hY : IsClosedSubmanifold ψ Y c) (h : IsBl
   intro p
   have hbt := isDivExceptional_birationalTransform hY h ⟨I, m⟩ hm (p : M')
   dsimp only at hbt ⊢
-  have e1 : (IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtype_val (I := 𝓘(𝕜, E)))
+  have e1 : (IdealSheaf.pullback (Subtype.val : U → M) (contMDiff_subtypeVal (I := 𝓘(𝕜, E)))
       I).pullback π' h'.contMDiff =
       (I.pullback π h.contMDiff).pullback (Subtype.val : U' → M')
-        (contMDiff_subtype_val (I := 𝓘(𝕜, E))) := by
+        (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) := by
     rw [IdealSheaf.pullback_pullback, IdealSheaf.pullback_pullback]
     exact IdealSheaf.pullback_congr I _ _ (funext hπ')
   have e2 : hY'.idealSheaf.pullback π' h'.contMDiff =
       (hY.idealSheaf.pullback π h.contMDiff).pullback (Subtype.val : U' → M')
-        (contMDiff_subtype_val (I := 𝓘(𝕜, E))) := by
+        (contMDiff_subtypeVal (I := 𝓘(𝕜, E))) := by
     rw [hY.idealSheaf_preimage_val U hY', IdealSheaf.pullback_pullback,
       IdealSheaf.pullback_pullback]
     exact IdealSheaf.pullback_congr _ _ _ (funext hπ')

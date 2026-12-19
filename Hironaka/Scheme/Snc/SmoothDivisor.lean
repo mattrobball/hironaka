@@ -11,6 +11,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 import Hironaka.Algebra.Local.Regular
 import Hironaka.Algebra.Local.RegularSystem
 import Hironaka.Scheme.Smooth.AdaptedCoordinates
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 
 /-!
 # Smooth divisors

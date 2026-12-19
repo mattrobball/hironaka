@@ -107,20 +107,20 @@ theorem germMap_stdBlowUpMapRestrict_bijective (V : Opens (Kn.{u} 𝕜 n))
   have hsq : ∀ s : (structureSheaf 𝕜 (Kn.{u} 𝕜 n) (Kn.{u} 𝕜 n)).presheaf.stalk
         (stdBlowUpMap 𝕜 σ i x),
       germMap (stdBlowUpMapRestrict 𝕜 σ i V) (contMDiff_stdBlowUpMapRestrict σ i V) x
-        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtype_val
+        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtypeVal
           (stdBlowUpMapRestrict 𝕜 σ i V x) s) =
-      germMap (Subtype.val : stdPreimage 𝕜 σ i V → Kn.{u} 𝕜 n) contMDiff_subtype_val x
+      germMap (Subtype.val : stdPreimage 𝕜 σ i V → Kn.{u} 𝕜 n) contMDiff_subtypeVal x
         (germMap (stdBlowUpMap 𝕜 σ i) (contMDiff_stdBlowUpMap σ i) x s) := fun s =>
-    (germMap_germMap contMDiff_subtype_val (contMDiff_stdBlowUpMapRestrict σ i V) x s).trans
-      (germMap_germMap (contMDiff_stdBlowUpMap σ i) contMDiff_subtype_val x s).symm
+    (germMap_germMap contMDiff_subtypeVal (contMDiff_stdBlowUpMapRestrict σ i V) x s).trans
+      (germMap_germMap (contMDiff_stdBlowUpMap σ i) contMDiff_subtypeVal x s).symm
   have hcomp : Function.Bijective
       ((germMap (stdBlowUpMapRestrict 𝕜 σ i V) (contMDiff_stdBlowUpMapRestrict σ i V) x) ∘
-        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtype_val
+        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtypeVal
           (stdBlowUpMapRestrict 𝕜 σ i V x))) := by
     rw [show ((germMap (stdBlowUpMapRestrict 𝕜 σ i V) (contMDiff_stdBlowUpMapRestrict σ i V) x) ∘
-        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtype_val
+        (germMap (Subtype.val : V → Kn.{u} 𝕜 n) contMDiff_subtypeVal
           (stdBlowUpMapRestrict 𝕜 σ i V x))) =
-        (germMap (Subtype.val : stdPreimage 𝕜 σ i V → Kn.{u} 𝕜 n) contMDiff_subtype_val x) ∘
+        (germMap (Subtype.val : stdPreimage 𝕜 σ i V → Kn.{u} 𝕜 n) contMDiff_subtypeVal x) ∘
           (germMap (stdBlowUpMap 𝕜 σ i) (contMDiff_stdBlowUpMap σ i) x) from funext hsq]
     exact (germMap_val_bijective _ x).comp (germMap_stdBlowUpMap_bijective σ i hx)
   exact (Function.Bijective.of_comp_iff _ (germMap_val_bijective V _)).mp hcomp
@@ -129,7 +129,7 @@ theorem germMap_stdBlowUpMapRestrict_bijective (V : Opens (Kn.{u} 𝕜 n))
 abbrev stdExceptionalRestrict (V : Opens (Kn.{u} 𝕜 n)) :
     IdealSheaf (structureSheaf 𝕜 (Kn.{u} 𝕜 n) (stdPreimage 𝕜 σ i V)) :=
   (stdExceptional 𝕜 σ i).pullback (Subtype.val : stdPreimage 𝕜 σ i V → Kn.{u} 𝕜 n)
-    contMDiff_subtype_val
+    contMDiff_subtypeVal
 
 /-- The cosupport of the restricted exceptional ideal sheaf is the
 hyperplane `{x_{σ i} = 0}`. -/

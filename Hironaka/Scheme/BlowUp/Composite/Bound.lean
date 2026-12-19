@@ -9,6 +9,7 @@ public import Hironaka.Scheme.BlowUp.Composite.Transition
 public import Hironaka.Scheme.BlowUp.Composite
 import Hironaka.Scheme.BlowUp.Composite.Descend
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.Order
 
 /-!
 # The exponent of Hironaka's `J(m)` on a chart

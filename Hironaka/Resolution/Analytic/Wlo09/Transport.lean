@@ -241,6 +241,54 @@ end Chain
 
 variable {𝕜 : Type} [RCLike 𝕜] {n : ℕ} (bo : ∀ d : ℕ, BOanFam.{u} 𝕜 n d)
 
+/-- The restriction of a pulled-back triple to an open is the pull-back of the restricted triple
+along the restricted map. -/
+private theorem pullback_inclusion_eq_pullback_restrictMap
+    {X Y : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} {g : AnalyticMap Y X}
+    (hg : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω g)
+    {cur : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) X}
+    {curY : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) Y}
+    (hpb : curY.IsPullbackOf cur g) (ΩY : Opens Y) (Ω : Opens X) (hgO : ⇑g '' (ΩY : Set Y) ⊆ Ω) :
+    curY.pullback (Y.inclusion ΩY) (isLocalDiffeomorph_inclusion Y ΩY) =
+      (cur.pullback (X.inclusion Ω) (isLocalDiffeomorph_inclusion X Ω)).pullback
+        (AnalyticMap.restrictMap g ΩY Ω hgO)
+        (AnalyticMap.isLocalDiffeomorph_restrictMap hg ΩY Ω hgO) := by
+  have h1 : (curY.pullback (Y.inclusion ΩY) (isLocalDiffeomorph_inclusion Y ΩY)).IsPullbackOf cur
+      (g.comp (Y.inclusion ΩY)) :=
+    hpb.comp (AnalyticTriple.isPullbackOf_pullback curY _ _)
+  have h2 : ((cur.pullback (X.inclusion Ω) (isLocalDiffeomorph_inclusion X Ω)).pullback
+      (AnalyticMap.restrictMap g ΩY Ω hgO)
+      (AnalyticMap.isLocalDiffeomorph_restrictMap hg ΩY Ω hgO)).IsPullbackOf cur
+      ((X.inclusion Ω).comp (AnalyticMap.restrictMap g ΩY Ω hgO)) :=
+    (AnalyticTriple.isPullbackOf_pullback cur _ _).comp
+      (AnalyticTriple.isPullbackOf_pullback _ _ _)
+  have hmaps :
+      g.comp (Y.inclusion ΩY) = (X.inclusion Ω).comp (AnalyticMap.restrictMap g ΩY Ω hgO) :=
+    ContMDiffMap.ext fun _ => rfl
+  rw [hmaps] at h1
+  exact h1.eq h2
+
+/-- Two triples with the same ideal, whose boundaries differ by empty members along an order
+embedding, give the same rounds. -/
+private theorem resolveFrom_eq_of_I_eq_of_orderEmbedding (d : ℕ)
+    {X : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)}
+    (A B : AnalyticTriple (ContinuousLinearEquiv.refl 𝕜 (Fin n → 𝕜)) X) (hI : A.I = B.I)
+    (eF : B.F.ι ↪o A.F.ι) (hhypF : ∀ i, A.F.hyp (eF i) = B.F.hyp i)
+    (hemptyF : ∀ b, b ∉ Set.range eF → A.F.hyp b = ∅)
+    (hordA : ∀ x, A.I.ord x ≤ (d : ℕ∞)) (hfinA : Finite {j // A.F.hyp j ≠ ∅})
+    (hordB : ∀ x, B.I.ord x ≤ (d : ℕ∞)) (hfinB : Finite {j // B.F.hyp j ≠ ∅})
+    (Ω : ℕ → Opens X) (hΩ : ∀ k, k < d → IsCompact (closure (Ω k : Set X)))
+    (hΩsub : ∀ k, k + 1 < d → closure (Ω k : Set X) ⊆ Ω (k + 1))
+    {N : AnalyticManifold.{u} 𝕜 (Fin n → 𝕜)} (ι : AnalyticMap N X)
+    (hι : IsLocalDiffeomorph 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) ω ι) (hrange : Set.range ι ⊆ Ω 0) :
+    resolveFrom bo d B hordB hfinB Ω hΩ hΩsub ι hι hrange =
+      resolveFrom bo d A hordA hfinA Ω hΩ hΩsub ι hι hrange :=
+  ((resolveFrom_indiff bo d A B.F B.isSnc eF hhypF hemptyF hordA hfinA hfinB Ω hΩ hΩsub ι hι
+      hrange).trans
+    (resolveFrom_congr_triple bo d (AnalyticTriple.ext'
+      (T₁ := ⟨A.I, A.isNonzeroEverywhere, B.F, B.isSnc⟩) (T₂ := B) hI rfl) hordA hfinB hordB hfinB
+      Ω hΩ hΩsub ι hι hrange)).symm
+
 /-- **Transport of the rounds along a local analytic isomorphism** ([Kol07, 34.1];
 [Wlo09, Theorem 2.0.3 (4)]). The rounds on `(Y, curY)` along a chain `ΩY`, read through `ιY`, and
 the rounds on `(X, cur)` along `Ω`, read through `ι`, agree up to empty blow-ups when `curY` is
@@ -297,16 +345,8 @@ theorem eraseEmpty_resolveFrom_congr (d : ℕ) {X Y : AnalyticManifold.{u} 𝕜 
     have hLYne : LY.NoEmptyCenters :=
       ((bo (d + 1)).functor.fam curY hclsY).noEmptyCenters (ΩY d) hOY
     -- the restricted `Y`-triple is the pull-back of the restricted `X`-triple along `gd`
-    have hYO : curYO = curXO.pullback gd hgd := by
-      have h1 : curYO.IsPullbackOf cur (g.comp (Y.inclusion (ΩY d))) :=
-        hpb.comp (AnalyticTriple.isPullbackOf_pullback curY _ _)
-      have h2 : (curXO.pullback gd hgd).IsPullbackOf cur ((X.inclusion (Ω d)).comp gd) :=
-        (AnalyticTriple.isPullbackOf_pullback cur _ _).comp
-          (AnalyticTriple.isPullbackOf_pullback curXO _ _)
-      have hmaps : g.comp (Y.inclusion (ΩY d)) = (X.inclusion (Ω d)).comp gd :=
-        ContMDiffMap.ext fun _ => rfl
-      rw [hmaps] at h1
-      exact h1.eq h2
+    have hYO : curYO = curXO.pullback gd hgd :=
+      pullback_inclusion_eq_pullback_restrictMap hg hpb (ΩY d) (Ω d) hgOY
     have hIYO : curYO.I = curXO.I.pullback gd gd.contMDiff :=
         congrArg AnalyticTriple.I hYO
     have hFYO : curYO.F = curXO.F.comap ⇑gd := congrArg AnalyticTriple.F hYO
@@ -450,37 +490,14 @@ theorem eraseEmpty_resolveFrom_congr (d : ℕ) {X Y : AnalyticManifold.{u} 𝕜 
       (LY.pullbackLiftLast (AnalyticMap.corestrict ιY (ΩY d) hrY) hιY')
       (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
       (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY) e' he' hcomm'
-    have hRY : resolveFrom bo d (curYO.induced (d + 1) LY hgeY)
-        (derivedTriple_ord_le bo curY hclsY (ΩY d) hOY)
-        (derivedTriple_finite bo curY hclsY (ΩY d) hOY) (liftChain LY ΩY)
-        (liftChain_isCompact LY hΩY hΩYsub rfl) (liftChain_closure_subset LY hΩYsub)
-        (LY.pullbackLiftLast (AnalyticMap.corestrict ιY (ΩY d) hrY) hιY')
-        (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
-        (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY) =
-        resolveFrom bo d ((curXO.induced (d + 1) LX hgeX).pullback g' hg') hordTf hfinTf
-        (liftChain LY ΩY) (liftChain_isCompact LY hΩY hΩYsub rfl)
-        (liftChain_closure_subset LY hΩYsub)
-        (LY.pullbackLiftLast (AnalyticMap.corestrict ιY (ΩY d) hrY) hιY')
-        (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
-        (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY) :=
-      ((resolveFrom_indiff bo d ((curXO.induced (d + 1) LX hgeX).pullback g' hg')
-        (curYO.induced (d + 1) LY hgeY).F
-        (curYO.induced (d + 1) LY hgeY).isSnc eF hhypF hemptyF hordTf hfinTf
-        (derivedTriple_finite bo curY hclsY (ΩY d) hOY) (liftChain LY ΩY)
-        (liftChain_isCompact LY hΩY hΩYsub rfl) (liftChain_closure_subset LY hΩYsub) _
-        (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
-        (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY)).trans
-        (resolveFrom_congr_triple bo d (AnalyticTriple.ext'
-          (T₁ := ⟨((curXO.induced (d + 1) LX hgeX).pullback g' hg').I,
-            ((curXO.induced (d + 1) LX hgeX).pullback g' hg').isNonzeroEverywhere,
-            (curYO.induced (d + 1) LY hgeY).F, (curYO.induced (d + 1) LY hgeY).isSnc⟩)
-          (T₂ := curYO.induced (d + 1) LY hgeY) hI rfl) hordTf
-          (derivedTriple_finite bo curY hclsY (ΩY d) hOY)
-          (derivedTriple_ord_le bo curY hclsY (ΩY d) hOY)
-          (derivedTriple_finite bo curY hclsY (ΩY d) hOY) (liftChain LY ΩY)
-          (liftChain_isCompact LY hΩY hΩYsub rfl) (liftChain_closure_subset LY hΩYsub) _
-          (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
-          (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY))).symm
+    have hRY := resolveFrom_eq_of_I_eq_of_orderEmbedding bo d
+      ((curXO.induced (d + 1) LX hgeX).pullback g' hg') (curYO.induced (d + 1) LY hgeY) hI eF
+      hhypF hemptyF hordTf hfinTf (derivedTriple_ord_le bo curY hclsY (ΩY d) hOY)
+      (derivedTriple_finite bo curY hclsY (ΩY d) hOY) (liftChain LY ΩY)
+      (liftChain_isCompact LY hΩY hΩYsub rfl) (liftChain_closure_subset LY hΩYsub)
+      (LY.pullbackLiftLast (AnalyticMap.corestrict ιY (ΩY d) hrY) hιY')
+      (BlowUpSequence.isLocalDiffeomorph_pullbackLiftLast _ _ _)
+      (range_pullbackLiftLast_subset_liftOpens LY ιY hιY (ΩY 0) hrangeY hrY)
     /- ### Assembly -/
     rw [resolveFrom, resolveFrom, BlowUpSequence.pullback_concat]
     refine BlowUpSequence.eraseEmpty_concat_congr _ _ hA _ _ ?_

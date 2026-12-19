@@ -47,8 +47,8 @@ crossings divisors (`Hironaka.Resolution.Algebraic.Snc.SncInvertible`).
 
 ## The arguments
 
-*Multiplicativity* of the inverse image ideal sheaf (`comap_mul`, `comap_pow`) is proved in
-`Hironaka.Scheme.BlowUp.Transform.StrictTransform`.
+*Multiplicativity* of the inverse image ideal sheaf (`hironaka_comap_mul`, `hironaka_comap_pow`) is
+proved in `Hironaka.Scheme.BlowUp.Transform.StrictTransform`.
 
 *Pullback of an invertible ideal sheaf along a chart-covered morphism.*  Let `y ∈ B` and
 `x = π y`.  Invertibility of `K` gives an affine `U ∋ x` with `K.ideal U = (k)`, `k` a
@@ -286,13 +286,13 @@ section Universal
 
 variable {X X' X'' : Scheme.{u}} (I J : X.IdealSheafData) (b : X' ⟶ X) (b' : X'' ⟶ X')
 
-/-- Admissibility of the composite [Sta, Tag 080A] (the ideal of `E'' = E' + (b')⁻¹E` is
-`(b ∘ b')⁻¹𝓘 (b ∘ b')⁻¹𝓙 𝓞_{X''}`): if `I` pulls back along `b' ≫ b` to an invertible ideal sheaf
-and `J.comap b` pulls back along `b'` to an invertible ideal sheaf (the exceptional
-ideal of `b'`), then `b' ≫ b` is admissible for `I * J` (`comap_mul`, `IsInvertible.mul`). -/
+/-- Admissibility of the composite [Sta, Tag 080A] (the ideal of `E'' = E' + (b')⁻¹E` is `(b ∘
+  b')⁻¹𝓘 (b ∘ b')⁻¹𝓙 𝓞_{X''}`): if `I` pulls back along `b' ≫ b` to an invertible ideal sheaf and
+  `J.comap b` pulls back along `b'` to an invertible ideal sheaf (the exceptional ideal of `b'`),
+  then `b' ≫ b` is admissible for `I * J` (`hironaka_comap_mul`, `IsInvertible.mul`). -/
 theorem isInvertible_comap_mul_comp (hI : (I.comap (b' ≫ b)).IsInvertible)
     (hJ : ((J.comap b).comap b').IsInvertible) : ((I * J).comap (b' ≫ b)).IsInvertible := by
-  rw [Scheme.IdealSheafData.comap_mul]
+  rw [Scheme.IdealSheafData.hironaka_comap_mul]
   exact hI.mul (by rw [Scheme.IdealSheafData.comap_comp]; exact hJ)
 
 /-- Universality of the composite [Sta, Tag 080A]; [Hau14, Definition 4.4] (clause (ii)): if `b`
@@ -308,7 +308,7 @@ theorem existsUnique_lift_comp
       ∃! g : Y ⟶ X'', g ≫ b' = f)
     {Y : Scheme.{u}} (f : Y ⟶ X) (hf : ((I * J).comap f).IsInvertible) :
     ∃! g : Y ⟶ X'', g ≫ (b' ≫ b) = f := by
-  rw [Scheme.IdealSheafData.comap_mul] at hf
+  rw [Scheme.IdealSheafData.hironaka_comap_mul] at hf
   obtain ⟨hfI, hfJ⟩ := Scheme.IdealSheafData.IsInvertible.of_mul hf
   obtain ⟨g₁, hg₁, hg₁u⟩ := hub f hfI
   have hg₁J : ((J.comap b).comap g₁).IsInvertible :=

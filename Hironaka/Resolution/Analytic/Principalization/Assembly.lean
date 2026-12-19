@@ -85,8 +85,9 @@ theorem finite_nonempty_restrictTriple
     (hW : IsCompact (closure (W : Set M))) :
     Finite {j // (restrictTriple T W).F.hyp j ≠ ∅} := by
   have hfin := T.isSnc.finite_of_isCompact hW
-  refine Set.finite_coe_iff.mpr (hfin.subset fun j hj => ?_)
-  obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hj
+  refine (Set.finite_coe_iff (s := {j | (restrictTriple T W).F.hyp j ≠ ∅})).mpr
+    (hfin.subset fun j hj => ?_)
+  obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hj
   exact ⟨x.1, hx, subset_closure x.2⟩
 
 /-- Kollár's `k`: the number of members of `E` meeting `W`. -/

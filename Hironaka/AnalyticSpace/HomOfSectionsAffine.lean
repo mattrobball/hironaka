@@ -42,7 +42,7 @@ def affineMap : W → Kn.{u} K n := fun w => ⟨fun i => (a i).1 w⟩
 
 theorem contMDiff_affineMap : ContMDiff 𝓘(K, Kn.{u} K m) 𝓘(K, Kn.{u} K n) ω (affineMap W a) := by
   have h1 : ContMDiff 𝓘(K, Kn.{u} K m) 𝓘(K, Fin n → K) ω (fun w : W => fun i => (a i).1 w) :=
-    contMDiff_pi_space.mpr fun i => (a i).2
+    contMDiff_pi_module_iff.mpr fun i => (a i).2
   let e : (Fin n → K) →L[K] Kn.{u} K n :=
     (ContinuousLinearEquiv.ulift.symm : (Fin n → K) ≃L[K] Kn.{u} K n).toContinuousLinearMap
   exact e.contMDiff.comp h1
@@ -81,7 +81,7 @@ abbrev affineMapHom : ofManifold K (Kn.{u} K m) W ⟶ affine.{u} K n :=
 /-- The inclusion `W → Kᵐ` as a `K`-morphism `Sp(W) ⟶ (Kᵐ, 𝒜)`. -/
 abbrev affineIncl : ofManifold K (Kn.{u} K m) W ⟶ affine.{u} K m :=
   ofManifoldHom (K := K) (E := Kn.{u} K m) (E' := Kn.{u} K m) (Subtype.val : W → Kn.{u} K m)
-    contMDiff_subtype_val
+    contMDiff_subtypeVal
 
 theorem affineRestrictIso_hom_comp_affineIncl :
     (affineRestrictIso W).hom ≫ affineIncl W = ofRestrict (affine.{u} K m) W :=

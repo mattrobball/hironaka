@@ -35,7 +35,7 @@ theorem derivation_mem_span_range_pderiv
   rw [Submodule.mem_span_range_iff_exists_fun]
   refine ⟨fun i => δ (X i), derivation_ext fun j => ?_⟩
   rw [IsLocalRing.derivation_sum_apply]
-  simp only [Derivation.smul_apply, pderiv_X, Pi.single_apply, smul_eq_mul, mul_ite, mul_one,
+  simp only [_root_.smul_apply, pderiv_X, Pi.single_apply, smul_eq_mul, mul_ite, mul_one,
     mul_zero]
   rw [Finset.sum_ite_eq Finset.univ j fun i => δ (X i)]
   simp

@@ -34,7 +34,7 @@ of a smooth scheme are), `ψ(D(−log J)(I)) = D(ψ(I))` (`Ideal.logDerivative_m
 In coordinates with `S = (x₁)`, the logarithmic generators `x₁ ∂₁, ∂₂, …` restrict to
 `0, ∂̄₂, …`, which is `Dlog_map_quotient` of `Hironaka/Algebra/Local/LogDeriv.lean`; the proof here
 needs no coordinates. The conjugation of a derivation by an algebra isomorphism is
-`Derivation.conjAlgEquiv` of `Hironaka/Algebra/Derivative/Equiv.lean`.
+`Derivation.conjAlgEquiv` from TauCeti.
 
 Used for the logarithmic derivative ideal sheaf
 (`Hironaka/Scheme/IdealSheaf/Derivative/LogarithmicSheaf.lean`) and for Corollary 89

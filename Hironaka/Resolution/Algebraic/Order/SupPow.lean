@@ -53,14 +53,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
-/-- The stalk of a sum of ideal sheaves is the sum of the stalks: an identity of stalks on any
-scheme, with no smoothness and no structure morphism. -/
-theorem stalkIdeal_sup (I J : X.IdealSheafData) (x : X) :
-    (I ⊔ J).stalkIdeal x = I.stalkIdeal x ⊔ J.stalkIdeal x := by
-  obtain ⟨U, hx⟩ := exists_affineOpens_mem x
-  rw [stalkIdeal_eq_map_germ _ U hx, stalkIdeal_eq_map_germ I U hx, stalkIdeal_eq_map_germ J U hx,
-    ideal_sup, Pi.sup_apply, Ideal.map_sup]
-
 /-- [Kol07, Definition 59 (4)]: the order of a sum is the minimum of the orders. `ord` is the
 order in the local ring `𝒪_{X,x}`, and in any local ring the order of a sum of ideals is the
 minimum (`IsLocalRing.ord_sup`); no smoothness enters — it is the power `ord_pow` that needs the

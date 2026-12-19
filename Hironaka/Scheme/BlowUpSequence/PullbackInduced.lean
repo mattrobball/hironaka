@@ -97,8 +97,8 @@ theorem markedTransform_comap_blowUpMap_of_pow_dvd (h : Y ⟶ X) (D I : X.IdealS
         h D) := by
   symm
   apply eq_markedTransform_of_pow_mul_eq
-  rw [exceptionalDivisor_comap, ← Scheme.IdealSheafData.comap_pow,
-    ← Scheme.IdealSheafData.comap_mul, pow_mul_markedTransform D I m hd,
+  rw [exceptionalDivisor_comap, ← Scheme.IdealSheafData.hironaka_comap_pow,
+    ← Scheme.IdealSheafData.hironaka_comap_mul, pow_mul_markedTransform D I m hd,
     ← Scheme.IdealSheafData.comap_comp, blowUpMap_π,
     Scheme.IdealSheafData.comap_comp]
 
@@ -222,7 +222,7 @@ theorem saturate_comap_of_flat (h : Y ⟶ X) [Flat h] (J : X.IdealSheafData) {K 
   rw [Scheme.IdealSheafData.comap_iSup]
   refine iSup_congr fun i => ?_
   rw [colon_comap_of_flat h J (Scheme.IdealSheafData.isInvertible_pow hK i),
-    Scheme.IdealSheafData.comap_pow]
+    Scheme.IdealSheafData.hironaka_comap_pow]
 
 /-- The strict transform of a closed subscheme commutes with flat base change along the morphism
 of blow-ups over `h` ("`E'_{i+1} = φ_{i+1}^{-1}(E_{i+1})`", [Wlo05, Proposition 2.4.2, proof];

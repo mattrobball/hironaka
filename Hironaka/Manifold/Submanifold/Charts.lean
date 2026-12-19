@@ -116,7 +116,7 @@ theorem isClosedSubmanifold_zero_iff' [IsManifold 𝓘(𝕜, E) ω M] :
 /-- A closed submanifold of `M` is a closed submanifold of every open subset. -/
 theorem IsClosedSubmanifold.isClosedSubmanifoldOn' (hY : IsClosedSubmanifold ψ Y c) {U : Set M}
     (hU : IsOpen U) : IsClosedSubmanifoldOn ψ U Y c := by
-  refine ⟨hY.isClosed.preimage continuous_subtype_val, fun a ⟨haY, haU⟩ => ?_⟩
+  refine ⟨hY.isClosed.preimage continuous_subtypeVal, fun a ⟨haY, haU⟩ => ?_⟩
   obtain ⟨φ, σ, haφ, h⟩ := hY.exists_adaptedChart a haY
   refine ⟨φ.restrOpen U hU, σ, ?_, ?_, h.restrOpen' U hU⟩
   · rw [OpenPartialHomeomorph.restrOpen_source]
@@ -143,7 +143,7 @@ theorem IsAdaptedChart.isClosedSubmanifoldOn' (h : IsAdaptedChart ψ Y φ σ) :
     exact h.2 x x.2
   rw [h1]
   refine (isClosed_zeroSet_coords σ).preimage ?_
-  exact ψ.continuous.comp (φ.continuousOn.comp_continuous continuous_subtype_val fun x => x.2)
+  exact ψ.continuous.comp (φ.continuousOn.comp_continuous continuous_subtypeVal fun x => x.2)
 
 /-- A set that is a closed submanifold of every member of an open cover is a closed submanifold of
 `M` [BM97, §3]. -/

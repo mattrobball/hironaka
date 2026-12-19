@@ -79,7 +79,7 @@ theorem formallySmooth_stalk (x : X) :
     letI := f.stalkAlgebra x
     Algebra.FormallySmooth k (X.presheaf.stalk x) := by
   obtain ⟨U, hU, hxU, hstd⟩ := f.exists_affineOpen_isStandardSmoothOfRelativeDimension n x
-  let _ := f.sectionsAlgebra U
+  let _ := f.hironaka_sectionsAlgebra U
   let _ := f.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := f.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -201,7 +201,7 @@ theorem exists_regularCoords_stalk_of_span_eq [CharZero k] (x : X) (m : ℕ)
         hder i w]
       split_ifs <;> simp
     have := Derivation.congr_fun h0 r
-    rw [Derivation.commutator_apply, Derivation.zero_apply, sub_eq_zero] at this
+    rw [Derivation.commutator_apply, _root_.zero_apply, sub_eq_zero] at this
     exact this
   -- every derivation is a combination of the dual basis (`derivation_mem_span_range_dualBasis`)
   have hspan' : ∀ (δ : Derivation k (X.presheaf.stalk x) (X.presheaf.stalk x))

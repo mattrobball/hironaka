@@ -60,7 +60,7 @@ theorem mem_maximalIdeal_mvPowerSeries_iff {f : MvPowerSeries (Fin n) K} :
 /-- `Xᵢ ∈ 𝔪`. -/
 theorem X_mem_maximalIdeal_mvPowerSeries (i : Fin n) :
     (X i : MvPowerSeries (Fin n) K) ∈ maximalIdeal (MvPowerSeries (Fin n) K) := by
-  rw [maximalIdeal_eq_span_range_X (Fin n) K]
+  rw [maximalIdeal_eq_span_range_X]
   exact Ideal.subset_span ⟨i, rfl⟩
 
 section Endomorphism
@@ -72,11 +72,11 @@ theorem map_maximalIdeal_le_of_forall_X_mem
     (hσ : ∀ i, σ (X i) ∈ maximalIdeal (MvPowerSeries (Fin n) K)) :
     (maximalIdeal (MvPowerSeries (Fin n) K)).map σ ≤ maximalIdeal (MvPowerSeries (Fin n) K) := by
   have hX := hσ
-  rw [maximalIdeal_eq_span_range_X (Fin n) K, Ideal.map_span]
+  rw [maximalIdeal_eq_span_range_X, Ideal.map_span]
   refine Ideal.span_le.mpr ?_
   rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
   have := hX i
-  rwa [maximalIdeal_eq_span_range_X (Fin n) K] at this
+  rwa [maximalIdeal_eq_span_range_X] at this
 
 /-- Such a `σ` maps `𝔪^N` into `𝔪^N`. -/
 theorem mem_maximalIdeal_pow_map_of_forall_X_mem

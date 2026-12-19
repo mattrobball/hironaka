@@ -42,9 +42,9 @@ stage by stage.
   `S|_{Uᵢ}` **agree on the overlaps** (`Triple.pullback_coverFst_eq_pullback_coverSnd_iff`; the
   predicate `BlowUpSequence.AgreeOnOverlaps`).
 * **Gluing the first center.** Compatible ideal sheaves on the members of an open cover glue
-  (`IdealSheafData.glue`, `glue_comap`): the glued `Z₀` satisfies `g^* Z₀ = Z₀'`, checked piece by
-  piece (`Triple.exists_comap_coverDesc_eq`); `g^*` is injective because the pieces cover `X`
-  (`Triple.comap_coverDesc_injective`).
+  (`IdealSheafData.hironakaGlue`, `glue_comap`): the glued `Z₀` satisfies `g^* Z₀ = Z₀'`, checked
+  piece by piece (`Triple.exists_comap_coverDesc_eq`); `g^*` is injective because the pieces cover
+  `X` (`Triple.comap_coverDesc_injective`).
 * **The recursion.** "We can repeat the above argument … and eventually get the whole blow-up
   sequence for `X`", in the form of a family: a family of blow-up sequences `S i` on a covering
   family of open immersions `ι i : W i → X` agreeing on the overlaps is the family of pullbacks of
@@ -538,7 +538,7 @@ theorem exists_comap_coverDesc_eq (D : T.coverScheme.IdealSheafData)
   have compat : Scheme.IdealSheafData.GlueCompat T.affineCover
       (fun i => D.comap (Sigma.ι (fun i => T.affineCover.X i) i)) :=
     (comap_coverFst_eq_comap_coverSnd_iff T D).1 h
-  refine ⟨Scheme.IdealSheafData.glue _ compat, ?_⟩
+  refine ⟨Scheme.IdealSheafData.hironakaGlue _ compat, ?_⟩
   refine Scheme.IdealSheafData.ext_of_openCover (sigmaOpenCover fun i => T.affineCover.X i)
     fun i => ?_
   exact (comap_coverDesc_comap_ι T _ i).trans (Scheme.IdealSheafData.glue_comap _ compat i)

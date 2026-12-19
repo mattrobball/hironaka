@@ -121,7 +121,7 @@ theorem IsClosedSubmanifold.preimage_val_of_subset (hS : IsClosedSubmanifold ψ 
     (hY : IsClosedSubmanifold ψ Y c) (hYS : Y ⊆ S) :
     IsClosedSubmanifold (ContinuousLinearEquiv.refl 𝕜 (Fin (n - s) → 𝕜)) (hS.preimageVal Y)
       (c - s) := by
-  refine ⟨hY.isClosed.preimage continuous_subtype_val, fun a' ha' => ?_⟩
+  refine ⟨hY.isClosed.preimage continuous_subtypeVal, fun a' ha' => ?_⟩
   obtain ⟨φ, σ, τ, haφ, hφ, hSflag⟩ := exists_adaptedChart_flag hY hS hYS ha'
   exact ⟨hS.inducedChart (hφ.flag hSflag) (a' : S).2, restrictEmb σ τ, haφ,
     isAdaptedChart_chartOn_flag hS hφ hSflag (a' : S).2⟩

@@ -15,6 +15,7 @@ import Hironaka.Manifold.Sheaf.LocalRing
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 
 /-!
 # Morphisms into `(Kⁿ, 𝒜_{Kⁿ})` are determined by their coordinate functions
@@ -340,7 +341,7 @@ theorem KLocallyRingedSpace.hom_ext_of_coord
   let f₁ : X.toLocallyRingedSpace ⟶ (affine K n).toLocallyRingedSpace := ⟨⟨b₁, c₁⟩, p₁⟩
   let f₂ : X.toLocallyRingedSpace ⟶ (affine K n).toLocallyRingedSpace := ⟨⟨b₁, c₂⟩, p₂⟩
   have hc : c₁ = c₂ := by
-    ext U s
+    ext ⟨U⟩ s
     apply TopCat.Presheaf.section_ext X.toLocallyRingedSpace.𝒪
     intro x hx
     have hN := hN x

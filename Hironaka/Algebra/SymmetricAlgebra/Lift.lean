@@ -11,7 +11,7 @@ public import Hironaka.Algebra.SymmetricAlgebra.Defs
 # Graded maps out of the symmetric algebra
 
 For a graded `R`-algebra `A = ⨁ₙ Aₙ` and an `R`-linear map `g : M → A₁`, the lift
-`Sym_R M → A` of `g` is a graded ring map (`SymmetricAlgebra.gradedLift`): it sends
+`Sym_R M → A` of `g` is a graded ring map (`SymmetricAlgebra.hironakaGradedLift`): it sends
 `Symⁿ M = ι(M)ⁿ` into `Aⁿ` since `A₁ⁿ ⊆ Aₙ`. This is the surjection `Sym(I) → ⨁ₙ Iⁿ` of the
 symmetric algebra of an ideal onto its Rees algebra, which embeds a blow-up in a projective bundle
 [Sta, Tag 02NS].
@@ -27,7 +27,8 @@ variable {R : Type u} {M : Type u} [CommRing R] [AddCommGroup M] [Module R M]
 variable {A : Type u} [CommRing A] [Algebra R A] (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
 
 /-- **The graded lift** `Sym_R M → A` of an `R`-linear map `g : M → A` into degree one. -/
-noncomputable def gradedLift (g : M →ₗ[R] A) (hg : ∀ x, g x ∈ 𝒜 1) : grading R M →+*ᵍ 𝒜 where
+noncomputable def hironakaGradedLift (g : M →ₗ[R] A) (hg : ∀ x, g x ∈ 𝒜 1) :
+    grading R M →+*ᵍ 𝒜 where
   toRingHom := (lift g).toRingHom
   map_mem {n x} hx := by
     induction hx using Submodule.pow_induction_on_left' with
@@ -45,8 +46,8 @@ noncomputable def gradedLift (g : M →ₗ[R] A) (hg : ∀ x, g x ∈ 𝒜 1) : 
       rw [map_mul, lift_ι_apply, add_comm]
       exact SetLike.mul_mem_graded (hg m) ih
 
-theorem gradedLift_apply (g : M →ₗ[R] A) (hg : ∀ x, g x ∈ 𝒜 1) (a : SymmetricAlgebra R M) :
-    gradedLift 𝒜 g hg a = lift g a :=
+theorem hironakaGradedLift_apply (g : M →ₗ[R] A) (hg : ∀ x, g x ∈ 𝒜 1) (a : SymmetricAlgebra R M) :
+    hironakaGradedLift 𝒜 g hg a = lift g a :=
   rfl
 
 end SymmetricAlgebra

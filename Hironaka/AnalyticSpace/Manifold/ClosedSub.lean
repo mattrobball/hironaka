@@ -125,8 +125,8 @@ def closedBaseHomeo : Y ≃ₜ support XM 𝓙 where
   invFun z := ⟨z.1, hY.cosupport_idealSheaf.subset z.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
-  continuous_toFun := continuous_subtype_val.subtype_mk _
-  continuous_invFun := continuous_subtype_val.subtype_mk _
+  continuous_toFun := continuous_subtypeVal.subtype_mk _
+  continuous_invFun := continuous_subtypeVal.subtype_mk _
 
 /-- The base map `Y → S(𝓘_Y)` of the comparison morphism. -/
 def closedBase : TopCat.of Y ⟶ support XM 𝓙 :=
@@ -153,10 +153,10 @@ theorem contMDiff_closedSectionFun (V : Opens (support XM 𝓙))
   have hg : ContMDiffAt 𝓘(K, Fin (n - c) → K) 𝓘(K) ω
       (fun y : (Opens.map (closedBase hY)).obj V => extendSection K E a (y.1 : M)) y₀ :=
     ((contMDiffOn_extendSection a).contMDiffAt (W₁.2.mem_nhds hw₀)).comp y₀
-      (hY.contMDiff_val.comp contMDiff_subtype_val).contMDiffAt
+      (hY.contMDiff_val.comp contMDiff_subtypeVal).contMDiffAt
   refine hg.congr_of_eventuallyEq ?_
   have hopen : IsOpen {y : (Opens.map (closedBase hY)).obj V | closedBase hY y.1 ∈ U₁} :=
-    U₁.2.preimage ((closedBase hY).hom.continuous.comp continuous_subtype_val)
+    U₁.2.preimage ((closedBase hY).hom.continuous.comp continuous_subtypeVal)
   filter_upwards [hopen.mem_nhds hz₁] with y hy
   obtain ⟨hyV, hyW, e⟩ := h _ hy
   have hyW' : (y.1 : M) ∈ W₁ := hyW

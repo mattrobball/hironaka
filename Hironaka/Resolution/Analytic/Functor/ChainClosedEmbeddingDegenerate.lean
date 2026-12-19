@@ -96,7 +96,7 @@ theorem AnalyticFamilyFunctor.commutesWithClosedEmbeddingsOfEmptyDivisorFam_of_l
   intro M S hS I hI J hJ hle hJI hT hT' U hU
   have hSe : S = ∅ := by
     by_contra hne
-    exact absurd (hS.codim_le' (Set.nonempty_iff_ne_empty.mpr hne)) (not_le.mpr hlt)
+    exact absurd (hS.codim_le' (Set.ne_empty_iff_nonempty.mp hne)) (not_le.mpr hlt)
   subst hSe
   -- the right side: a list on the empty manifold
   have hemp : IsEmpty ((hS.toAnalyticManifold).restrict (hS.preimageOpens U)) :=

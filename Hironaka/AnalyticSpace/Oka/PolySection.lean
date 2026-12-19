@@ -67,11 +67,12 @@ theorem coeff_polyOfCoeff {N : ℕ} (c : Fin N → R) (k : ℕ) :
   rw [Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul_X_pow]
   split_ifs with h
-  · rw [Finset.sum_eq_single ⟨k, h⟩ (fun j _ hj => by rw [if_neg (fun h' => hj (Fin.ext h'.symm))])
+  · rw [Finset.sum_eq_single ⟨k, h⟩ (fun j _ hj => by
+      rw [ite_eq_right (fun h' => hj (Fin.ext h'.symm))])
       (by simp)]
     simp
   · exact Finset.sum_eq_zero fun j _ => by
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h'
       exact h (by rw [h']; exact j.isLt)
 
@@ -85,7 +86,7 @@ theorem natDegree_polyOfCoeff_lt {N : ℕ} (c : Fin N → R) (hN : 0 < N) :
 
 theorem polyOfCoeff_eq_zero_iff {N : ℕ} (c : Fin N → R) : polyOfCoeff c = 0 ↔ ∀ k, c k = 0 := by
   refine ⟨fun h k => ?_, fun h => by simp [polyOfCoeff, h]⟩
-  simpa [coeff_polyOfCoeff] using congrArg (Polynomial.coeff · (k : ℕ)) h
+  simpa [coeff_polyOfCoeff] using congrArg (AddMonoidAlgebra.coeff · (k : ℕ)) h
 
 end Algebra
 

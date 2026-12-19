@@ -40,9 +40,8 @@ Everything is checked on the chart cover `U_j`, `j < r`, of `B`:
   (`le_of_iSup_eq_top`), so `g.ker = I·𝒪_B` (`ker_projInitial`).
 * Two closed immersions with the same kernel are isomorphic over `B`
   (`IsClosedImmersion.isIso_lift`); the chart condition is `g⁻¹(U_j) = D₊(u_j)` and the
-  compatibility with the projections is `Proj.map_toSpecZero` (`Hironaka.Scheme.BlowUp.Rees.Map`)
-  together with `Φ(c) = c̄` on constants.
--/
+  compatibility with the projections is `Proj.hironaka_map_toSpecZero`
+  (`Hironaka.Scheme.BlowUp.Rees.Map`) together with `Φ(c) = c̄` on constants. -/
 
 @[expose] public section
 
@@ -123,9 +122,9 @@ theorem isRegular_reesInitialGraded_degreeOne :
 `c t^k/(x_j t)^k` is a multiple of `x_j/1`. -/
 theorem ker_chartInitialMap :
     RingHom.ker (chartInitialMap A n r hrn a) =
-      Ideal.span {fromZeroRingHom (grading (centerIdeal A n r))
+      Ideal.span (singleton <| fromZeroRingHom (grading (centerIdeal A n r))
         (Submonoid.powers (degreeOne (centerIdeal A n r) a))
-        ((gradingZeroEquiv (centerIdeal A n r)).symm (a : MvPolynomial (Fin n) A))} := by
+        ((gradingZeroEquiv (centerIdeal A n r)).symm (a : MvPolynomial (Fin n) A))) := by
   have hreg := isRegular_reesInitialGraded_degreeOne A n r hrn a j hj ha
   apply le_antisymm
   · intro z hz
@@ -172,8 +171,9 @@ theorem ker_chartInitialMap :
 `x_j · R[I/x_j]`. -/
 theorem ker_chartQuotientMap :
     RingHom.ker (chartQuotientMap A n r hrn a) =
-      Ideal.span {algebraMap (MvPolynomial (Fin n) A) (affineBlowUpAlgebra (centerIdeal A n r) a)
-        (a : MvPolynomial (Fin n) A)} := by
+      Ideal.span (singleton <| algebraMap (MvPolynomial (Fin n) A)
+        (affineBlowUpAlgebra (centerIdeal A n r) a)
+        (a : MvPolynomial (Fin n) A)) := by
   ext x
   rw [RingHom.mem_ker, chartQuotientMap, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
     RingEquiv.coe_toRingHom, ← RingHom.mem_ker, ker_chartInitialMap A n r hrn a j hj ha,
@@ -328,14 +328,15 @@ theorem ker_projInitial :
 
 /-- The compatibility with the projections: `Proj Φ` followed by the blow-up map
 `π : B ⟶ Spec R` is the structure map `ℙ^{r-1}_L ⟶ L = Spec 𝒪(L)` followed by
-`L ⟶ Spec R` (`Proj.map_toSpecZero`, and `Φ(c) = c̄` on constants). -/
+`L ⟶ Spec R` (`Proj.hironaka_map_toSpecZero`, and `Φ(c) = c̄` on constants). -/
 theorem projInitial_π :
     projInitial A n r hrn ≫ affineBlowUp.π (centerIdeal A n r) =
       Proj.toSpecZero _ ≫
         Spec.map (CommRingCat.ofHom (algebraMap (MvPolynomial (Fin n) A ⧸ centerIdeal A n r)
           (homogeneousSubmodule (Fin r) (MvPolynomial (Fin n) A ⧸ centerIdeal A n r) 0))) ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (centerIdeal A n r))) := by
-  rw [projInitial, affineBlowUp.π, Proj.map_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp]
+  rw [projInitial, affineBlowUp.π, Proj.hironaka_map_toSpecZero_assoc, ← Spec.map_comp,
+    ← Spec.map_comp]
   congr 2
   refine CommRingCat.hom_ext (RingHom.ext fun c => ?_)
   apply Subtype.ext

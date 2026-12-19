@@ -117,8 +117,8 @@ theorem toAffineSpace_comp_structure (f : X ⟶ Spec (.of k)) {n : ℕ} (U : X.O
     (v : Fin n → Γ(X, U)) :
     toAffineSpace f U v ≫ Spec.map (CommRingCat.ofHom (algebraMap k (MvPolynomial (Fin n) k))) =
       U.ι ≫ f := by
-  have h1 := @ofHom_algebraMap_comp_aeval k _ Γ(X, U) _ (f.sectionsAlgebra U) n v
-  have h2 : CommRingCat.ofHom (@algebraMap k Γ(X, U) _ _ (f.sectionsAlgebra U)) =
+  have h1 := @ofHom_algebraMap_comp_aeval k _ Γ(X, U) _ (f.hironaka_sectionsAlgebra U) n v
+  have h2 : CommRingCat.ofHom (@algebraMap k Γ(X, U) _ _ (f.hironaka_sectionsAlgebra U)) =
       (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U le_top := rfl
   have key := Scheme.Opens.toSpecΓ_SpecMap_appLE f ⊤ U le_top
   unfold toAffineSpace

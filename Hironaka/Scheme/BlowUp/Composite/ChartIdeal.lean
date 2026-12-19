@@ -140,7 +140,8 @@ theorem comap_mul_pow_chart (m : ℕ) :
     (J' * I.exceptionalDivisor ^ m).comap (blowUp.chart I U a) =
       specIdealSheaf (chartIdeal I J' U a *
         Ideal.span {algebraMap Γ(X, U) (affineBlowUpAlgebra (I.ideal U) a) a} ^ m) := by
-  rw [comap_mul, comap_pow, comap_chart_eq_specIdealSheaf, blowUp.comap_exceptionalDivisor_chart,
+  rw [hironaka_comap_mul, hironaka_comap_pow, comap_chart_eq_specIdealSheaf,
+    blowUp.comap_exceptionalDivisor_chart,
     specIdealSheaf_mul, specIdealSheaf_pow]
 
 /-- The chart form of the inverse image of an ideal sheaf `K` on `X`: on the chart of `a`,

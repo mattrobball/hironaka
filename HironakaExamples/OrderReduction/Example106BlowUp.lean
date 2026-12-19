@@ -203,8 +203,8 @@ theorem comap_modelW_modelChart (j : Fin 4) :
     exact isInvertible_pow (isInvertible_specIdealSheaf_span_singleton hX) 2
   rw [modelW, colon_comap_of_flat _ _
       (isInvertible_pow (affineBlowUp.isInvertible_exceptionalIdeal _) 2),
-    comap_pow, comap_comap_modelChart, comap_exceptionalIdeal_modelChart', ← specIdealSheaf_pow,
-    specIdealSheaf_colon _ _ hinv]
+    hironaka_comap_pow, comap_comap_modelChart, comap_exceptionalIdeal_modelChart',
+    ← specIdealSheaf_pow, specIdealSheaf_colon _ _ hinv]
 
 /-! ### The chart ideals of Kollár's `I₁` -/
 
@@ -677,6 +677,11 @@ theorem comap_exceptionalDivisor_inv :
     (specIdealSheaf c44).exceptionalDivisor.comap (Φ).inv = EA :=
   comap_comap_blowUpSpecIso_inv _ _
 
+-- The statements below assume `Smooth` of one fixed morphism as a hypothesis (the hypothesis of
+-- `weakTransform_eq_markedTransform_of_smooth`); Mathlib's `concreteInstances` linter asks for a
+-- global instance instead, which would change the statements.
+set_option linter.concreteInstances false
+
 /-- The weak transform of `I`, which is its marked transform `π_*^{-1}(I, 2)` since `ord_0 I = 2`
 ([Kol07, 58] against [Kol07, Definition 60]; `weakTransform_eq_markedTransform_of_smooth`),
 transports to `modelW`. -/
@@ -686,8 +691,8 @@ theorem comap_weakTransform_inv
     ((specIdealSheaf I106).weakTransform (specIdealSheaf c44)).comap (Φ).inv = modelW := by
   have := smoothOfRelativeDimension_affineSpaceToSpec
   rw [weakTransform_eq_markedTransform_of_smooth (affineSpaceToSpec ℚ 4) 4 (specIdealSheaf c44)
-      (specIdealSheaf I106) hord, markedTransform_eq_colon, comap_colon_of_isIso, comap_pow,
-    comap_comap_blowUpSpecIso_inv, comap_exceptionalDivisor_inv]
+      (specIdealSheaf I106) hord, markedTransform_eq_colon, comap_colon_of_isIso,
+    hironaka_comap_pow, comap_comap_blowUpSpecIso_inv, comap_exceptionalDivisor_inv]
 
 /-- The strict transform of the `z`-axis transports to the model's. -/
 theorem comap_strictTransform_inv :

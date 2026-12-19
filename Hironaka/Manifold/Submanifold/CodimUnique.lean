@@ -141,13 +141,7 @@ theorem IsAdaptedChart.sub_codim_eq_of_mem {n n' : ℕ} {ψ : E ≃L[𝕜] (Fin 
     exact h2.unique (hasFDerivAt_id v₀)
   -- the linear isomorphism and the dimensions
   let e : (Fin (n - c) → 𝕜) ≃L[𝕜] (Fin (n' - c') → 𝕜) :=
-    ContinuousLinearEquiv.equivOfInverse (fderiv 𝕜 g w₀) (fderiv 𝕜 g' v₀)
-      (fun w => by
-        have := congrArg (fun L : (Fin (n - c) → 𝕜) →L[𝕜] (Fin (n - c) → 𝕜) => L w) hcomp₁
-        simpa using this)
-      (fun v => by
-        have := congrArg (fun L : (Fin (n' - c') → 𝕜) →L[𝕜] (Fin (n' - c') → 𝕜) => L v) hcomp₂
-        simpa using this)
+    ContinuousLinearEquiv.ofContinuousLinearMap (fderiv 𝕜 g w₀) (fderiv 𝕜 g' v₀) hcomp₂ hcomp₁
   have := e.toLinearEquiv.finrank_eq
   simpa [Module.finrank_fin_fun] using this
 

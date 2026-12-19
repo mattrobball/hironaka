@@ -99,7 +99,7 @@ theorem Scheme.Hom.formallySmooth_stalk (fX : X ⟶ Spec (.of k)) [Smooth fX] (x
     letI := fX.stalkAlgebra x
     Algebra.FormallySmooth k (X.presheaf.stalk x) := by
   obtain ⟨U, hU, hxU, hstd⟩ := exists_affineOpen_isStandardSmooth fX x
-  let _ := fX.sectionsAlgebra U
+  let _ := fX.hironaka_sectionsAlgebra U
   let _ := fX.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := fX.isScalarTower_sectionsAlgebra_stalk U hxU
@@ -118,7 +118,7 @@ theorem Scheme.Hom.essFiniteType_stalk (fX : X ⟶ Spec (.of k)) [LocallyOfFinit
     letI := fX.stalkAlgebra x
     Algebra.EssFiniteType k (X.presheaf.stalk x) := by
   obtain ⟨U, hxU⟩ := Scheme.IdealSheafData.exists_affineOpens_mem x
-  let _ := fX.sectionsAlgebra U.1
+  let _ := fX.hironaka_sectionsAlgebra U.1
   let _ := fX.stalkAlgebra x
   let _ := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   have := fX.isScalarTower_sectionsAlgebra_stalk U.1 hxU

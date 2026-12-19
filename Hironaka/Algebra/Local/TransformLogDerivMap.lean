@@ -62,10 +62,10 @@ theorem map_chartDlog_le_logDerivative (χ : chartRing c.x r →+* S)
     rw [SetLike.mem_coe, Ideal.mem_comap, map_mul, hδ]
     have hpres_h : (χ (chartYR c.x r h) • δ h).PreservesIdeal
         (Ideal.span {χ (chartYR c.x r h)}) := by
-      rw [Derivation.preservesIdeal_span_singleton_iff, Derivation.smul_apply, smul_eq_mul]
+      rw [Derivation.preservesIdeal_span_singleton_iff, _root_.smul_apply, smul_eq_mul]
       exact Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _)
     have := Ideal.derivation_apply_mem_logDerivative hpres_h (Ideal.mem_map_of_mem χ hg)
-    simpa only [Derivation.smul_apply, smul_eq_mul] using this
+    simpa only [_root_.smul_apply, smul_eq_mul] using this
   · rintro _ ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Ideal.mem_comap, hδ]
     exact Ideal.derivation_apply_mem_logDerivative (hpres j hj) (Ideal.mem_map_of_mem χ hg)

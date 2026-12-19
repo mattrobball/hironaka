@@ -183,14 +183,14 @@ theorem _root_.AnalyticAt.exists_conv_coeff {f : (Fin m → K) → K} {a : Fin m
     refine ENNReal.tsum_coe_ne_top_iff_summable.mpr (NNReal.summable_coe.mp ?_)
     convert hw using 1
     funext ν
-    rw [NNReal.coe_mul, coe_nnnorm]
+    rw [NNReal.coe_mul, coe_nnNorm]
   refine ⟨ρ, c, hnorm, fun x hx => ?_⟩
   -- the two sums agree: the power series at `x` and the regrouped evaluation
   have hxr : ‖x‖ < r' := by
     rw [pi_norm_lt_iff (by exact_mod_cast hr'pos)]
     exact hx
   have hxball : x ∈ Metric.eball (0 : Fin m → K) r := by
-    rw [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm]
+    rw [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm]
     calc ((‖x‖₊ : ℝ≥0) : ℝ≥0∞) < r' := by exact_mod_cast hxr
       _ < r₀ := by exact_mod_cast hr'r₀
       _ < r := hr₀r
@@ -216,11 +216,11 @@ theorem eval_homogeneousPoly (f : MvPowerSeries (Fin m) K) (n : ℕ) (x : Fin m 
   rfl
 
 theorem coeff_homogeneousPoly (f : MvPowerSeries (Fin m) K) {n : ℕ} {ν : Fin m →₀ ℕ}
-    (hν : ν.degree = n) : MvPolynomial.coeff ν (homogeneousPoly f n) = coeff ν f := by
+    (hν : ν.degree = n) : (homogeneousPoly f n).coeff ν = coeff ν f := by
   classical
   rw [homogeneousPoly, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq' (degreeSet m n) ν, if_pos (mem_degreeSet.mpr hν)]
+  rw [Finset.sum_ite_eq' (degreeSet m n) ν, ite_eq_left (mem_degreeSet.mpr hν)]
 
 /-- Uniqueness of coefficients: two convergent series whose functions agree on a neighbourhood of
 `0` are equal. -/
@@ -244,7 +244,7 @@ theorem eq_of_evalSeries_eventuallyEq {f g : MvPowerSeries (Fin m) K} (hf : f �
     rw [nsmul_eq_mul] at e1 e2
     rw [e1, e2, hd]
   ext ν
-  have := congrArg (MvPolynomial.coeff ν) (hparts ν.degree)
+  have := congrArg (fun P : MvPolynomial (Fin m) K => P.coeff ν) (hparts ν.degree)
   rwa [coeff_homogeneousPoly f rfl, coeff_homogeneousPoly g rfl] at this
 
 end Analytic

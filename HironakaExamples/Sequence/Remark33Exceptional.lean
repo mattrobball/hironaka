@@ -73,7 +73,7 @@ variable (k : Type u) [Field k]
 
 /-- `(x_a)` is a prime ideal of `k[x, y, z]`. -/
 theorem isPrime_span_X (a : Fin 3) : (Ideal.span {(X a : MvPolynomial (Fin 3) k)}).IsPrime :=
-  (Ideal.span_singleton_prime (X_ne_zero a)).mpr X_prime
+  (Ideal.span_singleton_prime (X_ne_zero a)).mpr prime_X
 
 /-- `x_b ∉ (x_a)` for `a ≠ b`. -/
 theorem X_notMem_span_X {a b : Fin 3} (h : a ≠ b) :
@@ -118,14 +118,14 @@ theorem map_centerIdeal_two_subst2 (j : Fin 3) (hj : j.val < 2) :
       exact Ideal.mem_span_singleton_self _
   · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe]
     have h : (X j : MvPolynomial (Fin 3) k) = subst2 k j (X j) := by
-      rw [subst2_X, if_neg (fun h => h.2 rfl)]
+      rw [subst2_X, ite_eq_right (fun h => h.2 rfl)]
     rw [h]
     exact Ideal.mem_map_of_mem _ (X_mem_centerIdeal k 3 2 hj)
 
 /-- The plane `z = 0` is untouched by the charts of `B_{V(x,y)} 𝔸³`. -/
 theorem map_span_X_two_subst2 (j : Fin 3) :
     (Ideal.span {(X 2 : MvPolynomial (Fin 3) k)}).map (subst2 k j) = Ideal.span {X 2} := by
-  rw [Ideal.map_span, Set.image_singleton, subst2_X, if_neg]
+  rw [Ideal.map_span, Set.image_singleton, subst2_X, ite_eq_right]
   rintro ⟨h, -⟩
   exact absurd h (by decide)
 
@@ -447,7 +447,7 @@ theorem divisors_matched_aux
   have hCe : (((Ys k).comap (blowUpπ (Ys k))).comap
       (blowUpπ ((Zs k).comap (blowUpπ (Ys k))))).comap e.hom = Fzero k * Eone k := by
     rw [← comap_comp, ← comap_comp, Category.assoc, he, comap_comp, coordinateSubspace_comap_eq,
-      comap_mul]
+      hironaka_comap_mul]
   refine ⟨?_, ?_⟩
   · rw [comap_saturate_of_isIso, hCe, hFe]
     exact saturate_mul_Fzero_Eone k e₀ he₀ hF
